@@ -1,6 +1,6 @@
 # VSPH Lead Intelligence — Technical Requirements Document (TRD)
 
-**Version:** 0.1 | **Status:** Proposed; Round 02 not finalized | **Date:** 2026-12-04  
+**Version:** 0.2 | **Status:** Proposed; Round 02 not finalized | **Date:** 2026-12-04  
 [Index](01_INDEX.md) · [MVP](02_MVP.md) · [PRD](03_PRD.md) · [Architecture](05_architecture.md)
 
 ## 1. Technical objectives and constraints
@@ -139,3 +139,7 @@ CI should not depend on uncontrolled external websites or paid credentials by de
 
 Source provider/terms/free quotas and geographic coverage; browser audit tooling installation and memory budget; actual local model selection; exact model capability schemas; API pricing/version source; queue and scheduler implementation; checkpoint granularity; normalized error taxonomy; retention and artifact limits; scoring unknowns and calibration; database schema, migration strategy, API versioning; OS compatibility; packaging; test corpus and target metrics. None is silently locked by this draft.
 
+
+## 12. Expanded technical contracts (v0.2)
+
+The detailed drafts in [Discovery](07_DISCOVERY.md), [Website Audit](08_WEBSITE_AUDIT.md), [Harness](09_HARNESS.md), [Data](10_DATA.md), [Evaluation](11_EVALUATION.md), [Security](12_SECURITY.md) and [Operations](13_OPERATIONS.md) elaborate source policies, check IDs, normalized model/tool contracts, operational state versus domain outcome, database/evidence relationships, test matrices, threat controls and local lifecycle. They refine provisional examples; no dependency/version, source vendor, budget, performance SLA or production readiness is finalized. [Decision register](14_DECISIONS.md) is authoritative for decision status.

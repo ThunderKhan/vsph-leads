@@ -1,6 +1,6 @@
 # VSPH Lead Intelligence — System Architecture
 
-**Version:** 0.1 | **Status:** Proposed architectural baseline | **Date:** 2026-12-04  
+**Version:** 0.2 | **Status:** Proposed architectural baseline | **Date:** 2026-12-04  
 [Index](01_INDEX.md) · [PRD](03_PRD.md) · [TRD](04_TRD.md) · [MVP](02_MVP.md)
 
 ## 1. Architectural philosophy
@@ -224,3 +224,7 @@ Open decisions: source access and provider, exact state machine/checkpoint trans
 
 OpenAI Agents SDK demonstrates model/tool loops; Anthropic separates workflow and agent patterns and emphasizes durable execution; Local Deep Researcher implements query → research → summarize → reflect → repeat; GPT Researcher demonstrates parallel question decomposition; Meta-Harness explores optimization and trace/evaluation concepts. These motivate design choices, not proof of runtime performance. See [index references](01_INDEX.md#6-reference-reading). No comparative benchmarking of these projects has been completed for VSPH.
 
+
+## 12. Focused architecture specifications (v0.2)
+
+[Harness](09_HARNESS.md) refines the state machines, budgets and normalized tool/provider interfaces; [Data](10_DATA.md) clarifies identity, provenance and score semantics; [Discovery](07_DISCOVERY.md) and [Website Audit](08_WEBSITE_AUDIT.md) define domain boundaries; [Security](12_SECURITY.md) and [Operations](13_OPERATIONS.md) define trust and local deployment constraints; [Evaluation](11_EVALUATION.md) defines comparisons that determine whether the architecture is justified. See [Decision register](14_DECISIONS.md) for status. No implementation plan or final performance claim is made.

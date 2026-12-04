@@ -1,6 +1,6 @@
 # VSPH Lead Intelligence — Minimum Viable Product
 
-**Version:** 0.1 | **Status:** Proposed planning baseline | **Date:** 2026-12-04  
+**Version:** 0.2 | **Status:** Proposed planning baseline | **Date:** 2026-12-04  
 [Documentation index](01_INDEX.md) · [PRD](03_PRD.md) · [TRD](04_TRD.md) · [Architecture](05_architecture.md)
 
 ## 1. Product hypothesis
@@ -99,3 +99,7 @@ Work on vertical slices rather than creating every proposed module up front. Tes
 
 Start with a small manually reviewed set across two or three sectors, then attempt a configurable 20-qualified-lead run as an experimental goal. Track discovered, rejected, inconclusive, duplicate and qualified counts separately. Review false positives and evidence gaps; tune policies only against a development set and retain a separate evaluation set. A pilot that cannot find enough valid opportunities should report that shortfall. Ship only after safety/recovery and quality gates are met; no numeric precision or throughput SLA is approved yet.
 
+
+## 9. Detailed specification references (v0.2)
+
+[Discovery](07_DISCOVERY.md), [website audits](08_WEBSITE_AUDIT.md), [harness](09_HARNESS.md), [data](10_DATA.md), [evaluation](11_EVALUATION.md), [security](12_SECURITY.md), [operations](13_OPERATIONS.md), [design](06_design.md) and [decision register](14_DECISIONS.md) elaborate the MVP requirements. Earlier milestone labels describe conceptual validation gates only; no implementation order, staffing, estimates or schedule is approved. Implementation discussion is deferred by the project owner.

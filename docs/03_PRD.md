@@ -1,6 +1,6 @@
 # VSPH Lead Intelligence — Product Requirements Document (PRD)
 
-**Version:** 0.1 | **Status:** Round 01 proposed baseline | **Date:** 2026-12-04  
+**Version:** 0.2 | **Status:** Round 01 proposed baseline | **Date:** 2026-12-04  
 [Index](01_INDEX.md) · [MVP](02_MVP.md) · [TRD](04_TRD.md)
 
 ## 1. Background, vision and problem
@@ -130,3 +130,7 @@ No complete internal service catalog or approved customer profiles yet. Search a
 
 Open: first pilot industries/geography, service catalog/price bands, exact exclusion rules, accepted evidence freshness, score calibration, review workflow/feedback ownership, contact and artifact retention, authorized data sources, pilot success thresholds. The owner should approve changes that affect business policy.
 
+
+## 12. Expanded product contract (v0.2)
+
+See [Discovery](07_DISCOVERY.md) for source and contact scope, [Website Audit](08_WEBSITE_AUDIT.md) for observation requirements, [Data](10_DATA.md) for evidence semantics and proposed unknown-factor score intervals, [Design](06_design.md) for interaction contracts and [Evaluation](11_EVALUATION.md) for review metrics. Research-qualified and human-approved remain distinct. Numeric thresholds in these documents are proposed, not business-approved. [Decision register](14_DECISIONS.md) records outstanding owner approvals.

@@ -1,6 +1,6 @@
 # VSPH Lead Intelligence — Documentation Index
 
-**Status:** Initial planning baseline (v0.1)  
+**Status:** Expanded planning draft (v0.2)  
 **Date:** 2026-12-04  
 **Project:** vsph-leads
 
@@ -19,7 +19,16 @@ This documentation preserves the planning conversations in an implementation-ori
 | [03_PRD.md](03_PRD.md) | Product requirements, business policy and success metrics | Round 01 baseline; defaults provisional |
 | [04_TRD.md](04_TRD.md) | Technical contracts, requirements, data, security, tests and operations | Proposed; Round 02 pending |
 | [05_architecture.md](05_architecture.md) | Architecture, subsystem boundaries, runtime and trade-offs | Proposed |
-| [06_design.md](06_design.md) | Reserved frontend/design specification; captures early concepts only | Round 03 pending |
+| [06_design.md](06_design.md) | Reserved frontend/design specification; captures early concepts only | Draft UX specification; visual design pending |
+
+| [07_DISCOVERY.md](07_DISCOVERY.md) | Source policy, discovery, identity, contact research and crawling | Draft |
+| [08_WEBSITE_AUDIT.md](08_WEBSITE_AUDIT.md) | Check catalog, audit protocol and commercial mapping | Draft |
+| [09_HARNESS.md](09_HARNESS.md) | Runtime state, tools, budgets, provider contracts and recovery | Draft |
+| [10_DATA.md](10_DATA.md) | Entity model, evidence, scoring, exports and retention | Draft |
+| [11_EVALUATION.md](11_EVALUATION.md) | Baseline comparisons, fixtures, metrics and quality gates | Draft |
+| [12_SECURITY.md](12_SECURITY.md) | Threat model, privacy, source permissions and verification | Draft |
+| [13_OPERATIONS.md](13_OPERATIONS.md) | Local launch, scheduling, resource profiles, backup and recovery | Draft |
+| [14_DECISIONS.md](14_DECISIONS.md) | Decision register, alternatives and unresolved questions | Draft |
 
 The MVP defines what ships first; the PRD defines what the product should do and why; the TRD translates requirements into technical constraints; architecture explains how components cooperate. The design file will later define the actual interface, interactions and visual system. Cross-reference instead of duplicating contradictory requirements.
 
@@ -55,8 +64,8 @@ Use the remote-add command only if upstream does not already exist. If branches 
 
 1. Round 01 — business objectives: proposed baseline captured in the PRD; business owner still needs to validate targeting and service fit.
 2. Round 02 — technical architecture: select source adapters, benchmark search and model feasibility, define resource and security constraints, decide exact interfaces and evaluation fixtures.
-3. Round 03 — product experience: approve workflows, information architecture, visual system, wireframes, error states and installation UX.
-4. Implementation: feasibility spike, deterministic baseline, bounded runtime, intelligence integration, evaluation, local application and operational hardening.
+3. Round 03 — product experience: draft workflows and information architecture are documented; visual identity and wireframes await review.
+4. Implementation sequencing and timing: deferred for a separate discussion by the project owner. No implementation.md or application code is authorized in this documentation round.
 
 ## 6. Reference reading
 
@@ -74,3 +83,7 @@ These are architectural references, not selected dependencies or proof of produc
 
 Mark requirements as confirmed, proposed, deferred or open. Update this index when new documents are added. Record why important decisions change, what evidence supports them and which requirements/tests are affected. Keep real lead records, API keys, confidential service details, private notes and operational databases out of this public repository. Examples must be synthetic. No production-readiness claim without passing acceptance tests.
 
+
+## 8. Expanded draft navigation
+
+For the detailed technical and product design, use documents 06–14. The numerical limits, score ranges, fixtures and UX defaults are recommendations only. [Decision register](14_DECISIONS.md) is the central status reference. Where a focused v0.2 document elaborates an earlier v0.1 example, the more specific draft governs the proposed contract, not an approved production setting. Implementation sequencing/timeline is explicitly deferred.
