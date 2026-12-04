@@ -4,7 +4,7 @@
 - Status: IN_REVIEW
 - Proposed lane: B — colleague (login pending)
 - Owner: Hardik (owner-authorized local session 2026-12-04; shared tracker claim not yet recorded)
-- Reviewer: Unassigned (independent human review pending)
+- Reviewer: Hardik (human reviewer; verdict APPROVE 2026-12-04)
 - Approval: Owner authorized implementation in session 2026-12-04; shared claim/integration still coordinator-owned
 - Blocked by: None
 - Branch/base: `leads/LEADS-032-business-discovery-probe` from `ed8b83d`
@@ -33,7 +33,7 @@ Create all implementation, local manifests (if needed), fixtures, tests, README 
 - [x] Malformed rows, empty results, blocked/quota outcomes and duplicate input records handled explicitly; no site found is not proof a site is absent; ambiguous identities are not silently merged.
 - [x] Source comparison documents permission/license/policy, coverage, quota/cost and gaps; no unsupported free coverage claims. Live-source tests are opt-in, report NOT RUN otherwise.
 - [x] Standalone fixture run and tests pass on a clean checkout without any other M0 implementation; exact commands and environment recorded.
-- [ ] Scoped diff contains only reserved directory and this ticket. Independent human reviewer confirms behavior, safety, evidence and write scope. (Diff scope verified; reviewer pending.)
+- [x] Scoped diff contains only reserved directory and this ticket. Independent human reviewer confirms behavior, safety, evidence and write scope. (Diff scope verified; reviewer approved 2026-12-04.)
 
 ## Verification and rollback
 
@@ -54,5 +54,6 @@ Use deterministic synthetic source/CSV fixtures, injected transport and local-on
   - Live source requests: **NOT RUN** by design (synthetic replay only; no credentials, no network calls).
 - Behavior notes: malformed rows are listed in `invalid_rows`; exact duplicates in `duplicates_removed`; similar names are never merged; missing website is `not_discovered` (not proof of absence); invalid URL is `invalid_website`; formula-like CSV text stays literal; recorded query mismatch exits 1.
 - Limitations: no identity resolution, persistence, pagination, retries or live coverage measurement. Source recommendation (operator seeds baseline; OSM/Overpass as first automated candidate subject to policy review) is input for owner approval, not a decision.
-- Independent review and integration: **Pending.** Scoped diff contains only `spikes/m0/discovery/**` and this ticket file. Shared tracker claim, reviewer verdict, push/PR and LEADS-006 integration remain unauthorized in this session.
-- Next authorized action: independent human review of the branch diff and evidence; coordinator records the shared claim/reviewer; then decide whether to authorize push/PR. LEADS-006 performs the later integration; this ticket does not.
+- Independent review: **APPROVED** by Hardik (human reviewer, independent of the agent implementation) on 2026-12-04 for revision `9fe9d0e` / evidence `0887f87`; no findings or requested changes. Scoped diff contains only `spikes/m0/discovery/**` and this ticket file.
+- Integration: **Pending.** No push, PR, merge or shared tracker claim performed. Shared claim/STATE remain coordinator-owned.
+- Next authorized action: owner decides whether to authorize push/PR of `leads/LEADS-032-business-discovery-probe`; after integration (or explicit acceptance) the ticket can move to DONE. LEADS-006 performs the later integration; this ticket does not.
