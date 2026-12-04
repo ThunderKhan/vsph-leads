@@ -1,11 +1,11 @@
 # LEADS-005 — Source and website audit feasibility
 
 - Milestone: M0
-- Status: DRAFT
+- Status: CANCELLED
 - Proposed lane: B — colleague (login pending)
 - Owner: Unassigned
 - Reviewer: Unassigned (other developer)
-- Approval: Pending
+- Approval: Withdrawn; superseded by three independent feasibility tickets at owner's request
 - Blocked by: None
 - Branch/base: Not assigned
 - Proposed writable scope: spikes/m0/website/
@@ -36,4 +36,8 @@ Use synthetic fixtures, public seams and actual manifests; record commands, expe
 ## Evidence / handoff
 - Revision, checks, skills actually read: Pending (NOT RUN).
 - Independent review and integration: Pending.
-- Next authorized action: Obtain scope approval, verify dependencies, reserve exact paths and shared claim.
+- Next authorized action: None. Do not implement this retired ticket. See [LEADS-032](LEADS-032-business-discovery-probe.md), [LEADS-033](LEADS-033-website-audit-probe.md), [LEADS-034](LEADS-034-contact-research-probe.md).
+
+## Supersession
+
+The combined discovery/audit scope is split into 032 (discovery), 033 (website audit), and 034 (contacts). ID 005 remains retired; no work had been claimed in the tracker.

@@ -1,18 +1,20 @@
 # VSPH Leads — Milestone Tracker
 
-**28 new DRAFT tickets · M0–M6 · 2026-12-04**
+**30 active DRAFT tickets · M0–M6 · 2026-12-04**
 
 [Ownership and parallel work](OWNERSHIP.md) · [Template](TEMPLATE.md) · [State](../../STATE.md)
 
-Old 001–003 retired, never reuse. This is the proposed plan requested by owner, not individual implementation approval. A = coordinator; B = colleague. Approve and claim 004 and 005 first on shared baseline; neither depends on the other. 006 integrates both and gates all production work.
+Old 001–003 and 005 retired, never reuse. This is the proposed plan requested by owner, not individual implementation approval. A = coordinator; B = colleague. Approve and claim 004 (A) and any of 032, 033, 034 (B) first on shared baseline; all four have zero implementation dependencies and separate writable directories. Assign the three B tickets as a queue for one colleague, or separately to named colleagues if the team expands. 006 integrates all four and gates production work.
 
 ## M0 — Feasibility
 
 | Ticket | Lane | Blocking tickets |
 | --- | --- | --- |
 | [LEADS-004 — Bounded model/tool experiment](LEADS-004-bounded-research-spike.md) | A | None |
-| [LEADS-005 — Source and website audit feasibility](LEADS-005-source-audit-spike.md) | B | None |
-| [LEADS-006 — Integrate and evaluate feasibility](LEADS-006-feasibility-gate.md) | A | LEADS-004, LEADS-005 |
+| [LEADS-032 — Independent business discovery feasibility](LEADS-032-business-discovery-probe.md) | B | None |
+| [LEADS-033 — Independent website audit feasibility](LEADS-033-website-audit-probe.md) | B | None |
+| [LEADS-034 — Independent business contact research feasibility](LEADS-034-contact-research-probe.md) | B | None |
+| [LEADS-006 — Integrate and evaluate feasibility](LEADS-006-feasibility-gate.md) | A | LEADS-004, LEADS-032, LEADS-033, LEADS-034 |
 
 ## M1 — Discovery and identity
 
@@ -70,6 +72,7 @@ Old 001–003 retired, never reuse. This is the proposed plan requested by owner
 | [LEADS-031 — Assess MVP release readiness](LEADS-031-release-gate.md) | A | LEADS-029, LEADS-030 |
 
 ## Retired tickets
+- [LEADS-005-source-audit-spike.md](LEADS-005-source-audit-spike.md) — CANCELLED; replaced by 032–034.
 - [LEADS-001-local-seed-workspace.md](LEADS-001-local-seed-workspace.md) — CANCELLED.
 - [LEADS-002-evidence-backed-site-check.md](LEADS-002-evidence-backed-site-check.md) — CANCELLED.
 - [LEADS-003-model-provider-preflight.md](LEADS-003-model-provider-preflight.md) — CANCELLED.
@@ -105,7 +108,7 @@ Transitions: DRAFT → READY/BLOCKED after approval; READY → IN_PROGRESS after
 ## 4. Two-developer execution model
 
 1. Coordinator reads canonical main, reviews dependencies and assigns approved ticket to one developer. Record owner (@login), reviewer, approval reference and date.
-2. Developer syncs fork, claims ticket on shared tracker and branches from agreed upstream revision. Example branch leads/LEADS-001-manual-seed. Use own branch or separate worktree; do not share a writable feature branch by default.
+2. Developer syncs fork, claims ticket on shared tracker and branches from agreed upstream revision. Example branch leads/LEADS-032-business-discovery-probe. Use own branch or separate worktree; do not share a writable feature branch by default.
 3. Developer reads AGENTS, ENGINEERING, ticket and relevant skills; announces affected files/contracts. Coordinate schema/API/shared config changes before parallel work; freeze contract or use compatible additive change.
 4. Implement only ticket; run red/green and applicable regression gates; update own ticket with evidence and exact revision. Push/PR only as authorized. PR targets organization main when permitted, references ticket ID and includes verification/handoff; no automatic merge.
 5. Other developer reviews scope and standards independently, inspects diff/tests and actual evidence. Record findings and verdict. High-risk work requires human approval even if automated review green. Fix and rerun affected gates.

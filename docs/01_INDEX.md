@@ -98,4 +98,4 @@ For the detailed technical and product design, use documents 06–14. The numeri
 - [Ticket workflow and backlog](tickets/README.md): one Markdown file per vertical ticket, shared assignment, dependencies, reviewer and handoff; [template](tickets/TEMPLATE.md).
 - [PR template](../.github/pull_request_template.md): review and verification evidence.
 
-The three starter tickets are retired. The [tracker](tickets/README.md) contains 28 DRAFT tickets with [ownership boundaries](tickets/OWNERSHIP.md). Individual implementation approval, timeline and native issue creation remain pending. Canonical upstream integration remains separate; current bootstrap lives in fork main.
+The three starter tickets and the combined 005 feasibility ticket are retired. The [tracker](tickets/README.md) contains 30 DRAFT tickets with [ownership boundaries](tickets/OWNERSHIP.md). Individual implementation approval, timeline and native issue creation remain pending. Canonical upstream integration remains separate; current bootstrap lives in fork main.
