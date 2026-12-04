@@ -32,7 +32,9 @@ Use the Route by task table in AGENTS.md and links in the ticket. Read [glossary
 
 Inspect actual source, entrypoints, manifests, locked dependencies, tests, interfaces, migrations and affected callers before proposing edits. Draft specs and proposed directories are not evidence that code exists. Resolve contradictions against accepted decisions, scope and actual behavior; do not silently override requirements. Read all relevant linked sections, not the entire repository indiscriminately.
 
-Gate: identify affected contracts, existing behavior/baseline, non-goals, failure cases and verification seams.
+For any frontend, UI, layout, styling, component, design or visual review task (including the initial frontend scaffold), read the root [DESIGN.md](DESIGN.md) in full before making visual decisions, alongside [product UX specification](docs/06_design.md). DESIGN.md is the supplied VSPH brand and component baseline: follow its tokens, typography, spacing, layout and interaction rules. The product UX spec governs workflows, page content, actual domain states and accessibility. Do not introduce outreach-specific statuses merely because they appear in the shared brand guide; use applicable Lead Intelligence states and preserve accessible text and contrast. If a token or component rule conflicts with accessibility or an approved product requirement, report the conflict and coordinate a scoped resolution rather than silently changing the design system. Reuse the shared theme/components and respect ticket write reservations. Verify affected UI against both documents before handoff.
+
+Gate: identify affected contracts, existing behavior/baseline, non-goals, failure cases and verification seams; for UI work, confirm both design documents were read.
 
 ## 4. Discover and apply skills
 

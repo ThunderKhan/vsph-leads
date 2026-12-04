@@ -21,7 +21,7 @@ For a user-directed session, follow [START.md](START.md) as the bootstrap runboo
 | Discovery / contacts | [Discovery](docs/07_DISCOVERY.md), [security](docs/12_SECURITY.md) |
 | Website audits | [Audit](docs/08_WEBSITE_AUDIT.md), [evaluation](docs/11_EVALUATION.md) |
 | Runtime / provider | [Harness](docs/09_HARNESS.md), [security](docs/12_SECURITY.md), [operations](docs/13_OPERATIONS.md) |
-| UI | [Design](docs/06_design.md), [PRD](docs/03_PRD.md); actual components/tokens once they exist |
+| UI / visual review | [VSPH design system](DESIGN.md), [Product UX](docs/06_design.md), [PRD](docs/03_PRD.md); actual components/tokens once they exist |
 | Tests / evaluation | [Evaluation](docs/11_EVALUATION.md), affected ticket and contract |
 | Installation / scheduling | [Operations](docs/13_OPERATIONS.md), [TRD](docs/04_TRD.md) |
 | Ticket breakdown / handoff | [Ticket workflow](docs/tickets/README.md), [STATE](STATE.md), [ENGINEERING](ENGINEERING.md) |

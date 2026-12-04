@@ -1,11 +1,11 @@
 # VSPH Lead Intelligence — Product Design
 
-**Version:** 0.2 | **Status:** Expanded UX draft; visual identity and wireframes pending | **Date:** 2026-12-04  
+**Version:** 0.2 | **Status:** Expanded UX draft; supplied VSPH visual baseline; wireframes pending | **Date:** 2026-12-04  
 [Index](01_INDEX.md) · [PRD](03_PRD.md) · [Architecture](05_architecture.md)
 
 ## 1. Purpose
 
-This document will become the frontend and user experience specification after the product and technical requirements have been reviewed. No final design, layout, branding, typography, palette, component system or wireframes have been approved. Preserve the concepts already discussed without prematurely deciding implementation details.
+This document will become the frontend and user experience specification after the product and technical requirements have been reviewed. The supplied [root DESIGN.md](../DESIGN.md) is the visual design-system baseline for brand colors, typography, spacing, layout and component conventions. This document governs product workflows, information architecture, interaction states and accessibility. Final screen layouts, wireframes and product-specific status mappings remain open. Do not import unrelated outreach states as application features.
 
 ## 2. Current design direction (proposed)
 
@@ -94,7 +94,7 @@ Every data surface has loading, empty, success, partial, unavailable, error and 
 - Opportunities: search/filter toolbar; ranked table; detail pane with issue evidence, service fit and review.
 - Settings: providers, sources, resource limits, storage/backup and diagnostics.
 
-Visual direction should be finalized from operator workflow rather than mimicking a CRM dashboard. No final graphic design or Figma artifact is created in this documentation round.
+Screen layouts should be finalized from operator workflow using the supplied VSPH design system rather than copying unrelated CRM workflows. No final graphic design or Figma artifact is created in this documentation round.
 
 ## 11. UX acceptance
 
