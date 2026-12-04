@@ -24,6 +24,7 @@ No adjacent ticket implementation, unrelated refactor, shared file edit by B, un
 - [ ] One reproducible report with evidence and stop reason.
 - [ ] interrupted run recovered.
 - [ ] record latency, RAM, cost, source access or NOT RUN.
+- [ ] jointly review and record versioned source-adapter contract, dependency constraints and synthetic fixture examples for 007/008; unresolved contract means serialize 007 first.
 - [ ] human go/no-go before production.
 - [ ] Relevant red/green and regression checks with exact evidence.
 - [ ] Independent human review verifies behavior, write scope and security/failure paths.

@@ -12,7 +12,7 @@
 - Shared contract version: Confirm at claim; A is single writer. Exact paths reserved at claim, not assumed to exist.
 
 ## Objective / scope
-Approve stack and build minimal local seed round trip through CLI/API; establish versioned schemas, fixtures, feature registration and CI.
+Approve stack and build minimal local seed round trip through CLI/API; establish versioned schemas, fixtures, feature registration and CI using the reviewed 006 source-adapter contract. Coordinate changes to that contract before B edits the adapter.
 
 ## Required reading
 [START](../../START.md), [AGENTS](../../AGENTS.md), [ENGINEERING](../../ENGINEERING.md), [STATE](../../STATE.md), [ownership](OWNERSHIP.md); [04_TRD](../04_TRD.md), [05_architecture](../05_architecture.md), [10_DATA](../10_DATA.md), [13_OPERATIONS](../13_OPERATIONS.md). Read dependencies and relevant installed skills.

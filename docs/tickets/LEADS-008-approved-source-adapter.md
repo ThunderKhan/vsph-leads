@@ -12,7 +12,7 @@
 - Shared contract version: Confirm at claim; A is single writer. Exact paths reserved at claim, not assumed to exist.
 
 ## Objective / scope
-Implement source adapter with independently testable normalized results and quota/policy failures; use standalone fixtures until 007.
+Implement source adapter with independently testable normalized results and quota/policy failures; use standalone fixtures against the reviewed 006 contract until 007; if a new shared dependency or incompatible interface is necessary, pause and ask A to land it before proceeding.
 
 ## Required reading
 [START](../../START.md), [AGENTS](../../AGENTS.md), [ENGINEERING](../../ENGINEERING.md), [STATE](../../STATE.md), [ownership](OWNERSHIP.md); [07_DISCOVERY](../07_DISCOVERY.md), [12_SECURITY](../12_SECURITY.md). Read dependencies and relevant installed skills.
@@ -24,7 +24,7 @@ No adjacent ticket implementation, unrelated refactor, shared file edit by B, un
 - [ ] Results include source, timestamp and status.
 - [ ] blocked/quota errors explicit.
 - [ ] approved source or blocker recorded.
-- [ ] reconcile 007 contract before 010.
+- [ ] Conform to the integrated 007 contract before 010; no temporary duplicate production interface.
 - [ ] no shared manifest edits.
 - [ ] Relevant red/green and regression checks with exact evidence.
 - [ ] Independent human review verifies behavior, write scope and security/failure paths.

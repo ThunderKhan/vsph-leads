@@ -12,7 +12,7 @@
 - Shared contract version: Confirm at claim; A is single writer. Exact paths reserved at claim, not assumed to exist.
 
 ## Objective / scope
-Build independent deterministic seed/search/fetch/audit probe using synthetic fixtures; assess permitted sources.
+Build independent deterministic seed/search/fetch/audit probe using synthetic fixtures; assess permitted sources. Produce the M0 fixture-only interchange in [ownership](OWNERSHIP.md), run instructions and source permission/coverage findings inside the reserved directory. Do not import or implement the runtime.
 
 ## Required reading
 [START](../../START.md), [AGENTS](../../AGENTS.md), [ENGINEERING](../../ENGINEERING.md), [STATE](../../STATE.md), [ownership](OWNERSHIP.md); [07_DISCOVERY](../07_DISCOVERY.md), [08_WEBSITE_AUDIT](../08_WEBSITE_AUDIT.md), [12_SECURITY](../12_SECURITY.md). Read dependencies and relevant installed skills.
@@ -21,7 +21,8 @@ Build independent deterministic seed/search/fetch/audit probe using synthetic fi
 No adjacent ticket implementation, unrelated refactor, shared file edit by B, unauthorized live/paid calls, outreach, deployment or real prospect data in Git. Spikes stay isolated; no production work before M0 gate. If required interface missing, coordinate instead of duplicating or editing another lane.
 
 ## Acceptance criteria
-- [ ] Timestamped evidence and status.
+- [ ] Timestamped evidence and status in the agreed JSON fixture shape; candidate and unique evidence IDs preserved.
+- [ ] Standalone run and tests require no A files or root dependency changes.
 - [ ] blocked site not classified as broken.
 - [ ] private redirects rejected.
 - [ ] document source permissions, coverage, latency and resource limitations.

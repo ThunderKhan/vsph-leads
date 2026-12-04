@@ -8,7 +8,7 @@
 - Approval: Pending
 - Blocked by: [LEADS-026](LEADS-026-campaign-end-to-end.md)
 - Branch/base: Not assigned
-- Proposed writable scope: evals/, tests/evaluation/, tests/security/, tests/recovery/, docs/tickets/results/
+- Proposed writable scope: evals/, src/vsph_leads/api/, tests/evaluation/, tests/security/, tests/recovery/, docs/tickets/results/
 - Shared contract version: Confirm at claim; A is single writer. Exact paths reserved at claim, not assumed to exist.
 
 ## Objective / scope
@@ -22,6 +22,7 @@ No adjacent ticket implementation, unrelated refactor, shared file edit by B, un
 
 ## Acceptance criteria
 - [ ] Report denominators, evidence, false positives, unknown handling, resource use and limits.
+- [ ] Versioned evaluation read API and synthetic fixture response are available for 029; unavailable metrics distinguish NOT RUN from zero.
 - [ ] thresholds require approval.
 - [ ] failures/NOT RUN explicit.
 - [ ] Relevant red/green and regression checks with exact evidence.
