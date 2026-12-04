@@ -93,6 +93,7 @@ For the detailed technical and product design, use documents 06–14. The numeri
 - [Root AGENTS.md](../AGENTS.md): standing agent instructions and task-specific routing.
 - [Root ENGINEERING.md](../ENGINEERING.md): human and agent engineering standards, verification and safety.
 - [Root STATE.md](../STATE.md): active milestone, team ownership, blockers and next authorized action.
+- [Root DESIGN.md](../DESIGN.md): supplied VSPH visual design system, required for frontend and UI tasks alongside [product UX](06_design.md).
 - [Domain glossary](GLOSSARY.md): shared domain vocabulary.
 - [Agent infrastructure guide](AGENT_INFRASTRUCTURE.md): reference provenance and future .agents import checklist.
 - [Ticket workflow and backlog](tickets/README.md): one Markdown file per vertical ticket, shared assignment, dependencies, reviewer and handoff; [template](tickets/TEMPLATE.md).
