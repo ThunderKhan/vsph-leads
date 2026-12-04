@@ -86,3 +86,15 @@ Mark requirements as confirmed, proposed, deferred or open. Update this index wh
 ## 8. Expanded draft navigation
 
 For the detailed technical and product design, use documents 06–14. The numerical limits, score ranges, fixtures and UX defaults are recommendations only. [Decision register](14_DECISIONS.md) is the central status reference. Where a focused v0.2 document elaborates an earlier v0.1 example, the more specific draft governs the proposed contract, not an approved production setting. Implementation sequencing/timeline is explicitly deferred.
+
+## 9. Engineering governance and collaboration
+
+- [Root AGENTS.md](../AGENTS.md): agent entrypoint and task-specific routing.
+- [Root ENGINEERING.md](../ENGINEERING.md): human and agent engineering standards, verification and safety.
+- [Root STATE.md](../STATE.md): active milestone, team ownership, blockers and next authorized action.
+- [Domain glossary](GLOSSARY.md): shared domain vocabulary.
+- [Agent infrastructure guide](AGENT_INFRASTRUCTURE.md): reference provenance and future .agents import checklist.
+- [Ticket workflow and backlog](tickets/README.md): one Markdown file per vertical ticket, shared assignment, dependencies, reviewer and handoff; [template](tickets/TEMPLATE.md).
+- [PR template](../.github/pull_request_template.md): review and verification evidence.
+
+Three starter tickets demonstrate the workflow as DRAFT, unassigned examples only. No implementation plan, timeline, live issue creation or application development is authorized. Canonical upstream integration remains separate; current bootstrap lives in fork main.
