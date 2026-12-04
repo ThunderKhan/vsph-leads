@@ -17,10 +17,9 @@ This documentation preserves the planning conversations in an implementation-ori
 | [01_INDEX.md](01_INDEX.md) | Navigation, project context, decisions and unresolved questions | Baseline |
 | [02_MVP.md](02_MVP.md) | Release scope, workflows, milestones, acceptance and exclusions | Proposed |
 | [03_PRD.md](03_PRD.md) | Product requirements, business policy and success metrics | Round 01 baseline; defaults provisional |
-| [04_TRD.md](04_TRD.md) | Technical contracts, requirements, data, security, tests and operations | Proposed; Round 02 pending |
+| [04_TRD.md](04_TRD.md) | Technical contracts, requirements, data, security, tests and operations | Technical draft expanded; review pending |
 | [05_architecture.md](05_architecture.md) | Architecture, subsystem boundaries, runtime and trade-offs | Proposed |
-| [06_design.md](06_design.md) | Reserved frontend/design specification; captures early concepts only | Draft UX specification; visual design pending |
-
+| [06_design.md](06_design.md) | Frontend information architecture, screen and interaction requirements | Draft UX specification; visual design pending |
 | [07_DISCOVERY.md](07_DISCOVERY.md) | Source policy, discovery, identity, contact research and crawling | Draft |
 | [08_WEBSITE_AUDIT.md](08_WEBSITE_AUDIT.md) | Check catalog, audit protocol and commercial mapping | Draft |
 | [09_HARNESS.md](09_HARNESS.md) | Runtime state, tools, budgets, provider contracts and recovery | Draft |
@@ -30,7 +29,7 @@ This documentation preserves the planning conversations in an implementation-ori
 | [13_OPERATIONS.md](13_OPERATIONS.md) | Local launch, scheduling, resource profiles, backup and recovery | Draft |
 | [14_DECISIONS.md](14_DECISIONS.md) | Decision register, alternatives and unresolved questions | Draft |
 
-The MVP defines what ships first; the PRD defines what the product should do and why; the TRD translates requirements into technical constraints; architecture explains how components cooperate. The design file will later define the actual interface, interactions and visual system. Cross-reference instead of duplicating contradictory requirements.
+The MVP defines what ships first; the PRD defines what the product should do and why; the TRD translates requirements into technical constraints; architecture explains how components cooperate. The design file defines proposed interface and interaction requirements; final visual system and wireframes remain pending. Cross-reference instead of duplicating contradictory requirements.
 
 ## 3. Project context and decision status
 
