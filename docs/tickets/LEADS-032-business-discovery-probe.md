@@ -41,7 +41,7 @@ Use deterministic synthetic source/CSV fixtures, injected transport and local-on
 
 ## Evidence / handoff
 
-- Revision: branch `leads/LEADS-032-business-discovery-probe`, base `ed8b83d`; spike commit recorded in the ticket update commit on this branch. No push, PR or merge performed.
+- Revision: branch `leads/LEADS-032-business-discovery-probe`, base `ed8b83d`; spike commit `9fe9d0e`; this evidence update is a follow-up commit on the same branch. No push, PR or merge performed.
 - Deliverables: `spikes/m0/discovery/discovery.py`, `README.md`, `SOURCE_COMPARISON.md`, synthetic fixtures (`recorded_directory_ok/blocked/quota`, `seeds_ok/malformed`, `expected_candidates`) and `tests/test_discovery.py`.
 - Environment: Windows, Python 3.12.3, pytest 9.1.1.
 - Skills actually read: `.agents/skills/09-engineering/implement/SKILL.md`, `.agents/skills/10-testing/tdd/SKILL.md`.
