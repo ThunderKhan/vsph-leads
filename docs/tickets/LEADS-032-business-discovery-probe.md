@@ -1,11 +1,11 @@
 # LEADS-032 — Independent business discovery feasibility
 
 - Milestone: M0
-- Status: IN_REVIEW
+- Status: DONE
 - Proposed lane: B — colleague (login pending)
 - Owner: Hardik (owner-authorized local session 2026-12-04; shared tracker claim not yet recorded)
 - Reviewer: Hardik (human reviewer; verdict APPROVE 2026-12-04)
-- Approval: Owner authorized implementation in session 2026-12-04; shared claim/integration still coordinator-owned
+- Approval: Owner approved implementation and DONE in session 2026-12-04; branch pushed to origin (branch only, no main merge)
 - Blocked by: None
 - Branch/base: `leads/LEADS-032-business-discovery-probe` from `ed8b83d`
 - Risk: Standard
@@ -55,5 +55,6 @@ Use deterministic synthetic source/CSV fixtures, injected transport and local-on
 - Behavior notes: malformed rows are listed in `invalid_rows`; exact duplicates in `duplicates_removed`; similar names are never merged; missing website is `not_discovered` (not proof of absence); invalid URL is `invalid_website`; formula-like CSV text stays literal; recorded query mismatch exits 1.
 - Limitations: no identity resolution, persistence, pagination, retries or live coverage measurement. Source recommendation (operator seeds baseline; OSM/Overpass as first automated candidate subject to policy review) is input for owner approval, not a decision.
 - Independent review: **APPROVED** by Hardik (human reviewer, independent of the agent implementation) on 2026-12-04 for revision `9fe9d0e` / evidence `0887f87`; no findings or requested changes. Scoped diff contains only `spikes/m0/discovery/**` and this ticket file.
-- Integration: **Pending.** No push, PR, merge or shared tracker claim performed. Shared claim/STATE remain coordinator-owned.
-- Next authorized action: owner decides whether to authorize push/PR of `leads/LEADS-032-business-discovery-probe`; after integration (or explicit acceptance) the ticket can move to DONE. LEADS-006 performs the later integration; this ticket does not.
+- Integration: **Pushed** to `origin` (`vsph-global/vsph-leads`) on 2026-12-04 as branch `leads/LEADS-032-business-discovery-probe` (commit `182cda7`, plus this evidence commit). **No merge to main.** Owner explicitly accepted DONE.
+- Tracker/STATE reconciliation remains coordinator-owned; no shared claim was recorded in this session.
+- Next authorized action: none on this ticket. LEADS-006 performs the later cross-probe integration; this ticket does not.
