@@ -1,13 +1,13 @@
 # LEADS-032 — Independent business discovery feasibility
 
 - Milestone: M0
-- Status: DRAFT
+- Status: IN_REVIEW
 - Proposed lane: B — colleague (login pending)
-- Owner: Unassigned
-- Reviewer: Unassigned (other developer)
-- Approval: Pending shared scope/claim confirmation
+- Owner: Hardik (owner-authorized local session 2026-12-04; shared tracker claim not yet recorded)
+- Reviewer: Unassigned (independent human review pending)
+- Approval: Owner authorized implementation in session 2026-12-04; shared claim/integration still coordinator-owned
 - Blocked by: None
-- Branch/base: Not assigned
+- Branch/base: `leads/LEADS-032-business-discovery-probe` from `ed8b83d`
 - Risk: Standard
 - Proposed writable scope: `spikes/m0/discovery/**` and this ticket file only
 - Shared contract: existing read-only M0 fixture conventions in [OWNERSHIP.md](OWNERSHIP.md); no changes to shared contracts.
@@ -29,11 +29,11 @@ Create all implementation, local manifests (if needed), fixtures, tests, README 
 
 ## Acceptance criteria
 
-- [ ] Independent synthetic source response yields candidate_id, name, candidate website URL (nullable), source URL/record ID, observed_at UTC and attribution; query or seed input is documented.
-- [ ] Malformed rows, empty results, blocked/quota outcomes and duplicate input records handled explicitly; no site found is not proof a site is absent; ambiguous identities are not silently merged.
-- [ ] Source comparison documents permission/license/policy, coverage, quota/cost and gaps; no unsupported free coverage claims. Live-source tests are opt-in, report NOT RUN otherwise.
-- [ ] Standalone fixture run and tests pass on a clean checkout without any other M0 implementation; exact commands and environment recorded.
-- [ ] Scoped diff contains only reserved directory and this ticket. Independent human reviewer confirms behavior, safety, evidence and write scope.
+- [x] Independent synthetic source response yields candidate_id, name, candidate website URL (nullable), source URL/record ID, observed_at UTC and attribution; query or seed input is documented.
+- [x] Malformed rows, empty results, blocked/quota outcomes and duplicate input records handled explicitly; no site found is not proof a site is absent; ambiguous identities are not silently merged.
+- [x] Source comparison documents permission/license/policy, coverage, quota/cost and gaps; no unsupported free coverage claims. Live-source tests are opt-in, report NOT RUN otherwise.
+- [x] Standalone fixture run and tests pass on a clean checkout without any other M0 implementation; exact commands and environment recorded.
+- [ ] Scoped diff contains only reserved directory and this ticket. Independent human reviewer confirms behavior, safety, evidence and write scope. (Diff scope verified; reviewer pending.)
 
 ## Verification and rollback
 
@@ -41,6 +41,18 @@ Use deterministic synthetic source/CSV fixtures, injected transport and local-on
 
 ## Evidence / handoff
 
-- Revision, checks, skills actually read: Pending (NOT RUN).
-- Independent review and integration: Pending.
-- Next authorized action: confirm scope, owner, reviewer, shared base and exact claim. No other implementation prerequisite. LEADS-006 performs the later integration; this ticket does not.
+- Revision: branch `leads/LEADS-032-business-discovery-probe`, base `ed8b83d`; spike commit recorded in the ticket update commit on this branch. No push, PR or merge performed.
+- Deliverables: `spikes/m0/discovery/discovery.py`, `README.md`, `SOURCE_COMPARISON.md`, synthetic fixtures (`recorded_directory_ok/blocked/quota`, `seeds_ok/malformed`, `expected_candidates`) and `tests/test_discovery.py`.
+- Environment: Windows, Python 3.12.3, pytest 9.1.1.
+- Skills actually read: `.agents/skills/09-engineering/implement/SKILL.md`, `.agents/skills/10-testing/tdd/SKILL.md`.
+- Checks (2026-12-04):
+  - Red: `python -m pytest spikes/m0/discovery/tests -q` → collection `ModuleNotFoundError` before implementation.
+  - Green: `python -m pytest spikes/m0/discovery/tests -q` → **20 passed**.
+  - Standalone recorded replay: `python spikes/m0/discovery/discovery.py --fixture spikes/m0/discovery/fixtures/recorded_directory_ok.json --query "precision manufacturers in Pune"` → **PASS**, exit 0, 3 candidates (found/not_discovered/found).
+  - Standalone seed import: `python spikes/m0/discovery/discovery.py --seeds spikes/m0/discovery/fixtures/seeds_ok.csv` → **PASS**, exit 0, 3 candidates.
+  - Blocked outcome: same CLI with `recorded_directory_blocked.json` → **PASS**, exit 3, explicit `blocked` status.
+  - Live source requests: **NOT RUN** by design (synthetic replay only; no credentials, no network calls).
+- Behavior notes: malformed rows are listed in `invalid_rows`; exact duplicates in `duplicates_removed`; similar names are never merged; missing website is `not_discovered` (not proof of absence); invalid URL is `invalid_website`; formula-like CSV text stays literal; recorded query mismatch exits 1.
+- Limitations: no identity resolution, persistence, pagination, retries or live coverage measurement. Source recommendation (operator seeds baseline; OSM/Overpass as first automated candidate subject to policy review) is input for owner approval, not a decision.
+- Independent review and integration: **Pending.** Scoped diff contains only `spikes/m0/discovery/**` and this ticket file. Shared tracker claim, reviewer verdict, push/PR and LEADS-006 integration remain unauthorized in this session.
+- Next authorized action: independent human review of the branch diff and evidence; coordinator records the shared claim/reviewer; then decide whether to authorize push/PR. LEADS-006 performs the later integration; this ticket does not.
