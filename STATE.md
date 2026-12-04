@@ -7,7 +7,7 @@
 
 ## Current milestone: documentation and engineering governance
 
-The 14 planning specifications are drafted; [index](docs/01_INDEX.md) and [decision register](docs/14_DECISIONS.md) track unresolved business and technical decisions. Engineering handbook, repository instructions, glossary, skill integration guidance, ticket workflow and PR template establish the collaboration process. No runnable application, CI, provider benchmark or approved implementation schedule exists. Documentation-only changes are not permission to begin development.
+The 14 planning specifications are drafted; [index](docs/01_INDEX.md) and [decision register](docs/14_DECISIONS.md) track unresolved business and technical decisions. Engineering handbook, repository instructions, [START.md](START.md) session bootstrap, glossary, skill integration guidance, ticket workflow and PR template establish the collaboration process. The 219-skill library is imported and Git-level integrity verified; see [audit](docs/AGENT_INFRASTRUCTURE.md). No runnable application, CI, provider benchmark or approved implementation schedule exists. Documentation-only changes are not permission to begin development.
 
 ## Team and ownership
 
@@ -26,10 +26,9 @@ Draft examples are registered in [ticket backlog](docs/tickets/README.md). They 
 
 - Owner review of product/technical/UX drafts and source permissions, pilot scope, local model feasibility, retention, scoring and verification gates.
 - Confirm teammate's GitHub login and access to canonical repository; agree ownership/claim workflow.
-- Import and verify .agents library separately (219 expected skills per owner; absent at baseline).
 - Review and integrate bootstrap docs to upstream before shared ticket claims; no upstream write or merge authorized here.
 - Approve actual ticket scope, dependencies and test seams before transitioning to READY.
 
 ## Next authorized action
 
-Review documentation and ticket workflow; pull fork main locally if desired; owner may import the skills library. No implementation ticket should start yet. See [AGENTS.md](AGENTS.md) and [ENGINEERING.md](ENGINEERING.md). One designated integrator updates this concise ledger after shared merges; ticket files retain details. Never use this ledger as a replacement for actual Git evidence or permission.
+Review documentation and ticket workflow; pull fork main locally if desired; prepare the shared upstream baseline with owner approval. The skill library import is complete. No implementation ticket should start yet. See [AGENTS.md](AGENTS.md) and [ENGINEERING.md](ENGINEERING.md). One designated integrator updates this concise ledger after shared merges; ticket files retain details. Never use this ledger as a replacement for actual Git evidence or permission.

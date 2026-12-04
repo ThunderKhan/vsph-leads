@@ -1,6 +1,6 @@
 # Agent Skill Integration Guide
 
-**Status:** Pre-import, 2026-12-04. No .agents directory is installed in this repository by this change.
+**Status:** Imported; Git-level integrity verified, 2026-12-04.
 
 ## References inspected
 
@@ -9,7 +9,12 @@
 - [Matt Pocock's skills](https://github.com/mattpocock/skills): upstream README reviewed for workflow and skill roles; not installed or executed.
 - Reference skill entrypoints read from pinned CRM snapshot: grill-with-docs, to-tickets, implement, tdd, code-review, verification-before-completion, writing-for-agents. Their principles informed the local workflow; no application code or skill scripts executed.
 
-CRM's integration audit records 219 skill entrypoints and provenance records; the owner intends a separate import of that library. The intended copy is not verified in VSPH Leads. Do not claim all 219 were read or installed. No dependency or skill installer required by these docs.
+## Verified import
+
+- Import commit: [e930a3299e13dce05fbcf9cf61f589dd7577fd98](https://github.com/ThunderKhan/vsph-leads/commit/e930a3299e13dce05fbcf9cf61f589dd7577fd98).
+- Reference: CRM pinned commit above. Complete non-truncated recursive Git trees compared; all 4,450 library blob paths, content hashes and file modes match; no missing, extra or differing files. 219 SKILL.md entrypoints in 22 categories; 219 provenance records. Catalog and installation report each resolve to the same 219 unique entrypoints; all 46 AGENTS.md routes exist. Installation report records zero warnings/failures (not a separate execution test).
+- The import preserved non-library files compared with the engineering baseline 91aebc4913c262266cb36be1ecf1c6b4aee526fc (previous integrity audit). No skill scripts or installers executed. This is not a full license, security, dependency or runtime compatibility audit; review relevant vendored tooling before execution.
+- Start each directed session with [START.md](../START.md); read only task-relevant skill entrypoints. For this bootstrap documentation change, writing-for-agents and verification-before-completion were read from the installed library.
 
 ## Import checklist (for authorized future import)
 

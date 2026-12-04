@@ -4,6 +4,8 @@ A standalone local-first business intelligence application for discovering evide
 
 ## Start here (every substantive task)
 
+For a user-directed session, follow [START.md](START.md) as the bootstrap runbook; this file remains the standing repository instruction source.
+
 1. Inspect repo, requested branch, HEAD, working tree (or immutable remote revision) and origin/upstream. Preserve unrelated changes.
 2. Read [STATE.md](STATE.md) for active work and blockers. Read assigned ticket from [docs/tickets/README.md](docs/tickets/README.md); verify owner, READY state, dependency evidence and authorization. State is a summary, not permission.
 3. Read [ENGINEERING.md](ENGINEERING.md) before planning, editing, debugging or review. Consult [documentation index](docs/01_INDEX.md), [glossary](docs/GLOSSARY.md) and [decision register](docs/14_DECISIONS.md). Use targeted documents below rather than loading everything.
@@ -28,7 +30,7 @@ Proposed code map: src/vsph_leads/ for Python domain, harness/providers/discover
 
 ## Skill routing
 
-The owner intends to import the 219-skill .agents library separately. **It is not present in this revision.** See [integration guide](docs/AGENT_INFRASTRUCTURE.md). When available inspect .agents/skills-catalog.md and provenance, then read exact .agents/skills/<category>/<skill>/SKILL.md and relevant references. If missing, use handbook and report the limitation; never invent a successful skill invocation. Paths below are verified against the CRM reference library, not against a future import. Select one primary skill and at most two complements unless distinct risks warrant more. User-invoked skills require authorization; local ticket workflow overrides generic tracker locations and auto-commit instructions.
+The vendored .agents library is installed and its 219 entrypoints were verified at import commit e930a3299e13dce05fbcf9cf61f589dd7577fd98. See [integration guide](docs/AGENT_INFRASTRUCTURE.md). Inspect [skill catalog](.agents/skills-catalog.md) and [provenance](.agents/installation-report.json), then read exact .agents/skills/<category>/<skill>/SKILL.md and relevant references. If missing, use handbook and report the limitation; never invent a successful skill invocation. The routes below match the audited installed library. Select one primary skill and at most two complements unless distinct risks warrant more. User-invoked skills require authorization; local ticket workflow overrides generic tracker locations and auto-commit instructions.
 
 | Trigger | Primary category/skill | Complement if relevant |
 | --- | --- | --- |

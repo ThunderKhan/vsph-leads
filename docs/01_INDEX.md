@@ -89,7 +89,8 @@ For the detailed technical and product design, use documents 06–14. The numeri
 
 ## 9. Engineering governance and collaboration
 
-- [Root AGENTS.md](../AGENTS.md): agent entrypoint and task-specific routing.
+- [Root START.md](../START.md): one-file agent session bootstrap, context discovery and ticket execution gates.
+- [Root AGENTS.md](../AGENTS.md): standing agent instructions and task-specific routing.
 - [Root ENGINEERING.md](../ENGINEERING.md): human and agent engineering standards, verification and safety.
 - [Root STATE.md](../STATE.md): active milestone, team ownership, blockers and next authorized action.
 - [Domain glossary](GLOSSARY.md): shared domain vocabulary.
