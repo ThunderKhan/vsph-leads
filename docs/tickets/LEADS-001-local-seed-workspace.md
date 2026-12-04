@@ -1,9 +1,9 @@
 # LEADS-001 — Persist a manual company seed in a minimal local workspace
 
-- Status: DRAFT
+- Status: CANCELLED
 - Owner: Unassigned
 - Reviewer: Unassigned
-- Approval: Pending
+- Approval: Withdrawn 2026-12-04
 - Feature/spec: [MVP](../02_MVP.md), [PRD](../03_PRD.md) PR-01–03, PR-11, [data](../10_DATA.md)
 - Blocked by: None; scope approval still required
 - Coordination (non-blocking): Agree initial storage/API shape with teammate; coordinator owns shared contract.
@@ -42,3 +42,7 @@ Use isolated temporary DB and synthetic seed; test create/read, invalid input, d
 - Remaining work/blockers: Scope and dependency approval.
 - Next authorized action: Review proposed slice; do not implement.
 - Updated: 2026-12-04
+
+
+## Supersession
+Retired from active backlog at owner request. ID not reused. See [new tracker](README.md).

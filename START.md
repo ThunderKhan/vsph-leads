@@ -2,7 +2,7 @@
 
 **Purpose:** A single entry point for any human-directed coding agent working on VSPH Lead Intelligence. Follow this runbook when the user points you here. It is a context loader and execution checklist, not a substitute for [AGENTS.md](AGENTS.md), the engineering handbook or ticket approval.
 
-Example invocation: "Read START.md and implement LEADS-012." Replace the example ID with a real approved ticket. Other supported requests: review a named ticket/PR, resume an assigned ticket, plan a vertical slice, or inspect project status.
+Example invocation: "Read START.md and implement LEADS-004." Replace the example ID with a real approved ticket. Other supported requests: review a named ticket/PR, resume an assigned ticket, plan a vertical slice, or inspect project status.
 
 ## 1. Orient before editing
 
@@ -14,7 +14,7 @@ Read these files in order, once per fresh session; if the runtime already loaded
 2. [ENGINEERING.md](ENGINEERING.md) — engineering discipline, architecture constraints, testing and verification.
 3. [STATE.md](STATE.md) — active milestone, owners, handoffs, blockers and next authorized work.
 4. [docs/01_INDEX.md](docs/01_INDEX.md) — navigation to requirements and design.
-5. [docs/tickets/README.md](docs/tickets/README.md) — tracker, lifecycle, claims, integration rules and current backlog.
+5. [docs/tickets/README.md](docs/tickets/README.md) — tracker, lifecycle, claims, integration rules and current backlog, then [ownership and write reservations](docs/tickets/OWNERSHIP.md).
 
 Gate: know the task mode, repository/revision, current project state and authoritative workflow. Missing essential files or contradictory state: report the concrete blocker rather than guessing.
 
@@ -22,7 +22,7 @@ Gate: know the task mode, repository/revision, current project state and authori
 
 For ticket work, find the named ID under [docs/tickets/](docs/tickets/README.md), read the entire file including scope, non-goals, criteria, dependencies, owner, branch, evidence and handoff. Follow linked specs and relevant dependency tickets; verify dependency integration in Git, not status labels alone. If no ticket is specified, inspect STATE and the tracker for eligible work; resume only a uniquely identified, authorized claim for the current developer/session. If none or several qualify, report options and request selection. A bare "read START.md" authorizes orientation and a status report only.
 
-Apply the lifecycle in the ticket workflow: READY tickets require confirmed shared claim before implementation; IN_PROGRESS can be resumed by the authorized owner; IN_REVIEW is for review or explicitly requested corrections; DRAFT/BLOCKED/DONE/CANCELLED are not implementation authorization. Do not self-approve, silently reassign or implement someone else's ticket. A new feature request without an approved ticket is planning only until approval (small isolated fixes may follow the handbook's lightweight exception). Coordinate shared files, migrations and API contracts with the other developer. Use an authorized focused branch/worktree; respect the bootstrap/upstream integration boundary.
+Apply the lifecycle in the ticket workflow: READY tickets require confirmed shared claim before implementation; IN_PROGRESS can be resumed by the authorized owner; IN_REVIEW is for review or explicitly requested corrections; DRAFT/BLOCKED/DONE/CANCELLED are not implementation authorization. Do not self-approve, silently reassign or implement someone else's ticket. A new feature request without an approved ticket is planning only until approval (small isolated fixes may follow the handbook's lightweight exception). Verify exact reserved paths against the other active ticket and coordinate shared files, migrations and API contracts with the integrator. Use an authorized focused branch/worktree; respect the bootstrap/upstream integration boundary.
 
 Gate: exact ticket and scope, owner, approval, dependencies, branch/base and agreed acceptance/test seams verified, or stop with reason. For read-only tasks, ticket claim is unnecessary; do not mutate tracker or code.
 

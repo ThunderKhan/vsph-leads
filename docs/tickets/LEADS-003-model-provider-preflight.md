@@ -1,9 +1,9 @@
 # LEADS-003 — Configure and preflight an explicit model provider
 
-- Status: DRAFT
+- Status: CANCELLED
 - Owner: Unassigned
 - Reviewer: Unassigned
-- Approval: Pending
+- Approval: Withdrawn 2026-12-04
 - Feature/spec: [Harness](../09_HARNESS.md), [PRD](../03_PRD.md) PR-15–16, [security](../12_SECURITY.md)
 - Blocked by: LEADS-001 — integrated local interface/lifecycle and configuration contract
 - Coordination (non-blocking): Potential parallel with LEADS-002 after shared API/config contract agreement; no overlapping migrations without coordinator.
@@ -42,3 +42,7 @@ Mock provider boundaries, isolated credential-store test double and local config
 - Remaining work/blockers: Scope and dependency approval.
 - Next authorized action: Review proposed slice; do not implement.
 - Updated: 2026-12-04
+
+
+## Supersession
+Retired from active backlog at owner request. ID not reused. See [new tracker](README.md).

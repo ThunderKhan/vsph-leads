@@ -64,7 +64,7 @@ Use the remote-add command only if upstream does not already exist. If branches 
 1. Round 01 — business objectives: proposed baseline captured in the PRD; business owner still needs to validate targeting and service fit.
 2. Round 02 — technical architecture: select source adapters, benchmark search and model feasibility, define resource and security constraints, decide exact interfaces and evaluation fixtures.
 3. Round 03 — product experience: draft workflows and information architecture are documented; visual identity and wireframes await review.
-4. Implementation sequencing and timing: deferred for a separate discussion by the project owner. No implementation.md or application code is authorized in this documentation round.
+4. Implementation sequencing: proposed M0–M6 tracker and ownership plan; timeline and individual execution approvals remain pending. No application code authorized in this change.
 
 ## 6. Reference reading
 
@@ -85,7 +85,7 @@ Mark requirements as confirmed, proposed, deferred or open. Update this index wh
 
 ## 8. Expanded draft navigation
 
-For the detailed technical and product design, use documents 06–14. The numerical limits, score ranges, fixtures and UX defaults are recommendations only. [Decision register](14_DECISIONS.md) is the central status reference. Where a focused v0.2 document elaborates an earlier v0.1 example, the more specific draft governs the proposed contract, not an approved production setting. Implementation sequencing/timeline is explicitly deferred.
+For the detailed technical and product design, use documents 06–14. The numerical limits, score ranges, fixtures and UX defaults are recommendations only. [Decision register](14_DECISIONS.md) is the central status reference. Where a focused v0.2 document elaborates an earlier v0.1 example, the more specific draft governs the proposed contract, not an approved production setting. Implementation sequencing is proposed in the tracker; timeline remains open.
 
 ## 9. Engineering governance and collaboration
 
@@ -98,4 +98,4 @@ For the detailed technical and product design, use documents 06–14. The numeri
 - [Ticket workflow and backlog](tickets/README.md): one Markdown file per vertical ticket, shared assignment, dependencies, reviewer and handoff; [template](tickets/TEMPLATE.md).
 - [PR template](../.github/pull_request_template.md): review and verification evidence.
 
-Three starter tickets demonstrate the workflow as DRAFT, unassigned examples only. No implementation plan, timeline, live issue creation or application development is authorized. Canonical upstream integration remains separate; current bootstrap lives in fork main.
+The three starter tickets are retired. The [tracker](tickets/README.md) contains 28 DRAFT tickets with [ownership boundaries](tickets/OWNERSHIP.md). Individual implementation approval, timeline and native issue creation remain pending. Canonical upstream integration remains separate; current bootstrap lives in fork main.

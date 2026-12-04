@@ -102,4 +102,4 @@ Start with a small manually reviewed set across two or three sectors, then attem
 
 ## 9. Detailed specification references (v0.2)
 
-[Discovery](07_DISCOVERY.md), [website audits](08_WEBSITE_AUDIT.md), [harness](09_HARNESS.md), [data](10_DATA.md), [evaluation](11_EVALUATION.md), [security](12_SECURITY.md), [operations](13_OPERATIONS.md), [design](06_design.md) and [decision register](14_DECISIONS.md) elaborate the MVP requirements. Earlier milestone labels describe conceptual validation gates only; no implementation order, staffing, estimates or schedule is approved. Implementation discussion is deferred by the project owner.
+[Discovery](07_DISCOVERY.md), [website audits](08_WEBSITE_AUDIT.md), [harness](09_HARNESS.md), [data](10_DATA.md), [evaluation](11_EVALUATION.md), [security](12_SECURITY.md), [operations](13_OPERATIONS.md), [design](06_design.md) and [decision register](14_DECISIONS.md) elaborate the MVP requirements. The [milestone tracker](tickets/README.md) proposes ticket dependencies and two-developer allocation against these gates. Individual execution approval, staffing confirmation, estimates and dates remain pending.

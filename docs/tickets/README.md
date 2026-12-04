@@ -1,6 +1,80 @@
-# VSPH Leads — Ticket Workflow and Backlog
+# VSPH Leads — Milestone Tracker
 
-Adapted from the CRM's version-controlled ticket workflow and the tracer-bullet approach in Matt Pocock's to-tickets skill. Use for substantive features, multi-session work, cross-layer changes or high-risk work. Small isolated documentation fixes can use an equivalent concise checklist without bureaucracy.
+**28 new DRAFT tickets · M0–M6 · 2026-12-04**
+
+[Ownership and parallel work](OWNERSHIP.md) · [Template](TEMPLATE.md) · [State](../../STATE.md)
+
+Old 001–003 retired, never reuse. This is the proposed plan requested by owner, not individual implementation approval. A = coordinator; B = colleague. Approve and claim 004 and 005 first on shared baseline; neither depends on the other. 006 integrates both and gates all production work.
+
+## M0 — Feasibility
+
+| Ticket | Lane | Blocking tickets |
+| --- | --- | --- |
+| [LEADS-004 — Bounded model/tool experiment](LEADS-004-bounded-research-spike.md) | A | None |
+| [LEADS-005 — Source and website audit feasibility](LEADS-005-source-audit-spike.md) | B | None |
+| [LEADS-006 — Integrate and evaluate feasibility](LEADS-006-feasibility-gate.md) | A | LEADS-004, LEADS-005 |
+
+## M1 — Discovery and identity
+
+| Ticket | Lane | Blocking tickets |
+| --- | --- | --- |
+| [LEADS-007 — Local walking skeleton and shared contracts](LEADS-007-walking-skeleton.md) | A | LEADS-006 |
+| [LEADS-008 — Discover from one approved source](LEADS-008-approved-source-adapter.md) | B | LEADS-006 |
+| [LEADS-009 — Persist and resolve seed identities](LEADS-009-seed-identity.md) | A | LEADS-007 |
+| [LEADS-010 — Discover and persist candidate businesses](LEADS-010-discovery-journey.md) | A | LEADS-008, LEADS-009 |
+
+## M2 — Website intelligence
+
+| Ticket | Lane | Blocking tickets |
+| --- | --- | --- |
+| [LEADS-011 — Produce lightweight website screening](LEADS-011-http-screening.md) | B | LEADS-007, LEADS-008 |
+| [LEADS-012 — Persist and inspect evidence](LEADS-012-evidence-persistence.md) | A | LEADS-010 |
+| [LEADS-013 — Audit public pages on mobile and desktop](LEADS-013-browser-audit.md) | B | LEADS-011 |
+| [LEADS-014 — Audit resolved company and inspect history](LEADS-014-audit-journey.md) | A | LEADS-011, LEADS-012, LEADS-013 |
+
+## M3 — Durable agent runtime
+
+| Ticket | Lane | Blocking tickets |
+| --- | --- | --- |
+| [LEADS-015 — Select and validate inference provider](LEADS-015-provider-preflight.md) | A | LEADS-007 |
+| [LEADS-016 — Configure providers in settings](LEADS-016-provider-settings.md) | B | LEADS-007, LEADS-015 |
+| [LEADS-017 — Run typed bounded investigation](LEADS-017-bounded-harness.md) | A | LEADS-014, LEADS-015 |
+| [LEADS-018 — Recover and cancel research jobs](LEADS-018-durable-worker.md) | A | LEADS-017, LEADS-012 |
+| [LEADS-019 — Monitor and control research runs](LEADS-019-run-monitor.md) | B | LEADS-018 |
+
+## M4 — Qualification and contacts
+
+| Ticket | Lane | Blocking tickets |
+| --- | --- | --- |
+| [LEADS-020 — Qualify and score evidence-backed opportunities](LEADS-020-qualification-rules.md) | A | LEADS-014, LEADS-017 |
+| [LEADS-021 — Find sourced public business channels](LEADS-021-contact-research.md) | B | LEADS-010, LEADS-011 |
+| [LEADS-022 — Review and export qualified opportunities](LEADS-022-review-and-export.md) | A | LEADS-018, LEADS-020, LEADS-021 |
+
+## M5 — Operator workspace
+
+| Ticket | Lane | Blocking tickets |
+| --- | --- | --- |
+| [LEADS-023 — Browse businesses and audit evidence](LEADS-023-business-audit-workspace.md) | B | LEADS-014 |
+| [LEADS-024 — Configure and launch campaigns](LEADS-024-campaign-source-workspace.md) | B | LEADS-026 |
+| [LEADS-025 — Review opportunities and contact evidence](LEADS-025-opportunity-contact-workspace.md) | B | LEADS-022 |
+| [LEADS-026 — Run complete campaign from CLI/API](LEADS-026-campaign-end-to-end.md) | A | LEADS-010, LEADS-014, LEADS-018, LEADS-020, LEADS-022 |
+| [LEADS-027 — Operate overview and versioned knowledge](LEADS-027-overview-knowledge.md) | B | LEADS-020, LEADS-026 |
+
+## M6 — Pilot and release
+
+| Ticket | Lane | Blocking tickets |
+| --- | --- | --- |
+| [LEADS-028 — Benchmark baseline versus agent and verify recovery](LEADS-028-evaluation-recovery.md) | A | LEADS-026 |
+| [LEADS-029 — Inspect evaluation and verify complete browser journey](LEADS-029-evaluation-ui.md) | B | LEADS-028, LEADS-027, LEADS-025, LEADS-024, LEADS-023, LEADS-019, LEADS-016 |
+| [LEADS-030 — Launch, back up, recover and schedule safely](LEADS-030-local-operations.md) | A | LEADS-026, LEADS-028 |
+| [LEADS-031 — Assess MVP release readiness](LEADS-031-release-gate.md) | A | LEADS-029, LEADS-030 |
+
+## Retired tickets
+- [LEADS-001-local-seed-workspace.md](LEADS-001-local-seed-workspace.md) — CANCELLED.
+- [LEADS-002-evidence-backed-site-check.md](LEADS-002-evidence-backed-site-check.md) — CANCELLED.
+- [LEADS-003-model-provider-preflight.md](LEADS-003-model-provider-preflight.md) — CANCELLED.
+
+## Existing workflow (retained)
 
 ## 1. Source of truth and shared ownership
 
@@ -54,16 +128,7 @@ If fork main diverged, inspect and reconcile; never force-reset or discard user 
 
 ## 5. Verification and handoff
 
-Use [ENGINEERING.md](../../ENGINEERING.md). Record commands and actual PASS/FAIL/BLOCKED/NOT RUN, relevant revision, environment and artifacts. Acceptance items require evidence. Reviewer checks spec vs behavior, architecture/maintainability, security and failure paths, negative tests, no scope drift. Report absent independent review rather than substituting self-review. Preserve private data/secrets, only synthetic fixtures or redacted authorized reports. Handoff includes remaining risks, dependency/contract changes, exact next authorized action and status. Update ticket at meaningful boundaries; integrator updates root [STATE.md](../../STATE.md) to avoid simultaneous edits. Reconcile against Git when conflict. No implementation plan, deadlines or staffing commitments set by this workflow.
+Use [ENGINEERING.md](../../ENGINEERING.md). Record commands and actual PASS/FAIL/BLOCKED/NOT RUN, relevant revision, environment and artifacts. Acceptance items require evidence. Reviewer checks spec vs behavior, architecture/maintainability, security and failure paths, negative tests, no scope drift. Report absent independent review rather than substituting self-review. Preserve private data/secrets, only synthetic fixtures or redacted authorized reports. Handoff includes remaining risks, dependency/contract changes, exact next authorized action and status. Update ticket at meaningful boundaries; integrator updates root [STATE.md](../../STATE.md) to avoid simultaneous edits. Reconcile against Git when conflict. No deadlines or individual implementation approval set by this workflow.
 
-## 6. Draft starter tickets (not implementation authorization)
 
-These are examples of how vertical slices and parallel ownership will work, not the full approved backlog. The full breakdown, ordering and implementation discussion are deferred. All three start DRAFT and unassigned. Read individual files for authoritative status and owner.
-
-| ID | Outcome | Blocking edges (proposed) |
-| --- | --- | --- |
-| [LEADS-001](LEADS-001-local-seed-workspace.md) | Enter and persist a synthetic company seed through a minimal local interface | None; scope approval required |
-| [LEADS-002](LEADS-002-evidence-backed-site-check.md) | Run one bounded website audit and inspect its stored evidence | LEADS-001 |
-| [LEADS-003](LEADS-003-model-provider-preflight.md) | Select and test an explicit OpenAI or Ollama provider configuration | LEADS-001 shared interface/lifecycle contract |
-
-After the common foundation is approved and integrated, 002 and 003 illustrate independent work that *may* proceed in parallel if shared storage/API contracts are agreed. No owner, estimate, approval or runtime test is fabricated. Expand the real backlog only after the owner approves breakdown and dependencies.
+Milestone exit gates: [MVP](../02_MVP.md). Independent later milestone work may start only after real prerequisites and approval; M0 gates production.

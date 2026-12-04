@@ -1,9 +1,9 @@
 # LEADS-002 — Audit a seeded public-page fixture and inspect evidence
 
-- Status: DRAFT
+- Status: CANCELLED
 - Owner: Unassigned
 - Reviewer: Unassigned
-- Approval: Pending
+- Approval: Withdrawn 2026-12-04
 - Feature/spec: [Audit](../08_WEBSITE_AUDIT.md) A-01, A-04, A-07, [PRD](../03_PRD.md) PR-04–05, PR-09, [security](../12_SECURITY.md)
 - Blocked by: LEADS-001 — integrated seed/identity and persistence contract
 - Coordination (non-blocking): Potential parallel with LEADS-003 only after shared contracts agreed; coordinate storage migrations.
@@ -42,3 +42,7 @@ Public audit seam with deterministic fixture responses; test success, blocked/er
 - Remaining work/blockers: Scope and dependency approval.
 - Next authorized action: Review proposed slice; do not implement.
 - Updated: 2026-12-04
+
+
+## Supersession
+Retired from active backlog at owner request. ID not reused. See [new tracker](README.md).

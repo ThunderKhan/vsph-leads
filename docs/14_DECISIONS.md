@@ -29,7 +29,7 @@ Confirmed = explicitly established in project discussion. Proposed = recommended
 | D-18 | Durable queue/checkpoints and traces | Proposed | Crash recovery and diagnosis |
 | D-19 | No private data/credentials in public Git | Required | Both repositories are public |
 | D-20 | Desktop packaging, hybrid routing, multi-agent and meta-harness | Deferred | Not justified before measured value |
-| D-21 | Implementation sequencing and timing | Deferred by owner | Separate future discussion; no implementation.md |
+| D-21 | Implementation sequencing and timing | Proposed sequence; timing open | M0–M6 dependency plan requested by owner; no individual execution approval |
 
 ## 2. Open decisions and validation
 
@@ -47,7 +47,7 @@ Confirmed = explicitly established in project discussion. Proposed = recommended
 | O-10 | UI visual identity, navigation and MVP screen set | Operator feedback and design review |
 | O-11 | Paid run budget, provider pricing and cost caps | Explicit operator limits and provider-side safeguards |
 | O-12 | Evaluation thresholds and release readiness | Business approval and held-out comparison |
-| O-13 | Actual implementation phases, timelines and staffing | Future planning discussion; no coding authorized by this draft |
+| O-13 | Confirm implementation phases, timelines and staffing | Review [tracker](tickets/README.md), confirm owners, approve M0 and estimate after feasibility |
 
 ## 3. Revisit criteria
 

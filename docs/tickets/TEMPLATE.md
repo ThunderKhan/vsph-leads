@@ -1,6 +1,10 @@
 # LEADS-NNN — <one observable outcome>
 
 - Status: DRAFT
+- Milestone: M0–M6
+- Proposed lane: A / B
+- Writable scope / exact paths at claim:
+- Shared contract version / writer:
 - Owner: Unassigned (GitHub login)
 - Reviewer: Unassigned (different human for substantive work)
 - Approval: Pending (reference/date)
