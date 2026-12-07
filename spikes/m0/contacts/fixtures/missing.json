@@ -1,0 +1,9 @@
+{
+  "candidate_id": "synthetic-001",
+  "company_name": "Example Shop",
+  "website_url": "https://shop.example.test/",
+  "captured_at": "2026-12-07T00:00:00Z",
+  "pages": [
+    {"candidate_id": "synthetic-001", "source_url": "https://shop.example.test/about", "captured_at": "2026-12-07T00:00:00Z", "format": "text", "content": "Welcome to Example Shop. We sell fictional goods."}
+  ]
+}

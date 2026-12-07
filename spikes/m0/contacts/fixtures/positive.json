@@ -1,0 +1,10 @@
+{
+  "candidate_id": "synthetic-001",
+  "company_name": "Example Shop",
+  "website_url": "https://shop.example.test/",
+  "captured_at": "2026-12-07T00:00:00Z",
+  "pages": [
+    {"candidate_id": "synthetic-001", "source_url": "https://shop.example.test/about", "captured_at": "2026-12-07T00:00:00Z", "format": "html", "content": "<main><p>Example Shop public role: Owner</p><p>Example Shop public role: Marketing Manager</p><p>Other Shop public role: Founder</p></main>"},
+    {"candidate_id": "synthetic-001", "source_url": "https://shop.example.test/contact", "captured_at": "2026-12-07T00:00:00Z", "format": "text", "content": "Example Shop business enquiries: sales@shop.example.test\nExample Shop business enquiries: SALES@SHOP.EXAMPLE.TEST"}
+  ]
+}
