@@ -1,6 +1,6 @@
 # Ownership and parallel execution
 
-A = proposed coordinator @ThunderKhan; B = colleague (login/access not supplied). Swap only by coordinated claim. One active implementation ticket per person; the other developer reviews. If the team expands, record one named owner and independent reviewer for each distinct reservation; no shared writable branches.
+A = designated coordinator @ThunderKhan; B = colleague (login/access not supplied). Swap only by coordinated claim. One active implementation ticket per person; the other developer reviews. If the team expands, record one named owner and independent reviewer (or pending reviewer nomination until review) for each distinct reservation; no shared writable branches.
 
 | Writable area | Single writer |
 | --- | --- |
@@ -29,4 +29,4 @@ The common interchange is UTF-8 JSON, using synthetic inputs only. For the 006 i
 
 Initial independent frontier: 004, 032, 033, 034. A works on 004 while B completes any of 032–034 in any order. If different named people are assigned, all four may proceed concurrently; each uses a distinct branch and writable subtree. Shared docs and manifests remain read-only during implementation except the author's own ticket. Merge each independently only after path/diff checks and its standalone tests; 006 waits for all four. After M0 go/no-go: 007 / 008. Later possible pairs (only when dependency evidence exists): 009 / 011; 012 / 013; 015 / 013; 017 / 016; 018 / 021; 020 / 019; 022 / 023; 026 / 025; 028 / 024 or 027; 030 / 029. Work eligible frontier, not rigid calendar phases. A workload may be heavier; rebalance after M0.
 
-All developers sync from canonical upstream, claim on shared tracker, reserve exact paths and contract version, use separate branches, review each other's changes. A/integrator alone reconciles tracker and STATE; author updates own ticket. Merge only reviewed exact revision, rerun cross-feature checks, sync again. No force push, automatic merging, unapproved live calls or implementation solely because a draft exists.
+All developers sync from canonical upstream, use [coordinator-authorized claims](README.md#coordinator-authorized-claims), reserve exact paths and contract version in the effective shared record, use separate branches, review each other's changes. A named coordinator instruction can initiate one combined metadata-only approval/claim; it never grants a competing reservation or an implementation merge. A/integrator alone reconciles tracker and STATE; author updates own ticket. Merge only reviewed exact revision, rerun cross-feature checks, sync again. No force push, automatic merging, unapproved live calls or implementation solely because a draft exists.

@@ -6,12 +6,13 @@
 - Writable scope / exact paths at claim:
 - Shared contract version / writer:
 - Owner: Unassigned (GitHub login)
-- Reviewer: Unassigned (different human for substantive work)
-- Approval: Pending (reference/date)
+- Reviewer: Pending nomination (different human required before requesting independent review)
+- Approval: Pending (coordinator instruction/reference/date)
+- Shared reservation: Pending (canonical claim evidence; effective only on canonical main)
 - Feature/spec: <relative document and requirement IDs>
 - Blocked by: None / <ticket ID and required evidence>
 - Coordination (non-blocking): <shared contracts, files, migrations or None>
-- Branch/base revision: Not assigned
+- Branch/base rule and actual base revision: Not assigned (record exact SHA before implementation)
 - Risk: Low / Standard / High
 
 ## Objective
@@ -53,7 +54,7 @@ Agree public test seams, fixtures, environment, actual commands when available, 
 ## Handoff
 
 - Remaining work/blockers:
-- Next authorized action: Obtain scope approval.
+- Next authorized action: Apply coordinator-authorized claim procedure when explicitly instructed; verify effective reservation before implementation.
 - Updated: <date>
 
 Do not mark DONE without [workflow conditions](README.md).
