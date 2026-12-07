@@ -1,10 +1,10 @@
 # LEADS-034 — Independent business contact research feasibility
 
 - Milestone: M0
-- Status: IN_PROGRESS (implementation and Linux verification complete; Windows verification and independent review pending)
+- Status: IN_REVIEW (implementation and Linux verification complete; Windows verification and coordinator acceptance pending)
 - Lane: A — reassigned from proposed Lane B by coordinator on 2026-12-07
 - Owner: @ThunderKhan
-- Reviewer: Pending nomination of a distinct human; independent approval required before substantive integration/DONE
+- Reviewer: Coordinator acceptance pending under the canonical single-PR workflow (standard isolated work); no distinct human review performed or credited. If risk classification changes, apply the appropriate review requirement.
 - Approval: On 2026-12-07, verified coordinator @ThunderKhan explicitly authorized existing ticket scope, reassignment to Lane A, claim, implementation and scoped fork publication. DRAFT → READY → IN_PROGRESS in one metadata change; no implementation before effective canonical claim.
 - Blocked by: None
 - Branch/base: `leads/LEADS-034-contact-research-probe` on ThunderKhan/vsph-leads; exact implementation base `345f3278c81e270358b3e1f99c10eb911bffb373` (canonical effective claim, PR #8).
@@ -41,6 +41,8 @@ Test controlled contact/about fixtures with relevant roles, duplicates, unrelate
 
 ## Evidence / handoff
 
+Historical claim metadata is retained for provenance; the current [single-PR workflow](README.md#single-pr-workflow) supersedes administrative prerequisites and stale review boilerplate. Coordinator acceptance is not independent review.
+
 ### Implementation and Linux verification — 2026-12-07
 
 - Effective claim: upstream PR #8 merged at `345f3278c81e270358b3e1f99c10eb911bffb373`; verified squash tree equals final metadata PR tree. Canonical and fork main synchronized with non-force fast-forward before implementation. No competing claim/branch/open PR found at start. During testing fork main advanced independently to `ff0804598ec4753f212a5e6d096959066097f570` (governance-only changes, including this ticket); preserved without reset or inclusion. This feature branch uses canonical main, not the fork-only revision. Reconcile overlapping ticket metadata against actual upstream before implementation PR integration if that governance change lands.
@@ -65,6 +67,11 @@ Test controlled contact/about fixtures with relevant roles, duplicates, unrelate
 
 Linux environment: Python 3.13.5, Git 2.47.3. Direct GitHub clone could not resolve host; an isolated local Git snapshot containing only the eight spike files was tested, including clean clone verification. Exact Git blob hashes matched when transferred to the fork via connector before publication. Full repository checkout verification remains for Windows. Skills read: implement, tdd, python-type-safety, code-review and verification-before-completion. Author review only; distinct sub-agent or human review not available. No independent approval credited.
 
+### Synchronization for review — 2026-12-07
+
+- Merge preparation uses canonical PR #9 revision `84f4bc412a4b2982ff16b43cca2720cb15f91977` and published implementation `57d865a8d727f5a8f9b0c97ca67a00c814a808ee` as parents; all eight contact probe blobs are preserved unchanged. Ticket metadata is reconciled to the single-PR workflow. Windows verification and coordinator acceptance are still pending; no tests were rerun for this metadata-only reconciliation.
+- Coordinator directed the next ticket LEADS-006 to Lane A (@ThunderKhan); implementation/active reservation must wait for accepted and integrated prerequisites, including LEADS-032 review discrepancy resolution. No separate administrative PR or claim is required.
+
 ### Next action
 
-Coordinator executes Windows commands against the published exact revision and supplies terminal output; record actual evidence without modifying tested implementation. Resolve applicable canonical review/acceptance rules and any overlapping governance change, then prepare implementation PR. LEADS-006 remains gated on all prerequisite acceptance/integration. No live or paid calls, real prospect data, outreach or deployment.
+Coordinator executes Windows commands against the synchronized implementation branch and supplies terminal output; record actual evidence without modifying tested implementation. Apply canonical single-PR acceptance rules and record DONE (on merge) only after required verification and explicit acceptance in this same PR. LEADS-006 remains gated on all prerequisite acceptance/integration. No live or paid calls, real prospect data, outreach or deployment.
