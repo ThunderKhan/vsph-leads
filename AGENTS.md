@@ -7,10 +7,10 @@ A standalone local-first business intelligence application for discovering evide
 For a user-directed session, follow [START.md](START.md) as the bootstrap runbook; this file remains the standing repository instruction source.
 
 1. Inspect repo, requested branch, HEAD, working tree (or immutable remote revision) and origin/upstream. Preserve unrelated changes.
-2. Read [STATE.md](STATE.md) for active work and blockers. Read assigned ticket from [docs/tickets/README.md](docs/tickets/README.md); verify owner, READY state, dependency evidence and authorization. Read [ownership and write reservations](docs/tickets/OWNERSHIP.md); check exact path conflicts at claim. State is a summary, not permission.
+2. Read [STATE.md](STATE.md) for active work and blockers. Read assigned ticket from [docs/tickets/README.md](docs/tickets/README.md); verify owner, lifecycle state, dependency evidence and authorization. If the coordinator explicitly requests a named ticket, initiate [coordinator-authorized claims](docs/tickets/README.md#coordinator-authorized-claims) rather than stopping solely on DRAFT or unassigned metadata. Read [ownership and write reservations](docs/tickets/OWNERSHIP.md); check exact path conflicts at claim. State is a summary, not permission.
 3. Read [ENGINEERING.md](ENGINEERING.md) before planning, editing, debugging or review. Consult [documentation index](docs/01_INDEX.md), [glossary](docs/GLOSSARY.md) and [decision register](docs/14_DECISIONS.md). Use targeted documents below rather than loading everything.
 4. Confirm actual files/contracts and manifests. Specs are draft unless expressly approved; record conflicts or unresolved policy instead of inventing facts. No application scaffold or implementation during docs/research-only tasks.
-5. Read appropriate skills if available, declare verification seams, follow ticket lifecycle. Do not begin someone else's or blocked ticket. Commit/push/PR/merge/deploy only within explicit authority.
+5. Read appropriate skills if available, declare verification seams, follow ticket lifecycle. Do not begin someone else's or blocked ticket. Commit/push/PR/merge/deploy only within explicit authority, including the limited claim-metadata submission rule in the tracker.
 
 ## Route by task
 
