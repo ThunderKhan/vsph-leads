@@ -1,29 +1,25 @@
-# LEADS-NNN — <observable outcome>
+# TCT-NNN — Observable outcome
 
-- Status: DRAFT
-- Milestone:
-- Owner / lane:
-- Blocked by:
-- Writable scope:
-- Risk / shared contracts:
-- Branch / base / PR:
+- Milestone / track:
+- Status: OPEN
+- Owner: Unassigned
+- Blocked by: real merged prerequisites only
+- Suggested parallel partner: optional
+- Shared-file writer: slot required / no
 
-## Objective and scope
+## Outcome
+One independently demonstrable user capability or genuine feasibility outcome.
 
-Describe the behavior, boundaries, relevant specs and non-goals.
+## Write boundary
+Feature-local paths, exact shared seams only if required, non-goals. Other feature areas read-only. Confirm actual paths at start; no claim PR.
 
-## Acceptance criteria
+## Acceptance and verification
+- [ ] Observable happy path at highest meaningful seam.
+- [ ] Relevant negative/unknown/failure behavior.
+- [ ] Contract compatibility and scoped diff; focused and applicable regression checks.
+- [ ] Actual tested revision, command/result and human review in one PR.
 
-- [ ] Observable behavior.
-- [ ] Failure/unknown cases.
-- [ ] Applicable regression and quality checks.
+## Evidence and handoff
+Owner and branch/base at PR publication; tests (PASS/FAIL/BLOCKED/NOT RUN), limits, review, remaining blockers, next eligible options. DONE (on merge) only with required evidence and acceptance.
 
-## Verification and acceptance
-
-- Commands, actual results, tested revision and environment:
-- Skills actually used:
-- Limitations / NOT RUN:
-- Human acceptance / independent review where required:
-- Remaining work / next eligible task:
-
-Use [single-PR workflow](README.md#single-pr-workflow): start on authorized instruction/assignment, record evidence and DONE (on merge) in the implementation PR. No separate claim or closure PR. Do not invent merge or review evidence.
+See [workflow](README.md) and [parallel rules](PARALLEL.md).

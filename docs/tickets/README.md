@@ -1,136 +1,111 @@
-# VSPH Leads — Milestone Tracker
+# TCT — Development tracker
 
-**30 active tickets · M0–M6 · 2026-12-07**
+**Motto: One ticket. One PR. One demonstrable outcome.**
 
-[Ownership and parallel work](OWNERSHIP.md) · [Template](TEMPLATE.md) · [State](../../STATE.md)
+The discovery-first v0.3 backlog replaces the retired LEADS system on integration. Each ticket is a narrow vertical slice through only the layers needed to prove user value, or a separately falsifiable feasibility/release gate. IDs start at TCT-001. No active claims, implementation or new acceptance is asserted by this planning PR. Historical evidence remains at [pre-reset revision](https://github.com/vsph-global/vsph-leads/tree/a1df24f23131595b8b5ea3f0467404991356cab2/docs/tickets), with [M0 feasibility](../M0_FEASIBILITY.md) preserved.
 
-Old 001–003 and 005 retired, never reuse. The backlog defines scope and dependencies; assignments and work follow the single-PR workflow below. A = coordinator; B = colleague. 004 (A), 032 (B) and 033 (A) are integrated and recorded DONE; 034 is assigned to A and in progress. All four have zero implementation dependencies and separate writable directories. 006 integrates all four and gates production work.
+## Workflow
 
-## M0 — Feasibility
+1. **Pick and start.** After coordinator accepts this backlog and it merges, either developer may pick an OPEN eligible ticket without a claim/approval PR. Check actual merged prerequisite behavior, upstream, open PRs, branches and teammate's intended work. A short team message or publishing a feature branch/draft of the same PR is sufficient to signal intent; no mandatory pre-claim, waiting for acknowledgement on a non-overlapping scope, or metadata commit. A prior explicit assignment takes precedence; if the same ticket or shared file is already being changed, choose a different eligible slice or coordinate. Agent execution still needs a human instruction, not automatic permission from the backlog. No production before affirmative M0 gate.
+2. **Build.** Branch from current upstream, e.g. `tct/TCT-005-source-discovery`; use own fork/worktree. Keep local feature ownership and contracts per [parallel rules](PARALLEL.md). Red/green focused checks, integrate only necessary layers and preserve existing behavior. No cross-slice implementation, unauthorized live/paid calls, outreach or deployment.
+3. **Publish one PR.** Claim/owner, implementation, tests, correction, review and closure belong to that single PR. Ticket may remain OPEN in main throughout local development. On publication update owner/branch/base and scope in its own file, and set IN_REVIEW; if all evidence/acceptance already recorded use DONE (on merge). No standalone claim, review, closure, synchronization or status PR. Additional commits on the same PR are allowed; no force-push or automatic merge. A draft PR is optional, never a second PR.
+4. **Review and merge.** Include exact tested code revision, actual checks, limitations, peer/coordinator review and fixes in the same PR. Standard isolated work: explicit coordinator acceptance sufficient, not called independent review. High-risk shared contracts/migrations, security/network/model cost/concurrency/production changes require distinct human review or exact-revision documented narrow risk acceptance; required technical checks cannot be waived. Author/agent self-review is not independent human review. Mark DONE (on merge) only after required checks and human acceptance. Human maintainer merges; integrated PR and actual behavior make it DONE. If a PR is already merged with unresolved evidence, resolve in the next otherwise-needed PR or a genuine defect slice, never falsify historical evidence. Sync forks by fast-forward; no separate closure PR.
+5. **Relay.** Provide exact pull/test commands, current revision, evidence and next eligible options. Do not assign colleague or claim successor in current PR unless explicitly agreed. No shared tracker index/STATE edits on routine tickets. Add/split backlog only when needed, with coordinator agreement and real blocker edges; no duplicate GitHub issues.
 
-| Ticket | Lane | Blocking tickets |
+States: OPEN (dependencies may gate eligibility; no separate READY/CLAIMED required), IN_PROGRESS (optional in branch/PR, not a prerequisite), IN_REVIEW, DONE (on merge)/DONE, BLOCKED (actual dependency/decision), DEFERRED (optional/withdrawn). Owner is Unassigned until claimed in the implementation PR; visibility comes from team coordination and branch/PR, not status ceremony. Never reuse IDs. GitHub PR and ticket on upstream are evidence, not duplicated status boards.
+
+## Backlog (stable index; individual ticket and PR hold live state)
+
+### Work wave 1 — parallel candidates
+
+| Ticket / outcome | Actual blockers | Shared writer |
 | --- | --- | --- |
-| [LEADS-004 — Bounded model/tool experiment](LEADS-004-bounded-research-spike.md) | A | None |
-| [LEADS-032 — Independent business discovery feasibility](LEADS-032-business-discovery-probe.md) | B | None |
-| [LEADS-033 — Independent website audit feasibility](LEADS-033-website-audit-probe.md) | A | None |
-| [LEADS-034 — Independent business contact research feasibility](LEADS-034-contact-research-probe.md) | A | None |
-| [LEADS-006 — Integrate and evaluate feasibility](LEADS-006-feasibility-gate.md) | A | LEADS-004, LEADS-032, LEADS-033, LEADS-034 |
+| [TCT-001 — Verify and integrate the four M0 probes](TCT-001-m0-integration.md) | None | Slot |
+| [TCT-002 — Validate discovery-first interaction with a fixture prototype](TCT-002-discovery-ux-prototype.md) | None | No |
 
-## M1 — Discovery and identity
+### Work wave 2 — parallel candidates
 
-| Ticket | Lane | Blocking tickets |
+| Ticket / outcome | Actual blockers | Shared writer |
 | --- | --- | --- |
-| [LEADS-007 — Local walking skeleton and shared contracts](LEADS-007-walking-skeleton.md) | A | LEADS-006 |
-| [LEADS-008 — Discover from one approved source](LEADS-008-approved-source-adapter.md) | B | LEADS-006 |
-| [LEADS-009 — Persist and resolve seed identities](LEADS-009-seed-identity.md) | A | LEADS-007 |
-| [LEADS-010 — Discover and persist candidate businesses](LEADS-010-discovery-journey.md) | A | LEADS-008, LEADS-009 |
+| [TCT-003 — Import a seed and find it in the local workspace](TCT-003-seeded-discovery.md) | TCT-001, TCT-002 | Slot |
+| [TCT-004 — Test optional A2UI with an isolated fixture comparison](TCT-004-a2ui-feasibility.md) (optional) | TCT-002 | No |
 
-## M2 — Website intelligence
+### Work wave 3 — parallel candidates
 
-| Ticket | Lane | Blocking tickets |
+| Ticket / outcome | Actual blockers | Shared writer |
 | --- | --- | --- |
-| [LEADS-011 — Produce lightweight website screening](LEADS-011-http-screening.md) | B | LEADS-007, LEADS-008 |
-| [LEADS-012 — Persist and inspect evidence](LEADS-012-evidence-persistence.md) | A | LEADS-010 |
-| [LEADS-013 — Audit public pages on mobile and desktop](LEADS-013-browser-audit.md) | B | LEADS-011 |
-| [LEADS-014 — Audit resolved company and inspect history](LEADS-014-audit-journey.md) | A | LEADS-011, LEADS-012, LEADS-013 |
+| [TCT-005 — Discover sourced businesses and persist unique identities](TCT-005-source-discovery.md) | TCT-003 | Slot |
+| [TCT-006 — Inspect a stored company and its provenance](TCT-006-company-profile.md) | TCT-003 | No |
 
-## M3 — Durable agent runtime
+### Work wave 4 — parallel candidates
 
-| Ticket | Lane | Blocking tickets |
+| Ticket / outcome | Actual blockers | Shared writer |
 | --- | --- | --- |
-| [LEADS-015 — Select and validate inference provider](LEADS-015-provider-preflight.md) | A | LEADS-007 |
-| [LEADS-016 — Configure providers in settings](LEADS-016-provider-settings.md) | B | LEADS-007, LEADS-015 |
-| [LEADS-017 — Run typed bounded investigation](LEADS-017-bounded-harness.md) | A | LEADS-014, LEADS-015 |
-| [LEADS-018 — Recover and cancel research jobs](LEADS-018-durable-worker.md) | A | LEADS-017, LEADS-012 |
-| [LEADS-019 — Monitor and control research runs](LEADS-019-run-monitor.md) | B | LEADS-018 |
+| [TCT-007 — Run bounded HTTP screening and inspect evidence](TCT-007-http-audit.md) | TCT-005, TCT-006 | Slot |
+| [TCT-008 — Select a research skill and preview its effective plan](TCT-008-skill-draft.md) | TCT-003, TCT-006 | No |
 
-## M4 — Qualification and contacts
+### Work wave 5 — parallel candidates
 
-| Ticket | Lane | Blocking tickets |
+| Ticket / outcome | Actual blockers | Shared writer |
 | --- | --- | --- |
-| [LEADS-020 — Qualify and score evidence-backed opportunities](LEADS-020-qualification-rules.md) | A | LEADS-014, LEADS-017 |
-| [LEADS-021 — Find sourced public business channels](LEADS-021-contact-research.md) | B | LEADS-010, LEADS-011 |
-| [LEADS-022 — Review and export qualified opportunities](LEADS-022-review-and-export.md) | A | LEADS-018, LEADS-020, LEADS-021 |
+| [TCT-009 — Inspect sampled desktop and mobile website evidence](TCT-009-browser-audit.md) | TCT-007 | Slot |
+| [TCT-010 — Configure and preflight OpenAI and local Ollama](TCT-010-provider-settings.md) | TCT-003 | No |
 
-## M5 — Operator workspace
+### Work wave 6 — parallel candidates
 
-| Ticket | Lane | Blocking tickets |
+| Ticket / outcome | Actual blockers | Shared writer |
 | --- | --- | --- |
-| [LEADS-023 — Browse businesses and audit evidence](LEADS-023-business-audit-workspace.md) | B | LEADS-014 |
-| [LEADS-024 — Configure and launch campaigns](LEADS-024-campaign-source-workspace.md) | B | LEADS-026 |
-| [LEADS-025 — Review opportunities and contact evidence](LEADS-025-opportunity-contact-workspace.md) | B | LEADS-022 |
-| [LEADS-026 — Run complete campaign from CLI/API](LEADS-026-campaign-end-to-end.md) | A | LEADS-010, LEADS-014, LEADS-018, LEADS-020, LEADS-022 |
-| [LEADS-027 — Operate overview and versioned knowledge](LEADS-027-overview-knowledge.md) | B | LEADS-020, LEADS-026 |
+| [TCT-011 — Start and recover one deterministic audit run](TCT-011-durable-run.md) | TCT-007, TCT-008 | Slot |
+| [TCT-012 — Refine and compare stored intelligence without inference](TCT-012-stored-search-compare.md) | TCT-006, TCT-007 | No |
 
-## M6 — Pilot and release
+### Work wave 7 — parallel candidates
 
-| Ticket | Lane | Blocking tickets |
+| Ticket / outcome | Actual blockers | Shared writer |
 | --- | --- | --- |
-| [LEADS-028 — Benchmark baseline versus agent and verify recovery](LEADS-028-evaluation-recovery.md) | A | LEADS-026 |
-| [LEADS-029 — Inspect evaluation and verify complete browser journey](LEADS-029-evaluation-ui.md) | B | LEADS-028, LEADS-027, LEADS-025, LEADS-024, LEADS-023, LEADS-019, LEADS-016 |
-| [LEADS-030 — Launch, back up, recover and schedule safely](LEADS-030-local-operations.md) | A | LEADS-026, LEADS-028 |
-| [LEADS-031 — Assess MVP release readiness](LEADS-031-release-gate.md) | A | LEADS-029, LEADS-030 |
+| [TCT-013 — Run one bounded model-assisted company investigation](TCT-013-adaptive-research.md) | TCT-010, TCT-011 | No |
+| [TCT-014 — Find public business contact evidence and display uncertainty](TCT-014-contact-research.md) | TCT-005, TCT-007, TCT-011 | Slot |
 
-## Retired tickets
-- [LEADS-005-source-audit-spike.md](LEADS-005-source-audit-spike.md) — CANCELLED; replaced by 032–034.
-- [LEADS-001-local-seed-workspace.md](LEADS-001-local-seed-workspace.md) — CANCELLED.
-- [LEADS-002-evidence-backed-site-check.md](LEADS-002-evidence-backed-site-check.md) — CANCELLED.
-- [LEADS-003-model-provider-preflight.md](LEADS-003-model-provider-preflight.md) — CANCELLED.
+### Work wave 8 — parallel candidates
 
-## Single-PR workflow
+| Ticket / outcome | Actual blockers | Shared writer |
+| --- | --- | --- |
+| [TCT-015 — Produce evidence-backed opportunity ranking](TCT-015-qualification.md) | TCT-013, TCT-014 | Slot |
+| [TCT-016 — Show actionable local research dashboard](TCT-016-overview.md) | TCT-011, TCT-012 | No |
 
-**One implementation ticket = one PR.** Assignment, implementation, tests, acceptance and closure belong to that PR. No separate approval, claim, closure, reconciliation or reviewer-nomination PRs. This workflow supersedes earlier claim-before-implementation and post-merge closure instructions, including stale boilerplate in existing tickets, START/agent handoffs and historical records. Historical evidence and scope/dependencies are preserved.
+### Work wave 9 — parallel candidates
 
-### 1. Start
+| Ticket / outcome | Actual blockers | Shared writer |
+| --- | --- | --- |
+| [TCT-017 — Save and review qualified leads with audit history](TCT-017-review-collections.md) | TCT-015 | Slot |
+| [TCT-018 — Launch a full campaign from skill or saved draft](TCT-018-campaign-journey.md) | TCT-005, TCT-008, TCT-011, TCT-013, TCT-014, TCT-015 | No |
 
-- A direct instruction from the authorized coordinator to implement a named ticket is approval to start its agreed scope. Existing named assignments also authorize the assigned developer to proceed. A copied handoff alone does not grant new authority. Respect coordinator-approved ownership; no self-reassignment.
-- Fetch latest upstream main; check ticket, dependencies, current assignments, open PRs and known active branches, scope and shared contracts. Coordinate overlapping paths or unclear ownership; do not start a blocked ticket. The coordinator assigns one owner per ticket and one writer per shared interface. A draft label, absent reviewer nomination or lack of a merged claim commit is not itself a blocker.
-- Create/resume a focused feature branch or worktree, record owner, scope and actual base in the ticket on that branch. Share the branch/draft implementation PR or team message so the other developer can see active work. For new work prefer publishing a draft of the same PR early if a shared reservation is needed. No main-branch claim commit required.
+### Work wave 10 — parallel candidates
 
-### 2. Build and verify
+| Ticket / outcome | Actual blockers | Shared writer |
+| --- | --- | --- |
+| [TCT-019 — Export selected sourced opportunities safely](TCT-019-review-export.md) | TCT-017 | No |
+| [TCT-020 — Edit and validate versioned service and targeting rules](TCT-020-knowledge-versioning.md) | TCT-015, TCT-018 | Slot |
 
-- Implement only approved scope; keep shared files read-only unless specifically assigned. Use actual relevant skills, tests, negative cases and narrow diffs.
-- Run available tests and record actual results in the ticket. Where cloud work is used, publish the branch for the coordinator to pull and test on Windows; record supplied output honestly. Missing required evidence blocks merge, not necessarily implementation.
-- Commit and publish scoped implementation and ticket updates when instructed to implement; use one PR against organization main. The named-ticket implementation instruction authorizes normal scoped branch commits/push and creation/update of this one PR, but not merging, deployment, paid calls or other external actions. If the user asks only for local changes, respect that limit. Use the same PR for fixes, test evidence, acceptance and closing metadata. Never create a second PR just to update status.
-- Keep shared STATE/tracker index static during routine parallel work. The individual ticket and its PR provide current detail; update STATE only when a milestone or coordination decision materially changes, within an otherwise necessary PR.
+### Work wave 11 — parallel candidates
 
-### 3. Accept and merge
+| Ticket / outcome | Actual blockers | Shared writer |
+| --- | --- | --- |
+| [TCT-021 — Explain stored evidence and draft a research plan in optional chat](TCT-021-contextual-assistant.md) (optional) | TCT-010, TCT-012, TCT-018 | No |
+| [TCT-022 — Launch, back up, restore and schedule a local campaign](TCT-022-local-operations.md) | TCT-018, TCT-020 | Slot |
 
-- Provide exact tested code revision, evidence, limitations and scoped diff. Coordinator reviews/accepts the change; for standard isolated work, explicit coordinator acceptance of the tested revision is sufficient, including when coordinator is the implementer (label it coordinator acceptance, not independent review). For high-risk security, data/migration, network, cost, concurrency or production-sensitive work, require distinct human review in addition to tests before merge, unless the coordinator explicitly documents a narrow risk acceptance for that exact revision and remaining limitations. Never override mandatory safety or required technical verification. An agent's self-review is not human review.
-- Once required verification and human acceptance are recorded, update the ticket to `DONE (on merge)` on the implementation branch and include it in the **same PR**. This label means closure takes effect only when the PR merges to upstream main; on an unmerged branch it is still IN_REVIEW. Do not write a fictitious future merge hash or review. GitHub's actual merged PR is integration proof. A metadata-only change after tests must not change tested behavior; re-run affected tests on code changes.
-- Coordinator merges the accepted PR, then syncs forks/main. No automatic agent merge. No follow-up closure PR: on main, `DONE (on merge)` is DONE if the PR carrying it is merged and required acceptance evidence is present. If an older implementation was already merged without closure, reconcile its actual evidence in the next otherwise-needed PR, not a separate administrative PR.
+### Work wave 12 — parallel candidates
 
-### 4. Relay
+| Ticket / outcome | Actual blockers | Shared writer |
+| --- | --- | --- |
+| [TCT-023 — Render optional validated research plan and comparison via A2UI](TCT-023-a2ui-surface.md) (optional) | TCT-004, TCT-021 | No |
+| [TCT-024 — Evaluate end-to-end research and operator workflow](TCT-024-evaluation.md) | TCT-018, TCT-019, TCT-020 | No |
 
-- After implementation and tests, provide exact pull/test commands and a short report; after user supplies local results, update the same branch/PR and prepare it for merge. After merge, hand off the next eligible assigned ticket with repo/remotes, relevant revisions, test results, constraints, blockers and next action. Fresh agents verify Git and read START.md.
-- If the coordinator explicitly names the next assignment, it may be recorded in the current implementation PR when dependencies will be satisfied by that merge and ownership does not overlap. This is optional; the next explicit implementation instruction is sufficient. Do not delay current merge for a successor selection or require a successor claim on main.
-- If no next ticket is eligible, report the actual dependency or decision needed; never start someone else's work or bypass M0 go/no-go. 
+### Work wave 13 — integration gate
 
-## Status conventions
+| Ticket / outcome | Actual blockers | Shared writer |
+| --- | --- | --- |
+| [TCT-025 — Verify integrated MVP and record release decision](TCT-025-release-gate.md) | TCT-009, TCT-016, TCT-022, TCT-024 | Slot |
 
-| Status | Meaning |
-| --- | --- |
-| DRAFT / READY | Existing backlog item; start on explicit coordinator instruction or confirmed assignment if prerequisites met. READY is optional. |
-| IN_PROGRESS | Assigned work on a feature branch, or an active legacy assignment; no merged claim required. |
-| IN_REVIEW | Implementation in its one PR; required tests/acceptance or merge pending. |
-| DONE (on merge) / DONE | Verified and accepted change; DONE on main only after the corresponding PR merges. Legacy DONE records retain their historical evidence. |
-| BLOCKED | Actual unmet prerequisite, missing access, conflict or decision; record the reason. |
-| CANCELLED | Withdrawn, ID not reused. |
+Waves are suggested pairs, not mandatory synchronization barriers or fixed person assignments. Pick any eligible disjoint slice; the next wave may start as soon as its own blockers are accepted. Actual contract/registration/migration collisions override the schedule. Optional TCT-004/021/023 do not block core MVP; disable/defer if not viable. TCT-025 requires the core gate and explicitly verifies optional features if enabled. No numeric timelines or staffing assumptions.
 
-## Historical closure records
-
-The following exceptions document decisions under the previous process. They remain historical facts and do not create additional approval gates under the single-PR workflow.
-
-### LEADS-004 one-time closure exception
-
-Coordinator @ThunderKhan explicitly accepted the already-integrated LEADS-004 standalone synthetic runtime and directed closure on 2026-12-07. For this exact integrated revision (`83dfc5d481b8f3ff40d5abc476da34bc212683c0`, PR #5) only, coordinator acceptance plus the recorded historical Linux/Windows verification replaces the distinct-human-review gate for retrospective DONE reconciliation. No independent human review occurred or is credited. This exception becomes effective only when this governance change is integrated by the coordinator. Rationale: reconcile an already merged, personally verified fixture-only spike without misrepresenting review; residual risk is absence of a second human assessment. This does not waive independent review for LEADS-032, LEADS-033, LEADS-034, LEADS-006, later changes to LEADS-004, or production work, and does not authorize live/paid requests or alter the M0 go/no-go gate.
-
-### LEADS-033 one-time closure exception
-
-Coordinator @ThunderKhan explicitly accepted the already-integrated LEADS-033 synthetic website audit probe and authorized a ticket-specific retrospective independent-review exception on 2026-12-07. For integrated revision `0212aea81f93c29cd3ccd66c4ac6918a3ca9a9d6` ([PR #7](https://github.com/vsph-global/vsph-leads/pull/7)) only, coordinator acceptance and recorded Linux/Windows verification (20/20 each, fixture compatibility 3/3) replace the distinct-human-review gate for retrospective DONE reconciliation. No submitted independent human review occurred or is credited. Rationale: reconcile the already merged, tested synthetic-only probe without misrepresenting review; residual risk is absence of a second human assessment. Effective only on coordinator integration of this governance change. The prior LEADS-004 exception remains limited to its own revision; neither exception waives review for LEADS-032, LEADS-034, LEADS-006, future changes or production work.
-
-## Ticket records and dependency rules
-
-Use one Markdown record per ticket, with scope, owner, dependencies, paths, acceptance criteria, test evidence, human acceptance and PR link. Reserve new IDs through coordinator agreement. Do not duplicate tracker records in GitHub Issues. Use Git and actual accepted behavior to establish dependency satisfaction, not a status word alone. Existing completed ticket evidence must not be rewritten to imply tests or reviews that never happened. If a legacy record has a review discrepancy (e.g. LEADS-032), the coordinator can inspect its merged revision and explicitly accept or request fixes within the next relevant implementation PR; no standalone governance reconciliation is required. A high-risk dependency still needs its applicable review/risk decision.
-
-See [ownership](OWNERSHIP.md), [engineering](../../ENGINEERING.md), [MVP](../02_MVP.md) and [template](TEMPLATE.md). No automatic live calls, outreach, secrets, deployment or production work before required milestone decisions.
+See [parallel execution](PARALLEL.md), [template](TEMPLATE.md), [state](../../STATE.md), [MVP](../02_MVP.md) and [decision register](../14_DECISIONS.md).
