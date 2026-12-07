@@ -1,7 +1,7 @@
 # LEADS-004 — Bounded model/tool experiment
 
 - Milestone: M0
-- Status: IN_PROGRESS (sandbox implementation verified; feature-branch publication authorized; Windows verification and independent review pending)
+- Status: IN_REVIEW (implementation published; sandbox and Windows verification complete for the standalone spike; draft PR/reviewer nomination and independent approval pending)
 - Proposed lane: A — coordinator (@ThunderKhan)
 - Owner: @ThunderKhan
 - Reviewer: Pending nomination of distinct human before requesting review
@@ -37,7 +37,7 @@ Use synthetic fixtures, public seams and actual manifests; record commands, expe
 
 ## Evidence / handoff
 
-**Runtime verification evidence is sandbox-only, not Windows verification or upstream acceptance.** Base `6bc5fd642276b7df0ac0ac80129d85a3abb68d13`; exact upstream commit reconstructed from GitHub signed payload and signature and hash verified; original ticket blob `619817e0cd78bcfd3d571b4028dc8d5afa7052d5` verified. Partial Git index contains the ticket baseline and new reserved files only, not a complete clone. Local branch label `leads/LEADS-004-bounded-research-spike`. Network clone failed (DNS); actual Windows repository, complete tree and local remotes NOT RUN. At the historical sandbox stage no implementation commit, push, PR, review or merge existed. Current feature-branch publication authorized by coordinator; no implementation PR or merge authorized here. AI-assisted implementation; human review pending nomination.
+**Historical sandbox verification (before feature-branch publication); see the later Windows evidence below. Neither is independent review or upstream acceptance.** Base `6bc5fd642276b7df0ac0ac80129d85a3abb68d13`; exact upstream commit reconstructed from GitHub signed payload and signature and hash verified; original ticket blob `619817e0cd78bcfd3d571b4028dc8d5afa7052d5` verified. Partial Git index contains the ticket baseline and new reserved files only, not a complete clone. Local branch label `leads/LEADS-004-bounded-research-spike`. Network clone failed (DNS); actual Windows repository, complete tree and local remotes NOT RUN. At the historical sandbox stage no implementation commit, push, PR, review or merge existed. Feature-branch publication was authorized by the coordinator; the coordinator subsequently requested opening a PR after Windows tests. No implementation merge authorized. AI-assisted implementation; human review pending nomination.
 
 ### Implementation
 
@@ -75,8 +75,26 @@ Actual skill files read: `09-engineering/implement`, `10-testing/tdd`, `09-engin
 - Reconstructed the exact original patch on the synchronized feature base through GitHub; all seven original file blob hashes matched tested sandbox files. Only ticket publication metadata differs from original patch. No cross-lane changes authorized.
 - Windows: user confirmed clean synchronized main; branch was not published at the time of local commands. Implementation tests NOT RUN on Windows, not an implementation failure. Cloud agent publishes code; user pulls and runs local checks, returns terminal output; cloud agent records evidence and fixes defects. Independent review remains pending.
 
+### Windows verification — 2026-12-07
+
+Coordinator supplied complete PowerShell terminal output from `D:\Projects\vsph-leads`, Python 3.12.10, tracking branch `leads/LEADS-004-bounded-research-spike`, exact implementation commit `6ec0b215c8920fe58043dc33d8f6bace77cb64a7`. Cloud agent inspected the supplied output; no direct Windows execution by the agent. Initial and final working trees clean.
+
+| Command (runtime directory unless noted) | Observed result |
+| --- | --- |
+| `git fetch origin`, `git switch --track origin/leads/LEADS-004-bounded-research-spike`, `git rev-parse HEAD` (repo root) | PASS: branch fetched, switched, exact implementation commit confirmed. |
+| `python --version` | Python 3.12.10. |
+| `python -m unittest discover -s tests -v` | PASS: 15 tests, 4.815 s, OK; includes both checkpoint interruption points, invalid evidence, invalid wire/actions, injection, budgets, provider parity, configuration drift and corruption. |
+| `python -m compileall -q runtime.py tests` | PASS: no error output; explicit exit code not printed. |
+| `python runtime.py --fixture fixtures/audit.json --provider openai --checkpoint .local/openai-test.json` | PASS: completed; candidate synthetic-001, A-06/e-mobile finding, blocked A-07/e-blocked and purchase intent unknown, 4 model calls, 3 tool calls, 0 paid requests. Explicit exit code not printed. |
+| `python runtime.py --fixture fixtures/audit.json --provider ollama --checkpoint .local/ollama-test.json` | PASS: same evidence, counts and stop reason, provider ollama; explicit exit code not printed. |
+| `python runtime.py --fixture fixtures/audit.json --provider openai --checkpoint .local/recovery-test.json --interrupt-before-commit 3` | PASS: simulated interruption before local commit; exit 75. |
+| Same recovery CLI without interruption flag | PASS: exit 0, completed, identical evidence/usage (4 model, 3 tool, 0 paid), no duplicate evidence or logical tool reservation in output. |
+| `git status --short --branch`, `git diff --check`, `git log -1 --oneline` (repo root) | PASS: clean tracking branch, no whitespace diagnostic, tested commit unchanged. |
+
+The earlier missing-directory errors were pre-publication checkout errors, not runtime failures. The standalone acceptance checks now have both Linux and Windows evidence. The metadata-only evidence commit does not alter runtime code or fixtures. No broader discovery suite, live provider preflight, lint/type checks or representative hardware benchmark was run in the supplied Windows session. Actual provider preflight is conditional and remains NOT RUN (not authorized). No independent review yet.
+
 ### Outstanding requirements and next action
 
-Pull the published feature branch on Windows and rerun the documented tests with fresh checkpoints; record exact commit SHA and terminal output. Cloud agent handles all code changes, publication, evidence updates and review preparation; user handles local Git checkout and testing. Do not publish an implementation PR or merge without explicit authority. Nominate a distinct human reviewer before requesting review; update ticket with actual branch and fresh checks, then move to IN_REVIEW when appropriate. Rollback: discard/reverse only the scoped patch after preserving unrelated work; use temporary checkpoints, no migration or production storage changes.
+Open a draft PR from the authorized fork branch to canonical main; nominate a distinct human reviewer before requesting formal review or marking ready. Review the exact published code and evidence, resolve findings and rerun affected checks. Cloud agent handles code, publication and evidence; coordinator handles local tests and final merge approval. No auto-merge or advancement. Rollback: revert only scoped changes if needed; no migration or production storage changes.
 
-LEADS-006 remains ineligible until all four M0 probes (004/032/033/034) satisfy acceptance and integration. Keep LEADS-006 and Lane B paths read-only. M0 human go/no-go is separate and gates production. Known limitations: deterministic mocks not native SDK compatibility, no concurrent-writer/lease/power-loss guarantees, no real model quality or hardware benchmark; full repo/Windows verification and independent review remain required. See spike README for detail.
+LEADS-006 remains ineligible until all four M0 probes (004/032/033/034) satisfy acceptance and integration. Keep LEADS-006 and Lane B paths read-only. M0 human go/no-go is separate and gates production. Known limitations: deterministic mocks not native SDK compatibility, no concurrent-writer/lease/power-loss guarantees, no real model quality or hardware benchmark; broader repository checks where applicable and independent review remain outstanding. See spike README for detail.
