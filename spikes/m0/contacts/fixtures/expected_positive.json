@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "candidate_id": "synthetic-001",
+  "contacts": [
+    {
+      "status": "supported",
+      "role": "owner",
+      "source_url": "https://shop.example.test/about",
+      "captured_at": "2026-12-07T00:00:00Z",
+      "excerpt": "Example Shop public role: Owner",
+      "relevance_reason": "Explicit public business role relevant to website/service decisions.",
+      "limitations": ["Synthetic supplied evidence only; ownership, freshness and deliverability not verified."]
+    },
+    {
+      "status": "supported",
+      "role": "marketing manager",
+      "source_url": "https://shop.example.test/about",
+      "captured_at": "2026-12-07T00:00:00Z",
+      "excerpt": "Example Shop public role: Marketing Manager",
+      "relevance_reason": "Explicit public business role relevant to website/service decisions.",
+      "limitations": ["Synthetic supplied evidence only; ownership, freshness and deliverability not verified."]
+    },
+    {
+      "status": "supported",
+      "channel": "sales@shop.example.test",
+      "source_url": "https://shop.example.test/contact",
+      "captured_at": "2026-12-07T00:00:00Z",
+      "excerpt": "Example Shop business enquiries: SALES@SHOP.EXAMPLE.TEST",
+      "relevance_reason": "Explicit official business enquiry label and same-host role mailbox.",
+      "limitations": ["Synthetic supplied evidence only; ownership, freshness and deliverability not verified."]
+    }
+  ]
+}
