@@ -1,10 +1,10 @@
 # LEADS-004 — Bounded model/tool experiment
 
 - Milestone: M0
-- Status: IN_REVIEW (implementation published; sandbox and Windows verification complete for the standalone spike; draft PR/reviewer nomination and independent approval pending)
+- Status: DONE (integrated standalone spike; coordinator acceptance under the ticket-specific governance exception recorded in [tracker](README.md#leads-004-one-time-closure-exception))
 - Proposed lane: A — coordinator (@ThunderKhan)
 - Owner: @ThunderKhan
-- Reviewer: Pending nomination of distinct human before requesting review
+- Reviewer: No distinct human review submitted; coordinator acceptance is recorded separately under the one-time closure exception.
 - Approval: Coordinator's explicit request to implement LEADS-004 and subsequent authorization to streamline the claim process, 2026-12-07; recorded through this governance/claim change.
 - Blocked by: None
 - Branch: `leads/LEADS-004-bounded-research-spike` (reserved feature branch on ThunderKhan/vsph-leads; exact implementation revision established by Git)
@@ -30,7 +30,7 @@ No adjacent ticket implementation, unrelated refactor, shared file edit by B, un
 - [x] interrupted checkpoint resumes without duplicate local evidence.
 - [ ] record actual provider preflight only if authorized.
 - [x] Relevant red/green and regression checks with exact evidence.
-- [ ] Independent human review verifies behavior, write scope and security/failure paths.
+- [ ] Independent human review verifies behavior, write scope and security/failure paths. NOT PERFORMED; waived for this already-integrated revision only by the explicit closure exception, not marked as passed.
 
 ## Verification and rollback
 Use synthetic fixtures, public seams and actual manifests; record commands, expected/actual results, revision and environment. Negative and unknown states required. Revert scoped commit if necessary; storage changes require migration rollback/backup plan. Missing hardware or permission is BLOCKED/NOT RUN, not pass.
@@ -93,8 +93,11 @@ Coordinator supplied complete PowerShell terminal output from `D:\Projects\vsph-
 
 The earlier missing-directory errors were pre-publication checkout errors, not runtime failures. The standalone acceptance checks now have both Linux and Windows evidence. The metadata-only evidence commit does not alter runtime code or fixtures. No broader discovery suite, live provider preflight, lint/type checks or representative hardware benchmark was run in the supplied Windows session. Actual provider preflight is conditional and remains NOT RUN (not authorized). No independent review yet.
 
-### Outstanding requirements and next action
+### Integration and coordinator closure — 2026-12-07
 
-Open a draft PR from the authorized fork branch to canonical main; nominate a distinct human reviewer before requesting formal review or marking ready. Review the exact published code and evidence, resolve findings and rerun affected checks. Cloud agent handles code, publication and evidence; coordinator handles local tests and final merge approval. No auto-merge or advancement. Rollback: revert only scoped changes if needed; no migration or production storage changes.
-
-LEADS-006 remains ineligible until all four M0 probes (004/032/033/034) satisfy acceptance and integration. Keep LEADS-006 and Lane B paths read-only. M0 human go/no-go is separate and gates production. Known limitations: deterministic mocks not native SDK compatibility, no concurrent-writer/lease/power-loss guarantees, no real model quality or hardware benchmark; broader repository checks where applicable and independent review remain outstanding. See spike README for detail.
+- Implementation PR [#5](https://github.com/vsph-global/vsph-leads/pull/5) merged into canonical main at `83dfc5d481b8f3ff40d5abc476da34bc212683c0`; PR head `904a188489f5b29f53e4de968fc4a868f3bae4dd`. Fresh GitHub inspection confirmed merged=true and no submitted independent human review.
+- Tested implementation `6ec0b215c8920fe58043dc33d8f6bace77cb64a7` differs from PR head only in this ticket documentation; comparison from PR head to merge revision has zero changed files. Prior Linux and Windows results above are historical evidence, not newly rerun.
+- Coordinator @ThunderKhan explicitly confirmed personal verification, accepted the implementation and directed closure on 2026-12-07. This is coordinator acceptance, not independent human review.
+- Closure is authorized only when the one-time exception in the canonical tracker is integrated with this metadata change. It does not change the independent-review rule for other tickets or establish production security.
+- Actual provider preflight, live sources, static typing/lint/formatting, representative hardware benchmarking and broader integration remain NOT RUN. The mocks do not prove real provider compatibility or reasoning quality. Single-writer recovery does not establish concurrent-writer durability.
+- Next authorized responsibility: LEADS-033 after its effective shared claim. LEADS-006 waits for acceptance and integration of all four probes (004/032/033/034); separate human M0 go/no-go gates production. No runtime changes in this closure.

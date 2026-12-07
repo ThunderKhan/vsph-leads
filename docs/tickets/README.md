@@ -116,6 +116,10 @@ A bare orientation request, generated handoff, DRAFT metadata alone, or ambiguou
 
 Transitions: DRAFT → READY/BLOCKED after approval; READY → IN_PROGRESS after shared claim (approval and claim may be recorded in one metadata change under the coordinator-authorized procedure); IN_PROGRESS → BLOCKED or IN_REVIEW; IN_REVIEW → IN_PROGRESS for requested changes or DONE after integration. Blocked returns READY when verified. Cancel only by agreement; reopen with reason and updated acceptance. Missing reviewer or failed required check stays IN_REVIEW/BLOCKED as appropriate, not DONE. Avoid retroactively marking draft work approved.
 
+### LEADS-004 one-time closure exception
+
+Coordinator @ThunderKhan explicitly accepted the already-integrated LEADS-004 standalone synthetic runtime and directed closure on 2026-12-07. For this exact integrated revision (`83dfc5d481b8f3ff40d5abc476da34bc212683c0`, PR #5) only, coordinator acceptance plus the recorded historical Linux/Windows verification replaces the distinct-human-review gate for retrospective DONE reconciliation. No independent human review occurred or is credited. This exception becomes effective only when this governance change is integrated by the coordinator. Rationale: reconcile an already merged, personally verified fixture-only spike without misrepresenting review; residual risk is absence of a second human assessment. This does not waive independent review for LEADS-032, LEADS-033, LEADS-034, LEADS-006, later changes to LEADS-004, or production work, and does not authorize live/paid requests or alter the M0 go/no-go gate.
+
 ## 4. Two-developer execution model
 
 1. Coordinator or instructed agent checks canonical main and dependencies, then records the combined approval and reservation using the claim procedure. Record owner (@login), reviewer or pending nomination, approval reference and date.
