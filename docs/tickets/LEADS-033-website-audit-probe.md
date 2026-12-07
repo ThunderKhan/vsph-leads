@@ -1,16 +1,16 @@
 # LEADS-033 — Independent website audit feasibility
 
 - Milestone: M0
-- Status: DRAFT
-- Proposed lane: B — colleague (login pending)
-- Owner: Unassigned
-- Reviewer: Unassigned (other developer)
-- Approval: Pending shared scope/claim confirmation
+- Status: IN_PROGRESS (reservation effective only upon integration of this claim into canonical main)
+- Lane: A — reassigned from proposed Lane B by coordinator
+- Owner: @ThunderKhan
+- Reviewer: Pending nomination of a distinct human; required before review/integration
+- Approval: Coordinator @ThunderKhan explicitly authorized reassignment, existing ticket scope and implementation on 2026-12-07; combined approval/reservation effective in canonical main.
 - Blocked by: None
-- Branch/base: Not assigned
+- Branch/base: `leads/LEADS-033-website-audit-probe`; base rule: synchronized canonical main containing this effective shared claim, exact SHA to be recorded before code edits.
 - Risk: High
-- Proposed writable scope: `spikes/m0/website/**` and this ticket file only
-- Shared contract: existing read-only M0 fixture conventions in [OWNERSHIP.md](OWNERSHIP.md); no changes to shared contracts.
+- Exclusive writable scope: `spikes/m0/website/**` and this ticket file only
+- Shared contract: read-only M0 fixture-only interchange v1 in [OWNERSHIP.md](OWNERSHIP.md); no changes to shared contracts.
 - Suggested branch: `leads/LEADS-033-website-audit-probe`
 
 ## Objective / independently verifiable outcome
@@ -43,4 +43,4 @@ Run independently on synthetic URL/HTML fixtures, denied network/redirect, timeo
 
 - Revision, checks, skills actually read: Pending (NOT RUN).
 - Independent review and integration: Pending.
-- Next authorized action: confirm scope, owner, reviewer, shared base and exact claim. No other implementation prerequisite. LEADS-006 performs the later integration; this ticket does not.
+- Next authorized action: verify effective shared claim and exact canonical base, then implement standalone synthetic screening. No other implementation prerequisite. No implementation or test results yet. LEADS-006 performs the later integration; this ticket does not.
