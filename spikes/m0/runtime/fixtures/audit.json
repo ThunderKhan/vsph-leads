@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "candidate_id": "synthetic-001",
+  "website_url": "https://shop.example.test/",
+  "observations": [
+    {"evidence_id": "e-mobile", "check_id": "A-06", "status": "finding", "source_url": "https://shop.example.test/", "captured_at": "2026-12-07T00:00:00Z", "measured_value": 120, "limitations": ["Synthetic mobile overflow measurement"]},
+    {"evidence_id": "e-blocked", "check_id": "A-07", "status": "blocked", "source_url": "https://shop.example.test/", "captured_at": "2026-12-07T00:00:00Z", "excerpt": "Synthetic access denial; do not infer a broken link.", "limitations": ["No content available"]},
+    {"evidence_id": "e-pass", "check_id": "A-01", "status": "pass", "source_url": "https://shop.example.test/", "captured_at": "2026-12-07T00:00:00Z", "measured_value": 200, "limitations": []}
+  ]
+}

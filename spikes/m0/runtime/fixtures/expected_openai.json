@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "candidate_id": "synthetic-001",
+  "provider": "openai",
+  "provider_mode": "mock",
+  "status": "completed",
+  "stop_reason": "completed",
+  "findings": [
+    {
+      "check_id": "A-06",
+      "evidence_ids": [
+        "e-mobile"
+      ]
+    }
+  ],
+  "evidence_ids": [
+    "e-mobile",
+    "e-blocked"
+  ],
+  "unknowns": [
+    {
+      "check_id": "A-07",
+      "status": "blocked",
+      "evidence_id": "e-blocked"
+    },
+    {
+      "check_id": "purchase_intent",
+      "status": "unknown",
+      "evidence_id": null
+    }
+  ],
+  "tool_results": [
+    {
+      "tool": "search_public",
+      "status": "ok",
+      "candidate_id": "synthetic-001",
+      "website_url": "https://shop.example.test/"
+    },
+    {
+      "tool": "fetch_public_page",
+      "status": "ok",
+      "candidate_id": "synthetic-001",
+      "source_url": "https://shop.example.test/",
+      "available_evidence_ids": [
+        "e-mobile",
+        "e-blocked",
+        "e-pass"
+      ]
+    },
+    {
+      "tool": "lookup_evidence",
+      "status": "ok",
+      "candidate_id": "synthetic-001",
+      "evidence_ids": [
+        "e-mobile",
+        "e-blocked",
+        "e-pass"
+      ]
+    }
+  ],
+  "usage": {
+    "model_calls": 4,
+    "tool_calls": 3,
+    "paid_requests": 0
+  }
+}
