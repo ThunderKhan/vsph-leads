@@ -15,6 +15,8 @@ from .discovery.router import router
 from .discovery.service import DiscoveryService
 from .http_audit.router import router as audit_router
 from .http_audit.service import AuditService
+from .search_compare.router import router as search_compare_router
+from .search_compare.service import SearchCompareService
 from .skill_draft.router import router as skill_draft_router
 
 
@@ -34,6 +36,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
             require_initialized(engine)
             app.state.discovery = DiscoveryService(engine)
             app.state.audit = AuditService(engine, app.state.discovery)
+            app.state.search_compare = SearchCompareService(engine, app.state.discovery, app.state.audit)
             yield
         finally:
             engine.dispose()
@@ -81,6 +84,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
 
     app.include_router(router)
     app.include_router(audit_router)
+    app.include_router(search_compare_router)
     app.include_router(skill_draft_router)
     dist = ROOT / 'frontend' / 'dist'
     if dist.is_dir():
