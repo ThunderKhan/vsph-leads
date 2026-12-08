@@ -4,7 +4,7 @@
 - Track: Core
 - Milestone: M4
 - Track: Core
-- Status: IN_PROGRESS
+- Status: DONE
 - Owner: @hardik0924
 - Branch: `tct/TCT-017-review-collections`
 - Base: `a1897d5` (TCT-010 through TCT-015 merged; TCT-015 blocker cleared)
