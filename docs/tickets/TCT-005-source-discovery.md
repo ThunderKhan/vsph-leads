@@ -2,7 +2,7 @@
 
 - Milestone: M1
 - Track: Core
-- Status: IN_REVIEW (automated verification passed; final human risk disposition pending)
+- Status: DONE (on merge of PR #17; coordinator accepted 2026-12-08)
 - Owner: @ThunderKhan
 - Branch: `tct/TCT-005-source-discovery`
 - Base: `6e6ddf9564998b6ded6f79f27324f691362cf753`
@@ -29,7 +29,7 @@ Paths are proposed until verified against the actual tree. No unrelated scaffold
 - [x] Source policy/preflight; quota/blocked/error/unknown; duplicate aliases no duplicate company; source and evidence refs; no invented target. Live permitted source validation only with explicit authorization; recorded transport tests independent.
 - [x] Demonstrate the outcome at the highest useful public seam; focused regression and applicable negative checks, then existing relevant suite.
 - [x] Verify actual diff against write boundary, compatibility with current upstream and no unauthorized external effects.
-- [ ] Record tested revision, commands/results, limitations and applicable human review in the single PR.
+- [x] Record tested revision, commands/results, limitations and applicable human review in the single PR.
 
 Read [workflow](README.md), [parallel rules](PARALLEL.md), [07_DISCOVERY.md](../07_DISCOVERY.md), [10_DATA.md](../10_DATA.md), [12_SECURITY.md](../12_SECURITY.md). Use [ENGINEERING](../../ENGINEERING.md) and actual manifests. All data synthetic unless separately authorized.
 
@@ -91,4 +91,8 @@ Tested implementation: `f2d5957967a61ab3ab24a4eb2abcdf3112079600`; owner-provide
 
 Reviewed exact published source adapter, validation, service, persistence/migration, API/CLI, frontend and regression test code. No blocking defect identified for the bounded synthetic tracer bullet. Policy denial and zero budget exit without acquisition; no external transport; stable source-record key and serialized write transaction preserve identity and retry semantics; source errors are not interpreted as empty. The existing seed fixture remains unchanged. Migration adds tables/indexes without rewriting 0001; destructive downgrade refused; use reviewed backup. Deliberately unresolved alias seen before its target stays distinct even if target later appears; existing identities are not automatically merged. Legacy website field retains original hint, so consumers must read `source_details.website_resolution` and observation history for conflicting or newer hints. Search matches stored company fields, not all historical alias names; no real-world resolution or coverage claim. These limitations are bounded to the synthetic slice and not evidence of production readiness.
 
-At review, upstream remained `6e6ddf9564998b6ded6f79f27324f691362cf753`; TCT-005 was one commit ahead/zero behind. TCT-006 branch had seven changed paths, none overlapping the 15 implementation paths; its profile reader accepts existing seed-compatible fields but does not validate/display `source_details`. Coordinate its consumption of the representative fixture and combined integration test before claiming sourced profile completeness. No TCT-006 code modified. No configured CI/lint/Python static type pass claimed. Human risk review or exact-revision narrow coordinator acceptance for TCT-005 remains pending; keep IN_REVIEW, no automatic merge. Coordinator expressly authorized reconciliation of TCT-003 ticket closure as the sole extra documentation path in this PR. Prior pending Windows statements above are historical and superseded by this evidence.
+At review, upstream remained `6e6ddf9564998b6ded6f79f27324f691362cf753`; TCT-005 was one commit ahead/zero behind. TCT-006 branch had seven changed paths, none overlapping the 15 implementation paths; its profile reader accepts existing seed-compatible fields but does not validate/display `source_details`. Coordinate its consumption of the representative fixture and combined integration test before claiming sourced profile completeness. No TCT-006 code modified. No configured CI/lint/Python static type pass claimed. At the time of this agent review, human risk disposition remained pending; see the final coordinator acceptance below. No automatic merge. Coordinator expressly authorized reconciliation of TCT-003 ticket closure as the sole extra documentation path in this PR. Prior pending Windows statements above are historical and superseded by this evidence.
+
+## Final coordinator acceptance — 2026-12-08
+
+@ThunderKhan explicitly directed marking TCT-005 DONE so that they can merge PR #17 into main. This is recorded as narrow coordinator acceptance of the synthetic source-discovery implementation at tested revision `f2d5957967a61ab3ab24a4eb2abcdf3112079600` and documentation follow-up `a4111a0dc9a2e85061d06bd8a7fbd12f54d7dae1`, not an independent submitted human review. The 112/112 Windows test evidence and agent review above support closure within that scope. The manual direct-navigation retry was not recorded; automated browser verification passed. TCT-006 combined integration and consumption of `source_details` remain separate follow-up work, not a claim of sourced-profile completeness. No configured CI/lint/static typing checks are falsely claimed; no live provider, real prospect, paid inference, operator-data migration, outreach or deployment authorization is granted. The earlier pending status is superseded. DONE takes effect on merge; PR #17 remains open for the coordinator to merge manually. This update changes only this ticket record, not executable code.
