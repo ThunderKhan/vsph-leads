@@ -28,6 +28,8 @@ from .browser_audit.router import router as browser_audit_router
 from .browser_audit.service import BrowserAuditService
 from .provider_settings.router import router as provider_settings_router
 from .provider_settings.service import service_for as provider_service_for
+from .review_collections.router import router as review_router
+from .review_collections.service import ReviewService
 
 
 def error(status: int, code: str, message: str) -> JSONResponse:
@@ -53,6 +55,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
             app.state.qualification = QualificationService(engine, app.state.discovery, app.state.audit,
                 app.state.browser_audit, app.state.durable_run, app.state.contacts)
             app.state.provider_settings = provider_service_for(db or default_db())
+            app.state.reviews = ReviewService(engine)
             yield
         finally:
             engine.dispose()
@@ -104,6 +107,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
     app.include_router(durable_run_router)
     app.include_router(contact_router)
     app.include_router(qualification_router)
+    app.include_router(review_router)
     app.include_router(skill_draft_router)
     app.include_router(browser_audit_router)
     app.include_router(provider_settings_router)
