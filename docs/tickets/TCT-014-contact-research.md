@@ -39,7 +39,7 @@ Read [workflow](README.md), [parallel rules](PARALLEL.md), [07_DISCOVERY.md](../
 
 ## Evidence and handoff
 
-Owner: @hardik0924. Branch `tct/TCT-014-contact-research` from `6d5198e`. Tested executable revision: `829e1ad`. Backend + frontend implemented and verified on Windows; owner acceptance recorded, this record is DONE pending merge. No model call, live source, paid action, external request, deployment or outreach is introduced by the feature. All data is synthetic fixture replay.
+Owner: @hardik0924. Branch `tct/TCT-014-contact-research` from `6d5198e`. Synced with upstream main via merge (includes TCT-010 provider settings; resolved `app.py` state registration for both contact research and provider settings). Tested executable revision: `065d756` (merge head). Backend + frontend implemented and verified on Windows; owner acceptance recorded, this record is DONE pending merge. No model call, live source, paid action, external request, deployment or outreach is introduced by the feature. All data is synthetic fixture replay.
 
 ### Scope delivered
 
@@ -52,11 +52,11 @@ Owner: @hardik0924. Branch `tct/TCT-014-contact-research` from `6d5198e`. Tested
 
 ### Tested revision and environment
 
-Revision `829e1ad` on `tct/TCT-014-contact-research`. Windows, Python 3.12.3 (project `.venv`), Node v22.14.0, Playwright Chromium headless shell installed.
+Revision `065d756` on `tct/TCT-014-contact-research` (merge head, synced with upstream main including TCT-010). Windows, Python 3.12.3 (project `.venv`), Node v22.14.0, Playwright Chromium headless shell installed.
 
 - `python -m pytest tests/features/contact-research -q` — PASS, 9 passed.
-- `python -m pytest -q` — PASS, 116 passed, 1 skipped.
-- `npm run typecheck` and `npm run build` — PASS (~286 kB JS / ~83 kB gzip).
+- `python -m pytest -q` — PASS, 148 passed, 1 skipped (full suite includes TCT-010 provider-settings tests).
+- `npm run typecheck` and `npm run build` — PASS (~295 kB JS / ~86 kB gzip).
 - `git diff --check` — PASS. Diff limited to the ticket write boundary plus coordinated edits to `db.py`, `app.py`, `skill_draft/registry.py`, durable-run contracts/jobs/service/store/worker, two revision-assertion tests, the skill-draft fixture, and `CompanyProfile.tsx`.
 
 ### Limitations
