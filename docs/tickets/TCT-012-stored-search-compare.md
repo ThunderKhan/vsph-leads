@@ -60,3 +60,7 @@ Code revision `d9194de452d5c30c1f61b50e941f286e1c034f07` on `tct/TCT-012-stored-
 ## Owner acceptance — 2026-12-08
 
 @hardik0924 completed human review and accepted the implementation and recorded verification on 2026-12-08, explicitly directing this ticket to DONE. Tested executable revision: `d9194de452d5c30c1f61b50e941f286e1c034f07`; the subsequent commits are documentation only. The single implementation PR is published/pushed for integration; merge remains the owner's action. No independent peer review is claimed beyond this owner review.
+
+## Post-acceptance upstream sync — 2026-12-08
+
+After acceptance, `origin/main` advanced to `1fe744e` (TCT-009 browser audit, #21). Merged into this branch at `f1737f8`; the only conflict was `src/vsph_leads/app.py`, resolved by keeping both services/registrations. No TCT-012 source or contract logic changed. Fresh checks at the merge revision: `npm run build` PASS (254.73 kB JS) and `pytest -q` PASS, 94 passed, 1 skipped (pre-existing TCT-009 symlink test unavailable on this Windows host), 1 warning. No new external effects.
