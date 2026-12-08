@@ -5,6 +5,7 @@ from uuid import uuid4
 from sqlalchemy.engine import Engine
 
 from ..contact_research.handler import ContactJobHandler
+from ..adaptive_research.durable import AdaptiveJobHandler
 from ..contact_research.service import ContactService
 from ..discovery.service import DiscoveryService
 from ..http_audit.service import AuditService
@@ -20,14 +21,31 @@ MAPPING = {
 }
 
 
-def _handlers(discovery: DiscoveryService, audit: AuditService) -> dict[str, JobHandler]:
+def _handlers(discovery: DiscoveryService, audit: AuditService) -> dict[str, JobHandler | AdaptiveJobHandler]:
     contact = ContactService(discovery.engine, discovery)
-    return {handler.name: handler for handler in (AuditJobHandler(audit), ContactJobHandler(contact))}
+    return {handler.name: handler for handler in (AuditJobHandler(audit), ContactJobHandler(contact), AdaptiveJobHandler(audit))}
 
 
-def _execute(store: RunStore, handlers: dict[str, JobHandler], leased: LeasedJob) -> None:
+def _execute(store: RunStore, handlers: dict[str, JobHandler | AdaptiveJobHandler], leased: LeasedJob) -> None:
     run = store.get_run(leased.run_id)
     if run is None:
+        return
+    adaptive = handlers.get(run.config.handler)
+    if isinstance(adaptive, AdaptiveJobHandler):
+        try:
+            adaptive.execute(store, leased)
+        except (ValueError, LookupError):
+            # Refuse a structurally readable but inconsistent checkpoint.
+            # Do not fabricate an assessment or reset already recorded usage.
+            current = store.get_run(leased.run_id)
+            if current is None:
+                return
+            cancelled = current.status == 'cancelling'
+            status = 'cancelled' if cancelled else 'failed'
+            reason = 'cancelled_by_user' if cancelled else 'invalid_adaptive_checkpoint'
+            store.finish(leased, status, status, reason, None, current.budget,
+                         [('JOB_TERMINATED', {'status': status, 'reason': reason}),
+                          ('RUN_TERMINATED', {'status': status, 'stop_reason': reason})])
         return
     if run.status == 'cancelling':
         store.cancel_leased(leased)

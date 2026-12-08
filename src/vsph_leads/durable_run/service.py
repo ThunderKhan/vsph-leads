@@ -6,9 +6,12 @@ from uuid import NAMESPACE_URL, uuid5
 from sqlalchemy.engine import Engine
 
 from ..discovery.service import DiscoveryService
+from ..adaptive_research.evidence import scope_for_audit
+from ..adaptive_research.preflight import eligible as mock_eligible, mock_preflight
+from ..provider_settings.adapters import ProviderFailure
 from ..http_audit.service import AuditService, eligibility
 from ..skill_draft.registry import DraftRequest, preview
-from .contracts import (BudgetLimits, ContactRunConfig, DraftRead, EventBatch, RunConfig,
+from .contracts import (AdaptiveRunConfig, BudgetLimits, ContactRunConfig, DraftRead, EventBatch, RunConfig,
                         RunRead, SaveDraftRequest, StartRunRequest)
 from .store import RunStore
 
@@ -36,9 +39,9 @@ class DurableRunService:
         self.store = RunStore(engine)
 
     def save_draft(self, body: SaveDraftRequest) -> DraftRead:
-        if (body.draft.skill_id not in ('website_audit', 'contact_research')
+        if (body.draft.skill_id not in ('website_audit', 'contact_research', 'deep_investigation')
                 or body.draft.skill_version != 1):
-            raise DraftInvalid('Only the website audit or contact research skill, version 1, is supported.')
+            raise DraftInvalid('Only supported synthetic research skills, version 1, may execute.')
         plan = preview(body.draft, self.discovery.get)
         if not plan.valid:
             raise DraftInvalid('; '.join(plan.errors.values()) or 'The draft is not valid.')
@@ -63,6 +66,21 @@ class DurableRunService:
             canonical = json.dumps({'draft': body.draft.model_dump(), 'fixture': body.fixture,
                                     'request_limit': body.request_limit},
                                    sort_keys=True, separators=(',', ':'))
+        elif body.draft.skill_id == 'deep_investigation':
+            effective = plan.effective
+            provider = effective['provider']
+            audit_id = effective['audit_id']
+            try:
+                scope = scope_for_audit(self.audit, company.id, audit_id)
+                preflight = mock_preflight(provider)
+            except (LookupError, ValueError, ProviderFailure):
+                raise DraftInvalid('Select an eligible stored synthetic audit.') from None
+            config = AdaptiveRunConfig(
+                company_id=company.id, business_name=company.business_name, website_target=target.target,
+                provider=provider, model_id=f'fixture-{provider}-v1', audit_id=audit_id, scope=scope, preflight=preflight,
+                effective=effective, limits=BudgetLimits(model_decisions=effective['model_limit'],
+                    tool_calls=effective['tool_limit'], http_requests=0))
+            canonical = json.dumps(config.model_dump(mode='json'), sort_keys=True, separators=(',', ':'))
         else:
             effective = {**plan.effective, 'request_limit': body.page_limit}
             config = ContactRunConfig(
@@ -123,6 +141,15 @@ class DurableRunService:
                 or target.target != draft.config.website_target):
             raise RunConflict('The saved target is no longer eligible: '
                               + (target.reason if target is not None else 'company not found'))
+        if isinstance(draft.config, AdaptiveRunConfig):
+            if not mock_eligible(draft.config.preflight, draft.config.provider, draft.config.model_id):
+                raise RunConflict('Frozen mock preflight is not eligible.')
+            try:
+                current_scope = scope_for_audit(self.audit, draft.company_id, draft.config.audit_id)
+            except (ValueError, LookupError):
+                raise RunConflict('Stored audit scope is no longer available.') from None
+            if current_scope != draft.config.scope:
+                raise RunConflict('Stored audit scope changed.')
         job_id = str(uuid5(NAMESPACE_URL, f'vsph:job:v1:{run_id}'))
         self.store.create_run(run_id, draft_id, draft.company_id,
                               draft.config.model_dump_json(), job_id, _now())
