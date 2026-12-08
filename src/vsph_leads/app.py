@@ -24,6 +24,8 @@ from .contact_research.service import ContactService
 from .skill_draft.router import router as skill_draft_router
 from .browser_audit.router import router as browser_audit_router
 from .browser_audit.service import BrowserAuditService
+from .provider_settings.router import router as provider_settings_router
+from .provider_settings.service import service_for as provider_service_for
 
 
 def error(status: int, code: str, message: str) -> JSONResponse:
@@ -46,6 +48,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
             app.state.search_compare = SearchCompareService(engine, app.state.discovery, app.state.audit)
             app.state.durable_run = DurableRunService(engine, app.state.discovery, app.state.audit)
             app.state.contacts = ContactService(engine, app.state.discovery)
+            app.state.provider_settings = provider_service_for(db or default_db())
             yield
         finally:
             engine.dispose()
@@ -98,6 +101,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
     app.include_router(contact_router)
     app.include_router(skill_draft_router)
     app.include_router(browser_audit_router)
+    app.include_router(provider_settings_router)
     dist = ROOT / 'frontend' / 'dist'
     if dist.is_dir():
         app.mount('/', StaticFiles(directory=dist, html=True), name='frontend')
