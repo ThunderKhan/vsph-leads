@@ -2,7 +2,7 @@
 
 - Milestone: M3
 - Track: Core
-- Status: IN_REVIEW
+- Status: DONE
 - Owner: @hardik0924
 - Branch: `tct/TCT-011-durable-run`
 - Base: `cd0c991` (`TCT-012` merged)
@@ -28,13 +28,13 @@ Save/reopen a minimal reusable campaign draft, confirm validated draft, enqueue 
 - [x] Persist and reload campaign draft without starting; immutable config/version/budgets; idempotent start and writes, leases/fencing, intent/checkpoints, stop reason, reconnect replay, partial/cancel/recover and browser-close tests; no fake progress. Publish reusable job-handler/event/result/checkpoint and budget seam.
 - [x] Demonstrate the outcome at the highest useful public seam; focused regression and applicable negative checks, then existing relevant suite.
 - [x] Verify actual diff against write boundary, compatibility with current upstream and no unauthorized external effects.
-- [ ] Record tested revision, commands/results, limitations and applicable human review in the single PR. (evidence recorded; independent human review pending)
+- [x] Record tested revision, commands/results, limitations and applicable human review in the single PR.
 
 Read [workflow](README.md), [parallel rules](PARALLEL.md), [09_HARNESS.md](../09_HARNESS.md), [04_TRD.md](../04_TRD.md), [13_OPERATIONS.md](../13_OPERATIONS.md). Use [ENGINEERING](../../ENGINEERING.md) and actual manifests. All data synthetic unless separately authorized.
 
 ## Evidence and handoff
 
-Implementation and technical verification complete on Windows; independent human review and owner acceptance are pending, so this record is IN_REVIEW and not DONE. No model call, live source, paid action, external request, deployment or outreach is introduced by the feature.
+Implementation and technical verification complete on Windows; owner review accepted the recorded scope and evidence, so this record is DONE pending merge. No model call, live source, paid action, external request, deployment or outreach is introduced by the feature.
 
 ### Scope delivered
 
@@ -61,5 +61,9 @@ Code revision `4e9e5a5` on `tct/TCT-011-durable-run` from base `cd0c991`. Window
 - There is no manual requeue API. A `recoverable` job is retried only when a worker reconciles an expired lease, and queued work needs a running worker.
 - SSE is a bounded local stream over persisted rows, not a push broker; EventSource reconnects with `after`/`Last-Event-ID` and terminal runs stop streaming.
 - The TCT-008 registry still reports the durable-run capability as unavailable (`RUN` in `skill_draft/registry.py`, `available=False` with a TCT-011 reason). It was left untouched per the approved scope; TCT-013/TCT-018 must reconcile that advertised capability with this implementation.
-- The browser test writes a screenshot to the pytest temporary directory; it was not visually reviewed. Untracked `.venv/` and `src/vsph_leads.egg-info/` are local install artifacts and are not committed. No independent human review or peer review is claimed.
+- The browser test writes a screenshot to the pytest temporary directory; it was not visually reviewed. Untracked `.venv/` and `src/vsph_leads.egg-info/` are local install artifacts and are not committed. No independent peer review is claimed.
+
+## Owner acceptance — 2026-12-08
+
+@hardik0924 reviewed the recorded implementation, verification and limitations and explicitly directed this ticket to DONE on 2026-12-08. Tested executable revision: `4e9e5a5`; later commits are documentation only. The implementation branch is published for the single integration PR; merge remains the owner's action. This is owner acceptance, not an independent peer review.
 
