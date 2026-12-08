@@ -2,7 +2,7 @@
 
 - Milestone: M3
 - Track: Core
-- Status: IN_REVIEW
+- Status: DONE
 - Owner: @hardik0924
 - Branch: `tct/TCT-012-stored-search-compare`
 - Base: `3dbff55` (`TCT-008` merged)
@@ -27,13 +27,13 @@ Filter/paginate/sort stored businesses by available facets, select multiple and 
 - [x] Stable pagination, scope/as-of, unknown not zero, actual counts, comparison with missing data, selection/back and keyboard; no model, network or writes.
 - [x] Demonstrate the outcome at the highest useful public seam; focused regression and applicable negative checks, then existing relevant suite.
 - [x] Verify actual diff against write boundary, compatibility with current upstream and no unauthorized external effects.
-- [ ] Record tested revision, commands/results, limitations and applicable human review in the single PR.
+- [x] Record tested revision, commands/results, limitations and applicable human review in the single PR.
 
 Read [workflow](README.md), [parallel rules](PARALLEL.md), [16_DISCOVERY_WORKSPACE.md](../16_DISCOVERY_WORKSPACE.md), [10_DATA.md](../10_DATA.md), [15_SKILLS.md](../15_SKILLS.md). Use [ENGINEERING](../../ENGINEERING.md) and actual manifests. All data synthetic unless separately authorized.
 
 ## Evidence and handoff
 
-Implementation and technical verification complete on Windows; independent human review is pending, so this record stays IN_REVIEW. No model call, live source, external request or write is introduced by the feature.
+Implementation and technical verification complete on Windows; human review and owner acceptance recorded below, so this record is DONE. No model call, live source, external request or write is introduced by the feature.
 
 ### Scope delivered
 
@@ -56,3 +56,7 @@ Code revision `d9194de452d5c30c1f61b50e941f286e1c034f07` on `tct/TCT-012-stored-
 - Latest-audit reads are bounded per page (25) and per comparison (5); this is an intentional local-SQLite N+1 reuse of accepted seams, not a new indexed projection.
 - Comparison requires 2–5 stored IDs; removing below two shows a prompt instead of fetching. Unknown IDs remain listed as missing.
 - Screenshots are generated in the pytest temporary directory and were not visually reviewed. No live crawling, model call, paid action, deployment or outreach occurred. Untracked `.venv/` and `src/vsph_leads.egg-info/` are local install artifacts and are not committed.
+
+## Owner acceptance — 2026-12-08
+
+@hardik0924 completed human review and accepted the implementation and recorded verification on 2026-12-08, explicitly directing this ticket to DONE. Tested executable revision: `d9194de452d5c30c1f61b50e941f286e1c034f07`; the subsequent commits are documentation only. The single implementation PR is published/pushed for integration; merge remains the owner's action. No independent peer review is claimed beyond this owner review.
