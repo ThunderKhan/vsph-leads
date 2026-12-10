@@ -2,12 +2,13 @@ import {useEffect, useRef, useState} from 'react';
 import {Discover} from '../discovery/Discover';
 import {Overview, type OverviewNavigation} from './Overview';
 import {Campaigns} from '../campaign-journey/Campaigns';
+import {KnowledgeSection} from '../knowledge-versioning/KnowledgeSection';
 import type {DraftRequest} from '../skill-draft/api';
 
-type Surface='overview'|'discover'|'campaigns';
+type Surface='overview'|'discover'|'campaigns'|'knowledge';
 const view = ():Surface => {
   const value=new URL(window.location.href).searchParams.get('view');
-  return value==='overview'||value==='campaigns'?value:'discover';
+  return value==='overview'||value==='campaigns'||value==='knowledge'?value:'discover';
 };
 const selectedCampaign=()=>{
   const id=new URL(window.location.href).searchParams.get('campaign');
@@ -53,10 +54,12 @@ export function WorkspaceApp() {
       <button data-view="overview" className="secondary" aria-label="Workspace Overview" aria-current={surface === 'overview' ? 'page' : undefined} onClick={() => navigate('overview')}>Overview</button>
       <button data-view="discover" className="secondary" aria-label="Workspace Discover" aria-current={surface === 'discover' ? 'page' : undefined} onClick={() => navigate('discover')}>Discover</button>
       <button data-view="campaigns" className="secondary" aria-label="Workspace Campaigns" aria-current={surface==='campaigns'?'page':undefined} onClick={()=>{setCampaignSkill(undefined);navigate('campaigns');}}>Campaigns</button>
+      <button data-view="knowledge" className="secondary" aria-label="Workspace Knowledge" aria-current={surface==='knowledge'?'page':undefined} onClick={()=>navigate('knowledge')}>Knowledge</button>
     </nav>
     {surface==='overview'?<Overview {...callbacks}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
         onCompany={id=>navigate('discover',{id,section:'Opportunity'})}/>:
+      surface==='knowledge'?<KnowledgeSection/>:
       <Discover compareOpen={compareOpen} setCompareOpen={setCompareOpen} onCampaign={skill=>{
         setCampaignSkill(skill);setCampaignKey(n=>n+1);navigate('campaigns');
       }}/>}

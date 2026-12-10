@@ -30,6 +30,8 @@ from .browser_audit.router import router as browser_audit_router
 from .browser_audit.service import BrowserAuditService
 from .provider_settings.router import router as provider_settings_router
 from .provider_settings.service import service_for as provider_service_for
+from .knowledge_versioning.router import router as knowledge_router
+from .knowledge_versioning.service import KnowledgeService
 from .review_collections.router import router as review_router
 from .review_collections.service import ReviewService
 from .campaign_journey.router import router as campaign_router
@@ -64,6 +66,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
                 app.state.browser_audit, app.state.qualification)
             app.state.provider_settings = provider_service_for(db or default_db())
             app.state.reviews = ReviewService(engine)
+            app.state.knowledge = KnowledgeService(engine)
             yield
         finally:
             engine.dispose()
@@ -118,6 +121,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
     app.include_router(overview_router)
     app.include_router(review_router)
     app.include_router(campaign_router)
+    app.include_router(knowledge_router)
     app.include_router(skill_draft_router)
     app.include_router(browser_audit_router)
     app.include_router(provider_settings_router)
