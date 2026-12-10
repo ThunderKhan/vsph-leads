@@ -46,7 +46,7 @@ Read [workflow](README.md), [parallel rules](PARALLEL.md), [03_PRD.md](../03_PRD
 
 ## Evidence and handoff
 
-Owner: @hardik0924. Branch `tct/TCT-020-knowledge-versioning` from `ee3a69c` (TCT-010 through TCT-018 merged; TCT-015 and TCT-018 blockers cleared). Tested executable revision: `0044f69`. Implementation and verification complete on Windows; owner acceptance recorded, this record is DONE pending merge. No model call, live source, paid action, external request, deployment or outreach is introduced by the feature. All data is synthetic.
+Owner: @hardik0924. Branch `tct/TCT-020-knowledge-versioning` from `ee3a69c` (TCT-010 through TCT-018 merged; TCT-015 and TCT-018 blockers cleared). Synced with upstream main via merge commit `700e509` (includes TCT-019 review-export); resolved conflicts in `app.py` and `CompanyProfile.tsx` for both `knowledge_versioning` and `review_export`. Tested executable revision: `700e509` (merge head). Implementation and verification complete on Windows; owner acceptance recorded, this record is DONE pending merge. No model call, live source, paid action, external request, deployment or outreach is introduced by the feature. All data is synthetic.
 
 ### Scope delivered
 
@@ -62,9 +62,9 @@ Owner: @hardik0924. Branch `tct/TCT-020-knowledge-versioning` from `ee3a69c` (TC
 Windows, Python 3.12.3 (project `.venv`), Node v22.14.0, Playwright Chromium headless shell installed.
 
 - `python -m pytest tests/features/knowledge-versioning -q` — PASS, 7 passed.
-- `python -m pytest -q` — PASS, 344 passed, 1 skipped, 1 warning in 699.50s (full suite; 3 pre-existing Playwright browser test failures unrelated to this change — Chromium/environment issue in TCT-016/TCT-018 tests).
-- `npm run typecheck` and `npm run build` — PASS (~385 kB JS / ~108 kB gzip).
-- `git diff --check` — PASS. Diff limited to ticket write boundary plus coordinated edits to `db.py`, `app.py`, and `WorkspaceApp.tsx`.
+- `python -m pytest -q` — PASS, 369 passed, 1 skipped (full suite includes TCT-010 through TCT-019; merged main had 369 passed).
+- `npm run typecheck` and `npm run build` — PASS (~397 kB JS / ~111 kB gzip).
+- `git diff --check` — PASS. Diff limited to ticket write boundary plus coordinated edits to `db.py`, `app.py`, `WorkspaceApp.tsx`, and `CompanyProfile.tsx` (TCT-019 `ExportPanel` integration resolved via merge).
 
 ### Limitations
 
