@@ -3,12 +3,13 @@ import {Discover} from '../discovery/Discover';
 import {Overview, type OverviewNavigation} from './Overview';
 import {Campaigns} from '../campaign-journey/Campaigns';
 import {KnowledgeSection} from '../knowledge-versioning/KnowledgeSection';
+import {AssistantSection} from '../features/assistant/AssistantSection';
 import type {DraftRequest} from '../skill-draft/api';
 
-type Surface='overview'|'discover'|'campaigns'|'knowledge';
+type Surface='overview'|'discover'|'campaigns'|'knowledge'|'assistant';
 const view = ():Surface => {
   const value=new URL(window.location.href).searchParams.get('view');
-  return value==='overview'||value==='campaigns'||value==='knowledge'?value:'discover';
+  return value==='overview'||value==='campaigns'||value==='knowledge'||value==='assistant'?value:'discover';
 };
 const selectedCampaign=()=>{
   const id=new URL(window.location.href).searchParams.get('campaign');
@@ -55,11 +56,13 @@ export function WorkspaceApp() {
       <button data-view="discover" className="secondary" aria-label="Workspace Discover" aria-current={surface === 'discover' ? 'page' : undefined} onClick={() => navigate('discover')}>Discover</button>
       <button data-view="campaigns" className="secondary" aria-label="Workspace Campaigns" aria-current={surface==='campaigns'?'page':undefined} onClick={()=>{setCampaignSkill(undefined);navigate('campaigns');}}>Campaigns</button>
       <button data-view="knowledge" className="secondary" aria-label="Workspace Knowledge" aria-current={surface==='knowledge'?'page':undefined} onClick={()=>navigate('knowledge')}>Knowledge</button>
+      <button data-view="assistant" className="secondary" aria-label="Workspace Assistant" aria-current={surface==='assistant'?'page':undefined} onClick={()=>navigate('assistant')}>Assistant</button>
     </nav>
     {surface==='overview'?<Overview {...callbacks}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
         onCompany={id=>navigate('discover',{id,section:'Opportunity'})}/>:
       surface==='knowledge'?<KnowledgeSection/>:
+      surface==='assistant'?<AssistantSection/>:
       <Discover compareOpen={compareOpen} setCompareOpen={setCompareOpen} onCampaign={skill=>{
         setCampaignSkill(skill);setCampaignKey(n=>n+1);navigate('campaigns');
       }}/>}
