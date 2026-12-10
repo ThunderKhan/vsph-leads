@@ -8,7 +8,7 @@ from sqlalchemy import URL, create_engine, event
 from sqlalchemy.engine import Engine
 
 ROOT = Path(__file__).resolve().parents[2]
-REVISION = '0014_campaign_browser'
+REVISION = '0015_knowledge_versioning'
 
 
 def default_db() -> Path:
