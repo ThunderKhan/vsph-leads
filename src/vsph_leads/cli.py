@@ -30,6 +30,9 @@ from .provider_settings.service import service_for as provider_service_for
 from .campaign_journey.cli import register as register_campaigns, run as run_campaigns
 from .review_export.cli import register as register_export, run as run_export
 from .campaign_journey.service import CampaignService
+from .operations.contracts import ScheduleCreate
+from .operations.service import OperationsService
+from .campaign_journey.store import QueueRequest
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -94,6 +97,27 @@ def main(argv: list[str] | None = None) -> int:
     worker.add_argument('--poll-seconds', type=float, default=0.2)
     worker.add_argument('--lease-seconds', type=int, default=30)
     worker.add_argument('--max-jobs', type=int, default=0)
+    operations = commands.add_parser('operations', help='Local backup/restore, schedules, health')
+    operations_sub = operations.add_subparsers(dest='operations_command', required=True)
+    operations_backup = operations_sub.add_parser('backup')
+    operations_backup.add_argument('--dir', required=True)
+    operations_restore = operations_sub.add_parser('restore')
+    operations_restore.add_argument('--path', required=True)
+    operations_restore.add_argument('--confirm', action='store_true')
+    operations_schedule_create = operations_sub.add_parser('schedule-create')
+    operations_schedule_create.add_argument('--campaign-id', required=True)
+    operations_schedule_create.add_argument('--revision', type=int, required=True)
+    operations_schedule_create.add_argument('--timezone', default='UTC')
+    operations_schedule_create.add_argument('--recurrence', default='daily 02:00')
+    operations_schedule_create.add_argument('--missed-policy', default='skip', choices=('skip', 'catchup'))
+    operations_schedule_list = operations_sub.add_parser('schedule-list')
+    operations_schedule_get = operations_sub.add_parser('schedule-get')
+    operations_schedule_get.add_argument('schedule-id')
+    operations_schedule_enable = operations_sub.add_parser('schedule-enable')
+    operations_schedule_enable.add_argument('schedule-id')
+    operations_schedule_disable = operations_sub.add_parser('schedule-disable')
+    operations_schedule_disable.add_argument('schedule-id')
+    operations_run_schedules = operations_sub.add_parser('run-schedules')
     register_providers(commands)
     register_campaigns(commands)
     register_export(commands)
@@ -131,6 +155,54 @@ def main(argv: list[str] | None = None) -> int:
                                            max_jobs=args.max_jobs)
                     print(json.dumps({'processed': processed}))
                     return 0
+                if args.command == 'operations':
+                    discovery = DiscoveryService(engine)
+                    campaigns = CampaignService(engine, discovery, DurableRunService(engine, service),
+                        QualificationService(engine, service, http,
+                            BrowserAuditService(engine, service, http, args.db), DurableRunService(engine, service),
+                            ContactService(engine, service)))
+                    ops = OperationsService(engine, discovery, campaigns,
+                                            data_dir=str(Path.home() / '.vsph-leads'))
+                    if args.operations_command == 'backup':
+                        result = ops.backup(args.dir)
+                        print(result.model_dump_json())
+                        return 0
+                    if args.operations_command == 'restore':
+                        result = ops.restore(args.path, confirm=args.confirm)
+                        print(result.model_dump_json())
+                        return 0
+                    if args.operations_command == 'schedule-create':
+                        result = ops.create_schedule(ScheduleCreate(
+                            campaign_id=args.campaign_id,
+                            campaign_revision=args.revision,
+                            timezone=args.timezone,
+                            recurrence=args.recurrence,
+                            missed_policy=args.missed_policy,
+                        ))
+                        print(result.model_dump_json())
+                        return 0
+                    if args.operations_command == 'schedule-list':
+                        result = ops.list_schedules()
+                        print(json.dumps([r.model_dump() for r in result]))
+                        return 0
+                    if args.operations_command == 'schedule-get':
+                        result = ops.get_schedule(args.schedule_id)
+                        if result is None:
+                            raise LookupError('Schedule not found')
+                        print(result.model_dump_json())
+                        return 0
+                    if args.operations_command == 'schedule-enable':
+                        result = ops.enable_schedule(args.schedule_id)
+                        print(result.model_dump_json())
+                        return 0
+                    if args.operations_command == 'schedule-disable':
+                        result = ops.disable_schedule(args.schedule_id)
+                        print(result.model_dump_json())
+                        return 0
+                    if args.operations_command == 'run-schedules':
+                        processed = ops.run_due_schedules()
+                        print(json.dumps({'processed': processed}))
+                        return 0
                 if args.command in ('qualify-recorded', 'opportunities'):
                     http = AuditService(engine, service)
                     qualification = QualificationService(engine, service, http,

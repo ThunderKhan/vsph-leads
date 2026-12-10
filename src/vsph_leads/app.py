@@ -40,6 +40,8 @@ from .assistant.router import router as assistant_router
 from .assistant.service import AssistantService
 from .campaign_journey.router import router as campaign_router
 from .campaign_journey.service import CampaignService
+from .operations.router import router as operations_router
+from .operations.service import OperationsService
 
 
 def error(status: int, code: str, message: str) -> JSONResponse:
@@ -76,6 +78,10 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
                 app.state.discovery, app.state.audit, app.state.qualification,
                 app.state.durable_run, app.state.contacts, app.state.provider_settings,
                 app.state.reviews,
+            )
+            app.state.operations = OperationsService(
+                engine, app.state.discovery, app.state.campaigns,
+                data_dir=str(Path.home() / '.vsph-leads'),
             )
             yield
         finally:
@@ -134,6 +140,7 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
     app.include_router(campaign_router)
     app.include_router(knowledge_router)
     app.include_router(assistant_router)
+    app.include_router(operations_router)
     app.include_router(skill_draft_router)
     app.include_router(browser_audit_router)
     app.include_router(provider_settings_router)
