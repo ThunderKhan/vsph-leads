@@ -8,6 +8,7 @@ from sqlalchemy.engine import Engine
 
 from ..discovery.contracts import CompanyRead
 from ..discovery.service import DiscoveryService
+from .campaign_fixtures import match_fixture
 from .checks import fixture_pages, screen
 from .contracts import AuditPage, AuditRead, AuditRequest, Eligibility, ObservationRead
 from .transport import TARGET, Replay, validated_url
@@ -40,6 +41,10 @@ def eligibility(company: CompanyRead) -> Eligibility:
                     and e.attribution == 'Synthetic operator fixture' for e in company.evidence)):
         return Eligibility(status='supported_fixture',target=TARGET,
                            reason='Exact fictional contract association; not verified real-world identity.')
+    association = match_fixture(company)
+    if association is not None and target == association.target:
+        return Eligibility(status='supported_fixture', target=target,
+                           reason='Exact recorded campaign fixture association; not verified real-world identity.')
     return Eligibility(status='candidate_unverified',target=target,
                        reason='Website hint is not a resolved or approved fixture target.')
 
@@ -71,7 +76,7 @@ class AuditService:
         if not request.confirmed:
             raise ValueError('Explicit synthetic replay confirmation required')
         target = eligibility(self._company(company_id))
-        if target.status != 'supported_fixture':
+        if target.status != 'supported_fixture' or target.target is None:
             raise ValueError(target.reason)
         audit_id = str(uuid5(NAMESPACE_URL, f'vsph:http-audit:v1:{company_id}:{request.request_id}'))
         with self.engine.connect() as conn:
@@ -82,7 +87,7 @@ class AuditService:
                     raise ValueError('Request ID already used with a different configuration')
                 return self._read(conn,existing.result_json)
         started = datetime.now(timezone.utc)
-        replay = Replay(fixture_pages(request.fixture),request.request_limit)
+        replay = Replay(fixture_pages(request.fixture, target.target), request.request_limit, target=target.target)
         checks = screen(replay)
         captured = datetime.now(timezone.utc)
         observations = [ObservationRead(evidence_id=str(uuid5(NAMESPACE_URL,f'{audit_id}:{i}')),
@@ -93,7 +98,7 @@ class AuditService:
         status = 'blocked' if home=='blocked' else 'error' if home=='error' else 'partial' if (
             home!='pass' or any(o.status in ('blocked','error','unknown') or
             (o.check_id=='A-07' and o.status=='not_run') for o in observations)) else 'completed'
-        result = AuditRead(id=audit_id,company_id=company_id,website_target=TARGET,fixture=request.fixture,
+        result = AuditRead(id=audit_id,company_id=company_id,website_target=target.target,fixture=request.fixture,
             started_at=started,completed_at=captured,status=status,requests_used=replay.requests,
             request_limit=request.request_limit,recorded_elapsed_ms=replay.elapsed_ms,recorded_bytes=replay.bytes,
             measured_checks=len({o.check_id for o in observations if o.coverage=='measured_fixture'}),
@@ -113,6 +118,19 @@ class AuditService:
                 ordinal=i,observation_json=o.model_dump_json()) for i,o in enumerate(observations)])
             conn.commit()
         return result
+
+    def get_audit(self, company_id: str, audit_id: str) -> AuditRead:
+        """Read a specific immutable audit, independent of history pagination."""
+        with self.engine.connect() as conn:
+            conn.exec_driver_sql('BEGIN')
+            raw = conn.execute(select(self.audits.c.result_json).where(
+                self.audits.c.company_id == company_id, self.audits.c.id == audit_id)).scalar_one_or_none()
+            if raw is None:
+                raise LookupError('HTTP audit not found in company scope')
+            result = self._read(conn, raw)
+            if result.id != audit_id or result.company_id != company_id:
+                raise ValueError('Stored audit scope mismatch')
+            return result
 
     def history(self, company_id: str, limit: int=10, offset: int=0) -> AuditPage:
         if not 1<=limit<=20 or not 0<=offset<=10000:

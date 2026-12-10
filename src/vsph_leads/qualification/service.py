@@ -2,12 +2,12 @@
 import hashlib
 import json
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 from uuid import NAMESPACE_URL, uuid5
 from urllib.parse import urlsplit
 
 from sqlalchemy import text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 from .contracts import (
     AuditScopeRead, EvaluateRequest, EvidenceRef, FactorRead, GateRead,
@@ -55,7 +55,13 @@ class QualificationService:
         self.durable = durable
         self.contacts = contacts
 
-    def evaluate(self, company_id: str, spec: EvaluateRequest) -> OpportunityRead:
+    def evaluate(self, company_id: str, spec: EvaluateRequest, *,
+                 campaign_source_run_id: str | None = None,
+                 campaign_contact_run_id: str | None = None,
+                 campaign_publish: Callable[[Connection, OpportunityRead], None] | None = None) -> OpportunityRead:
+        scoped = campaign_source_run_id is not None
+        if not scoped and (campaign_contact_run_id is not None or campaign_publish is not None):
+            raise ValueError('Campaign contact selection requires a source run scope.')
         if not spec.confirmed:
             raise ValueError('Explicit synthetic evaluation confirmation required')
         company = self.discovery.get(company_id)
@@ -63,8 +69,15 @@ class QualificationService:
             raise LookupError('Company not found')
         if spec.browser_audit_id and not spec.http_audit_id or spec.adaptive_run_id and not spec.http_audit_id:
             raise ValueError('Select the associated HTTP audit first')
-        http_page = self.http.history(company_id, limit=20)
-        eligibility = http_page.eligibility
+        if scoped:
+            from ..http_audit.service import eligibility as resolve_eligibility
+            eligibility = resolve_eligibility(company)
+            if (company.source_details is None or not any(
+                    item.run_id == campaign_source_run_id for item in company.source_details.observations)):
+                raise LookupError('Company not in selected campaign source run.')
+        else:
+            http_page = self.http.history(company_id, limit=20)
+            eligibility = http_page.eligibility
         now = datetime.now(timezone.utc)
         fixture = eligibility.status == 'supported_fixture'
         refs: list[EvidenceRef] = []
@@ -93,7 +106,7 @@ class QualificationService:
             return True
 
         identity_ids: list[str] = []
-        for item in company.evidence:
+        for item in ([] if scoped else company.evidence):
             if add(EvidenceRef(id=item.id, company_id=item.company_id, kind='identity',
                                source_url=item.source_url, captured_at=item.observed_at,
                                status=item.verification_status, observation=item.attribution,
@@ -101,6 +114,8 @@ class QualificationService:
                 identity_ids.append(item.id)
         if company.source_details:
             for item in company.source_details.observations:
+                if scoped and item.run_id != campaign_source_run_id:
+                    continue
                 if add(EvidenceRef(id=item.id, company_id=item.company_id, kind='identity',
                                    source_url=item.source_url, captured_at=item.observed_at,
                                    parent_id=item.run_id, status=item.verification_status,
@@ -110,7 +125,8 @@ class QualificationService:
 
         http = None
         if spec.http_audit_id:
-            http = next((a for a in http_page.items if a.id == spec.http_audit_id), None)
+            http = (self.http.get_audit(company_id, spec.http_audit_id) if scoped else
+                    next((a for a in http_page.items if a.id == spec.http_audit_id), None))
             if http is None or http.company_id != company_id:
                 raise LookupError('HTTP audit not in bounded company history')
             health.append(AuditScopeRead(id=http.id, kind='http', status=http.status,
@@ -138,8 +154,11 @@ class QualificationService:
                                 check_id=item.check_id, version=item.check_version))
 
         if spec.browser_audit_id:
-            page = self.browser.history(company_id, limit=20)
-            browser = next((a for a in page.items if a.id == spec.browser_audit_id), None)
+            if scoped:
+                browser = self.browser._audit(company_id, spec.browser_audit_id)
+            else:
+                page = self.browser.history(company_id, limit=20)
+                browser = next((a for a in page.items if a.id == spec.browser_audit_id), None)
             if browser is None or browser.company_id != company_id:
                 raise LookupError('Browser audit not in bounded company history')
             if (http is None or browser.http_audit_id != http.id
@@ -204,25 +223,32 @@ class QualificationService:
                 limitations.append('No completed supported adaptive assessment available.')
             limitations.append('Mocked adaptive findings do not add independent evidence or commercial intent.')
 
-        contact_page = self.contacts.page(company_id, limit=100)
+        if scoped:
+            contact_page = (self.contacts.run_page(company_id, campaign_contact_run_id)
+                            if campaign_contact_run_id is not None else None)
+            limitations.append('Contact evidence is restricted to the selected campaign run; no current-view fallback.')
+        else:
+            contact_page = self.contacts.page(company_id, limit=100)
         contact_ids: list[str] = []
         roles: list[str] = []
-        for item in contact_page.items:
+        for item in (contact_page.items if contact_page is not None else []):
             if item.support != 'supported' or item.retention != 'synthetic_only':
                 evidence_problem = True
                 continue
             if add(EvidenceRef(id=item.id, company_id=item.company_id, kind='contact',
+                               parent_id=campaign_contact_run_id if scoped else None,
                                source_url=item.source_url, captured_at=item.last_observed_at,
                                status='supported', observation=item.relevance_reason,
                                limitation='; '.join(item.limitations))):
                 (contact_ids if item.kind == 'channel' else roles).append(item.id)
-        for item in contact_page.unknown_items:
+        for item in (contact_page.unknown_items if contact_page is not None else []):
             add(EvidenceRef(id=item.id, company_id=item.company_id, kind='contact',
+                            parent_id=campaign_contact_run_id if scoped else None,
                             source_url=item.source_url, captured_at=item.captured_at,
                             status='unknown', observation=item.reason, limitation='; '.join(item.limitations)))
-        contact_run_id = contact_page.latest.id if contact_page.latest else None
-        contact_run_status = contact_page.latest.status if contact_page.latest else None
-        if contact_page.total > len(contact_page.items):
+        contact_run_id = contact_page.latest.id if contact_page is not None and contact_page.latest else None
+        contact_run_status = contact_page.latest.status if contact_page is not None and contact_page.latest else None
+        if contact_page is not None and contact_page.total > len(contact_page.items):
             limitations.append('Contact availability reflects only the bounded stored page.')
         if not contact_ids:
             limitations.append('No supported public channel in the selected contact page; availability unknown.')
@@ -316,6 +342,7 @@ class QualificationService:
         assessment_id = _uid(hashlib.sha256(canonical.encode()).hexdigest())
         result = result.model_copy(update={'assessment_id': assessment_id})
         with self.engine.begin() as conn:
+            conn.exec_driver_sql('BEGIN IMMEDIATE')
             conn.execute(text('''INSERT INTO opportunity_assessments
                 (id, opportunity_id, company_id, evaluated_at, lower_bp, confidence_order, evidence_recency, outcome, snapshot_json)
                 VALUES (:id,:opportunity_id,:company_id,:evaluated_at,:lower_bp,:confidence_order,:recency,:outcome,:snapshot)
@@ -325,7 +352,10 @@ class QualificationService:
                 outcome=score.outcome.value, snapshot=result.model_dump_json()))
             raw = conn.execute(text('SELECT snapshot_json FROM opportunity_assessments WHERE id=:id'),
                                {'id': assessment_id}).scalar_one()
-        return OpportunityRead.model_validate_json(raw)
+            persisted = OpportunityRead.model_validate_json(raw)
+            if campaign_publish is not None:
+                campaign_publish(conn, persisted)
+        return persisted
 
     def page(self, *, company_id: str | None = None, outcome: Outcome | None = None,
              limit: int = 25, offset: int = 0, opportunity_id: str | None = None,

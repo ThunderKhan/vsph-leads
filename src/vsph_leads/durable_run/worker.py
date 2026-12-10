@@ -1,5 +1,6 @@
 """Independent worker loop; the API only enqueues, this process executes."""
 import time
+from pathlib import Path
 from uuid import uuid4
 
 from sqlalchemy.engine import Engine
@@ -9,6 +10,11 @@ from ..adaptive_research.durable import AdaptiveJobHandler
 from ..contact_research.service import ContactService
 from ..discovery.service import DiscoveryService
 from ..http_audit.service import AuditService
+from ..campaign_journey.coordinator import CampaignCoordinator
+from ..browser_audit.service import BrowserAuditService
+from ..browser_audit.durable import BrowserJobHandler
+from ..qualification.service import QualificationService
+from .service import DurableRunService
 from .contracts import BudgetUsage
 from .jobs import AuditJobHandler, JobContext, JobHandler
 from .store import LeasedJob, RunStore, StaleLease
@@ -21,16 +27,19 @@ MAPPING = {
 }
 
 
-def _handlers(discovery: DiscoveryService, audit: AuditService) -> dict[str, JobHandler | AdaptiveJobHandler]:
+def _handlers(discovery: DiscoveryService, audit: AuditService) -> dict[str, JobHandler | AdaptiveJobHandler | BrowserJobHandler]:
     contact = ContactService(discovery.engine, discovery)
     return {handler.name: handler for handler in (AuditJobHandler(audit), ContactJobHandler(contact), AdaptiveJobHandler(audit))}
 
 
-def _execute(store: RunStore, handlers: dict[str, JobHandler | AdaptiveJobHandler], leased: LeasedJob) -> None:
+def _execute(store: RunStore, handlers: dict[str, JobHandler | AdaptiveJobHandler | BrowserJobHandler], leased: LeasedJob) -> None:
     run = store.get_run(leased.run_id)
     if run is None:
         return
     adaptive = handlers.get(run.config.handler)
+    if isinstance(adaptive, BrowserJobHandler):
+        adaptive.execute(store, leased)
+        return
     if isinstance(adaptive, AdaptiveJobHandler):
         try:
             adaptive.execute(store, leased)
@@ -62,6 +71,9 @@ def _execute(store: RunStore, handlers: dict[str, JobHandler | AdaptiveJobHandle
     try:
         intent = handler.intent(leased.job_id)
         store.save_checkpoint(leased, intent)
+        if not store.effect_guard(leased):
+            store.cancel_leased(leased)
+            return
         store.tool_event(leased, 'TOOL_STARTED', {'handler': handler.name})
         result = handler.execute(context, run.config.limits, intent)
     except StaleLease:
@@ -105,14 +117,21 @@ def run_worker(engine: Engine, discovery: DiscoveryService, audit: AuditService,
     store = RunStore(engine)
     handlers = _handlers(discovery, audit)
     owner = owner or 'worker-' + uuid4().hex[:12]
+    durable = DurableRunService(engine, discovery, audit)
+    browser = BrowserAuditService(engine, discovery, audit, Path(engine.url.database))
+    handlers[BrowserJobHandler.name] = BrowserJobHandler(browser)
+    qualification = QualificationService(engine, discovery, audit, browser, durable, ContactService(engine, discovery))
+    campaigns = CampaignCoordinator(engine, discovery, durable, qualification)
     processed = 0
     while True:
         store.reconcile()
+        progressed = campaigns.tick()
         leased = store.lease(owner, lease_seconds)
         if leased is None:
             if once:
                 break
-            time.sleep(poll_seconds)
+            if not progressed:
+                time.sleep(poll_seconds)
             continue
         try:
             _execute(store, handlers, leased)

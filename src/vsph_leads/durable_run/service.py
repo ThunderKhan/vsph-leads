@@ -10,8 +10,9 @@ from ..adaptive_research.evidence import scope_for_audit
 from ..adaptive_research.preflight import eligible as mock_eligible, mock_preflight
 from ..provider_settings.adapters import ProviderFailure
 from ..http_audit.service import AuditService, eligibility
+from ..http_audit.campaign_fixtures import match_fixture
 from ..skill_draft.registry import DraftRequest, preview
-from .contracts import (AdaptiveRunConfig, BudgetLimits, ContactRunConfig, DraftRead, EventBatch, RunConfig,
+from .contracts import (AdaptiveRunConfig, BrowserRunConfig, BudgetLimits, ContactRunConfig, DraftRead, EventBatch, RunConfig,
                         RunRead, SaveDraftRequest, StartRunRequest)
 from .store import RunStore
 
@@ -38,7 +39,7 @@ class DurableRunService:
         self.engine, self.discovery, self.audit = engine, discovery, audit
         self.store = RunStore(engine)
 
-    def save_draft(self, body: SaveDraftRequest) -> DraftRead:
+    def save_draft(self, body: SaveDraftRequest, *, campaign_owned_audit: bool = False) -> DraftRead:
         if (body.draft.skill_id not in ('website_audit', 'contact_research', 'deep_investigation')
                 or body.draft.skill_version != 1):
             raise DraftInvalid('Only supported synthetic research skills, version 1, may execute.')
@@ -55,6 +56,12 @@ class DurableRunService:
         if target.status != 'supported_fixture' or target.target is None:
             raise DraftInvalid('The stored target is not eligible for synthetic research: '
                                + target.reason)
+        association = match_fixture(company)
+        if association is not None:
+            if body.draft.skill_id == 'website_audit' and body.fixture != association.http_fixture:
+                raise DraftInvalid('Selected HTTP recording is not available for this target.')
+            if body.draft.skill_id == 'contact_research' and body.scenario != association.contact_scenario:
+                raise DraftInvalid('Selected contact recording is not available for this target.')
         if body.draft.skill_id == 'website_audit':
             config = RunConfig(
                 company_id=company.id, business_name=company.business_name,
@@ -71,7 +78,7 @@ class DurableRunService:
             provider = effective['provider']
             audit_id = effective['audit_id']
             try:
-                scope = scope_for_audit(self.audit, company.id, audit_id)
+                scope = scope_for_audit(self.audit, company.id, audit_id, exact=campaign_owned_audit)
                 preflight = mock_preflight(provider)
             except (LookupError, ValueError, ProviderFailure):
                 raise DraftInvalid('Select an eligible stored synthetic audit.') from None
@@ -125,6 +132,8 @@ class DurableRunService:
         draft = self.get_draft(draft_id)
         if not body.confirmed:
             raise RunConflict('Explicit run confirmation is required.')
+        if isinstance(draft.config, BrowserRunConfig):
+            raise RunConflict('Browser campaign jobs must be dispatched by the owning campaign.')
         run_id = str(uuid5(NAMESPACE_URL, f'vsph:run:v1:{draft_id}:{body.request_id}'))
         existing = self.store.get_run(run_id)
         if existing is not None:

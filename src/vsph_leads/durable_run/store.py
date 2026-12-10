@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
-from sqlalchemy import MetaData, Table, func, or_, select, update
+from sqlalchemy import MetaData, Table, func, or_, select, text, update
 from sqlalchemy.engine import Engine
 from pydantic import TypeAdapter
 
@@ -170,51 +170,65 @@ class RunStore:
     def create_run(self, run_id: str, draft_id: str, company_id: str, config_json: str,
                    job_id: str, created: datetime) -> bool:
         with self._begin(True) as connection:
-            if connection.execute(select(self.runs.c.id)
-                                  .where(self.runs.c.id == run_id)).scalar_one_or_none():
-                return False
-            stamp = _iso(created)
-            connection.execute(self.runs.insert().values(
-                id=run_id, draft_id=draft_id, company_id=company_id, config_json=config_json,
-                status='queued', stop_reason=None,
-                budget_json=BudgetUsage().model_dump_json(),
-                event_sequence=0, created_at=stamp, started_at=None, completed_at=None,
-                updated_at=stamp))
-            connection.execute(self.jobs.insert().values(
-                id=job_id, run_id=run_id, company_id=company_id, state='queued', attempt=0,
-                lease_owner=None, lease_expires_at=None, fencing_token=0,
-                checkpoint_json=None, result_json=None, stop_reason=None,
-                created_at=stamp, updated_at=stamp))
-            self.append_event(connection, run_id, 'RUN_QUEUED', job_id=job_id,
-                              payload={'status': 'queued'}, now=created)
-            return True
+            return self.create_run_in_transaction(connection, run_id, draft_id, company_id,
+                                                  config_json, job_id, created)
+
+    def create_run_in_transaction(self, connection, run_id: str, draft_id: str, company_id: str,
+                                  config_json: str, job_id: str, created: datetime) -> bool:
+        """Insert a run and its first job/event inside a caller-owned immediate transaction."""
+        if not connection.in_transaction() or connection.engine is not self.engine:
+            raise ValueError('An active transaction on the run engine is required.')
+        if connection.execute(select(self.runs.c.id)
+                              .where(self.runs.c.id == run_id)).scalar_one_or_none():
+            return False
+        stamp = _iso(created)
+        connection.execute(self.runs.insert().values(
+            id=run_id, draft_id=draft_id, company_id=company_id, config_json=config_json,
+            status='queued', stop_reason=None,
+            budget_json=BudgetUsage().model_dump_json(),
+            event_sequence=0, created_at=stamp, started_at=None, completed_at=None,
+            updated_at=stamp))
+        connection.execute(self.jobs.insert().values(
+            id=job_id, run_id=run_id, company_id=company_id, state='queued', attempt=0,
+            lease_owner=None, lease_expires_at=None, fencing_token=0,
+            checkpoint_json=None, result_json=None, stop_reason=None,
+            created_at=stamp, updated_at=stamp))
+        self.append_event(connection, run_id, 'RUN_QUEUED', job_id=job_id,
+                          payload={'status': 'queued'}, now=created)
+        return True
 
     def request_cancel(self, run_id: str, now: datetime | None = None) -> RunRead | None:
-        now = now or _now()
         with self._begin(True) as connection:
-            run = connection.execute(select(self.runs).where(self.runs.c.id == run_id)).one_or_none()
-            if run is None:
-                return None
-            if run.status in TERMINAL_RUNS:
-                return self._run(connection, run_id)
-            job = connection.execute(select(self.jobs).where(self.jobs.c.run_id == run_id)).one()
-            if run.status == 'queued' and job.state == 'queued':
-                connection.execute(update(self.runs).where(self.runs.c.id == run_id).values(
-                    status='cancelled', stop_reason='cancelled_by_user',
-                    completed_at=_iso(now), updated_at=_iso(now)))
-                connection.execute(update(self.jobs).where(self.jobs.c.id == job.id).values(
-                    state='cancelled', stop_reason='cancelled_by_user', updated_at=_iso(now)))
-                self.append_event(connection, run_id, 'RUN_CANCELLING', job_id=job.id,
-                                  attempt=0, payload={'requested': True}, now=now)
-                self.append_event(connection, run_id, 'RUN_TERMINATED', job_id=job.id,
-                                  attempt=0, payload={'status': 'cancelled',
-                                                      'stop_reason': 'cancelled_by_user'}, now=now)
-            elif run.status != 'cancelling':
-                connection.execute(update(self.runs).where(self.runs.c.id == run_id).values(
-                    status='cancelling', stop_reason='cancelled_by_user', updated_at=_iso(now)))
-                self.append_event(connection, run_id, 'RUN_CANCELLING', job_id=job.id,
-                                  attempt=job.attempt, payload={'requested': True}, now=now)
+            return self.request_cancel_in_transaction(connection, run_id, now)
+
+    def request_cancel_in_transaction(self, connection, run_id: str,
+                                      now: datetime | None = None) -> RunRead | None:
+        if not connection.in_transaction() or connection.engine is not self.engine:
+            raise ValueError('An active transaction on the run engine is required.')
+        now = now or _now()
+        run = connection.execute(select(self.runs).where(self.runs.c.id == run_id)).one_or_none()
+        if run is None:
+            return None
+        if run.status in TERMINAL_RUNS:
             return self._run(connection, run_id)
+        job = connection.execute(select(self.jobs).where(self.jobs.c.run_id == run_id)).one()
+        if run.status == 'queued' and job.state == 'queued':
+            connection.execute(update(self.runs).where(self.runs.c.id == run_id).values(
+                status='cancelled', stop_reason='cancelled_by_user',
+                completed_at=_iso(now), updated_at=_iso(now)))
+            connection.execute(update(self.jobs).where(self.jobs.c.id == job.id).values(
+                state='cancelled', stop_reason='cancelled_by_user', updated_at=_iso(now)))
+            self.append_event(connection, run_id, 'RUN_CANCELLING', job_id=job.id,
+                              attempt=0, payload={'requested': True}, now=now)
+            self.append_event(connection, run_id, 'RUN_TERMINATED', job_id=job.id,
+                              attempt=0, payload={'status': 'cancelled',
+                                                  'stop_reason': 'cancelled_by_user'}, now=now)
+        elif run.status != 'cancelling':
+            connection.execute(update(self.runs).where(self.runs.c.id == run_id).values(
+                status='cancelling', stop_reason='cancelled_by_user', updated_at=_iso(now)))
+            self.append_event(connection, run_id, 'RUN_CANCELLING', job_id=job.id,
+                              attempt=job.attempt, payload={'requested': True}, now=now)
+        return self._run(connection, run_id)
 
     # -- worker operations -------------------------------------------------
     def reconcile(self, now: datetime | None = None) -> int:
@@ -290,15 +304,63 @@ class RunStore:
         if fenced.rowcount != 1:
             raise StaleLease('Job lease is no longer held by this worker')
 
+    def _campaign_effect_permitted(self, connection, leased: LeasedJob, now: datetime) -> bool:
+        """Recheck owned parent status and deadline at the last pre-effect seam."""
+        row = connection.execute(text("""
+            SELECT r.status,r.deadline_at,r.snapshot_json,c.started_at,c.status AS candidate_status
+            FROM campaign_children l JOIN campaign_runs r ON r.id=l.campaign_run_id
+            JOIN campaign_candidates c ON c.campaign_run_id=l.campaign_run_id AND c.company_id=l.company_id
+            WHERE l.child_run_id=:id
+        """), {'id': leased.run_id}).mappings().one_or_none()
+        if row is None:
+            return True  # Existing independent durable runs are unchanged.
+        seconds = json.loads(row['snapshot_json'])['candidate_seconds']
+        expired = (datetime.fromisoformat(row['deadline_at']) <= now
+                   or row['started_at'] is None
+                   or datetime.fromisoformat(row['started_at']) + timedelta(seconds=seconds) <= now)
+        if expired or row['status'] != 'running' or row['candidate_status'] != 'running':
+            self.request_cancel_in_transaction(connection, leased.run_id, now)
+            return False
+        return True
+
+    def effect_guard(self, leased: LeasedJob) -> bool:
+        with self._begin(True) as connection:
+            now = _now()
+            self._fence(connection, leased, now)
+            if not self._campaign_effect_permitted(connection, leased, now):
+                return False
+            current = self._run(connection, leased.run_id)
+            return current is not None and current.status != 'cancelling'
+
+    def browser_dispatch_guard(self, leased: LeasedJob, expected: CheckpointValue) -> bool:
+        """Fence a bounded browser effect and extend only its own job lease."""
+        with self._begin(True) as connection:
+            now = _now()
+            self._fence(connection, leased, now)
+            current = self._run(connection, leased.run_id)
+            if current is None or current.job.checkpoint != expected:
+                raise StaleLease('Browser intent changed')
+            if current.status == 'cancelling' or not self._campaign_effect_permitted(connection, leased, now):
+                return False
+            if current.config.handler != 'synthetic_browser_audit_v1':
+                raise ValueError('Browser lease extension requires browser job')
+            # Capture wall timeout 45s, termination/cleanup and SQLite writes.
+            connection.execute(update(self.jobs).where(self.jobs.c.id == leased.job_id)
+                               .values(lease_expires_at=_iso(now + timedelta(seconds=90))))
+            return True
+
     def adaptive_dispatch_guard(self, leased: LeasedJob, expected: AdaptiveCheckpoint) -> None:
         """Fence and compare persisted intent immediately before a mock/read effect."""
+        # Commit any cancellation request before raising the adaptive cancellation signal.
         with self._begin(True) as connection:
-            self._fence(connection, leased, _now())
+            now = _now()
+            self._fence(connection, leased, now)
             current = self._run(connection, leased.run_id)
             if current is None or current.job.checkpoint != expected:
                 raise StaleLease('Adaptive intent changed')
-            if current.status == 'cancelling':
-                raise AdaptiveCancelled()
+            permitted = current.status != 'cancelling' and self._campaign_effect_permitted(connection, leased, now)
+        if not permitted:
+            raise AdaptiveCancelled()
 
     def advance_adaptive(self, leased: LeasedJob, expected: AdaptiveCheckpoint | None,
                          checkpoint: AdaptiveCheckpoint, budget: BudgetUsage,
@@ -368,10 +430,20 @@ class RunStore:
 
     def finish(self, leased: LeasedJob, job_state: str, run_status: str, stop_reason: str,
                result: JobResultValue | None, budget: BudgetUsage, events: list[tuple[str, dict]],
-               now: datetime | None = None) -> None:
+               now: datetime | None = None, *, honor_cancel: bool = False) -> None:
         now = now or _now()
         stamp = _iso(now)
         with self._begin(True) as connection:
+            if honor_cancel:
+                status = connection.execute(select(self.runs.c.status).where(
+                    self.runs.c.id == leased.run_id)).scalar_one()
+                if status == 'cancelling':
+                    job_state = run_status = 'cancelled'
+                    stop_reason = 'cancelled_by_user'
+                    events = [(kind, payload) for kind, payload in events
+                              if kind not in ('JOB_TERMINATED', 'RUN_TERMINATED')]
+                    events += [('JOB_TERMINATED', {'status': 'cancelled'}),
+                               ('RUN_TERMINATED', {'status': 'cancelled', 'stop_reason': stop_reason})]
             finished = connection.execute(
                 update(self.jobs).where(self.jobs.c.id == leased.job_id,
                                         self.jobs.c.state == 'running',
