@@ -30,6 +30,9 @@ class CampaignExecutionError(RuntimeError):
 def request(client, method, path, expected, **kwargs):
     if method != 'GET':
         kwargs['headers'] = {'Origin': BASE, 'X-CSRF-Token': client.get('/api/session').json()['csrf_token']}
+        # Local mutation middleware requires JSON even for parameter-only POST routes.
+        if not any(key in kwargs for key in ('json', 'content', 'data', 'files')):
+            kwargs['json'] = {}
     response = client.request(method, path, **kwargs)
     if response.status_code != expected:
         raise RuntimeError(f'{method} {path}: HTTP {response.status_code}; expected {expected}')

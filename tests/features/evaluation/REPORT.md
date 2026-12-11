@@ -156,3 +156,34 @@ This dated addendum supersedes only the NOT RUN statements above for the command
 - Summary: 19 of 21 command groups passed, 2 failed. No PR, merge, or release acceptance was performed.
 
 TCT-024 remains blocked on replay evidence analysis, held-out corpus, independent review, and outstanding acceptance checks. No prior-feature remediation or TCT-025 work is authorized by this record.
+
+## 11. Owner-provided evaluation JSON and JUnit evidence — 2026-12-11
+
+Inspected the owner-uploaded archive TCT-024-26660136d33e4c7caca42042850888f6.zip, including evaluation.json and full-regression.xml. JSON checkout is c116b7ad2298d6dd949a89894f092590e632d038; baseline matches. Label SHA-256: 9a0d469add496e81ccbfb6103614aa6da0f7954a944db67876f63a81ef5f11ff. JUnit confirms 386 collected, 0 failures, 0 errors, 1 skipped. Raw local archive remains with owner; no raw evidence or personal filesystem paths committed.
+
+| Observed metric | B0 | A1 |
+| --- | ---: | ---: |
+| Execution | PASS | PASS |
+| Terminal status / reason | partial / candidate_queue_exhausted | partial / candidate_queue_exhausted |
+| Unique identities | 4 | 4 |
+| Qualified / rejected / inconclusive | 1 / 1 / 2 | 1 / 1 / 2 |
+| Labeled precision proxy | 1/1 | 1/1 |
+| Labeled recall proxy | 1/1 | 1/1 |
+| Unknown handling proxy | 2/2 | 2/2 |
+| Duplicate company ID rate | 0/4 | 0/4 |
+| Qualified unique / returned unique | 1/4 | 1/4 |
+| Qualified five-gate invariant | 1/1 | 1/1 |
+| Structural reference membership | 27/27 | 27/27 |
+| PNG reads HTTP 200 with PNG signature | 10/10 (2 distinct IDs) | 10/10 (2 distinct IDs) |
+| Artifact storage bytes | 65,797 | 65,797 |
+| Worker invocations | 20 | 24 |
+| Worker loop elapsed seconds | 6.4253583 | 6.8145360 |
+| Source / HTTP / browser / contact counts | 1 / 10 / 2 / 3 | 1 / 10 / 2 / 3 |
+| Mock model decisions / tool calls | 0 / 7 | 4 / 9 |
+| Ambiguous counts / unsettled reservations | 0 / 0 | 0 / 0 |
+
+Both modes matched all four machine-authored development fixture expectations: Lumen qualified, Cedar rejected, Sable and Quartz inconclusive. Attempted and confirmed ledger counts matched for all categories. The saved target was three; only one qualified before queue exhaustion. A1 had 6.1% longer observed worker-loop time, 20% more worker invocations, and 28.6% more tool calls with no classification improvement. This is a single paired replay on existing fixtures and native mock decisions, not statistically meaningful latency or real-model quality evidence. Held-out count and human-reviewed count remain zero; human precision and evidence accuracy 0/0 (undefined). B1, peak RAM and independent manual operator review NOT RUN.
+
+EV-001 is now dynamically reproduced: after approving A and B, both effective campaign snapshots and all four assessments in each run still used qualification-fixture-v1 and 30/30/20/10/10. B requested 10/10/60/10/10; approved B version was 2. Historical A version preservation and historical assessment immutability both passed. Export provenance remains NOT RUN. Do not change scoring or prior feature code in this evaluation branch.
+
+Operations probe was BLOCKED by HTTP 415 on POST /api/operations/schedules/run-due because the evaluation request lacked a JSON body. The pinned app middleware explicitly requires application/json for mutations. This is a harness defect, not proof of a schedule runtime failure. The follow-up supplies an empty JSON object for otherwise bodyless mutations (including backup); rerun pending. EV-002 through EV-005 and EV-007 remain static findings or risks, not dynamically confirmed by this archive. All remaining acceptance gates remain open.
