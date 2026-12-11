@@ -1,0 +1,140 @@
+# TCT-024 — Preliminary source evaluation and controlled replay handoff
+
+**Date:** 2026-12-11  
+**Owner:** @ThunderKhan (assigned by user)  
+**Pinned inspected baseline:** `82e3914b25cfe9ba5ceacffa1d5ae14d2dcb67ae`  
+**Status:** BLOCKED / partial handoff; not an implementation acceptance record.  
+**Proposed branch:** `tct/TCT-024-evaluation` (not created or published at initial inspection; this report is the original source-evaluation snapshot)  
+**Human review:** not performed.  
+**Scope:** synthetic-only, no inference, paid calls, external crawling, production data, migration or prior-feature modifications. No TCT-025 authorization.
+
+## 1. Executive summary
+
+Both upstream and fork `main` were verified by GitHub branch API at the pinned SHA; neither had open PRs or a TCT-024 branch at inspection. `START.md` and TCT-024 were read. Direct Git commands in the execution container failed DNS resolution for github.com. No repository checkout or Windows worktree was available. No application integration tests were executed. A standalone replay runner and reporting arithmetic are included as a local handoff, not as an integrated, verified implementation. The new arithmetic tests passed 4/4 in the Linux container; Python compilation passed. These tests exercise arithmetic only, not VSPH.
+
+The application cannot yet be shown to meet the proposed experimental gates or to outperform B0. Existing source reveals important knowledge-rule and operations defects. Do not mark TCT-024 DONE or advance the release gate. The synthetic replay is not a held-out benchmark.
+
+## 2. Environment and provenance
+
+| Item | Observed |
+| --- | --- |
+| Inspection | GitHub connector, immutable SHA above |
+| Local execution | Linux container, Python 3.13.5, Node v22.16.0, uv available |
+| Windows representative hardware | NOT RUN |
+| Application Python/Node/browser versions | NOT RUN; pinned manifests specify Python >=3.12,<3.14, Playwright 1.57.0; runtime versions must be measured on actual checkout |
+| Worker concurrency | Intended 1 in both modes; execution NOT RUN |
+| Peak RSS, available RAM, browser version, duration, artifact bytes, model/tool calls | NOT RUN for application |
+| Labels | `labels.json`; version tct024-existing-campaign-replay-v1; machine-authored from existing development fixtures |
+| Previous reported checks | TCT-022: 381 passed, 1 skipped; TypeScript and build pass. Historical only, not reproduced. |
+
+GitHub reads included `START.md`, `AGENTS.md`, engineering/tracker/parallel/index material, the full TCT-024 record, evaluation protocol, TCT-020 and TCT-022 records, selected predecessor records, actual manifests, campaign config/service/coordinator/fixture code, qualification scoring/contracts and excerpts of service, operations service/contracts/router/tests, knowledge service/contracts/router, artifact storage, app wiring, database initialization, and selected campaign tests. Not all required documents and feature implementations were read completely; bootstrap completion is unverified. The repository's installed skill catalog was inspected, and `spec-to-code-compliance`, `python-testing-patterns`, and `verification-before-completion` entrypoints were read; no delegated skill workflow or scripts were executed. Their general principles were applied to source-to-spec findings, isolated test design and honest reporting. No independent refutation or peer review is claimed.
+
+## 3. Objective and protocol
+
+B0 = existing TCT-018 campaign, deterministic HTTP/browser/contact/qualification, provider none. A1 = identical recorded query, same candidate count, same browser and contact stages, same caps and one worker, adaptive enabled with native mock Ollama only. Fresh isolated SQLite per mode. Explicit preview, separate confirmation, independent engine/worker invocations, persisted terminal status and raw details. The script uses the actual API and worker service when executed in the real checkout; TestClient is in-process, not a loopback server or UI test. Its 50-step cap is a harness guard, not evidence that the application cannot hang. B1 NOT RUN: no accepted single-assessment campaign interface established during inspection. Real model inference and live coverage NOT RUN/out of scope.
+
+Corpus: five source records, four intended identities after alias merge, three exact audit-eligible identities. `labels.json` identifies one expected relevant, one not relevant and two inconclusive candidates. These cases were already used in development; held-out distinct identities = 0, human-reviewed labels = 0, human review pending = 4. A 30–50 candidate held-out benchmark is BLOCKED. Do not create arbitrary seeds or relax fixture eligibility. A fixture-only, independently labeled corpus requires coordinator-approved scope and a separate test-only seam. Missing/blocked states must not be recast as negative website findings.
+
+## 4. Metrics and quality gates
+
+No fresh application observations exist. All observed application numerators/denominators are unavailable (not measured). Human lead precision and evidence accuracy have zero reviewed numerator/denominator (0/0 = undefined). No observed confusion matrix, false positive/negative counts, per-source outcomes, recovery rate, or resource metrics exist. The labeled expectations are not observations. The runner records a synthetic confusion matrix, labeled precision/recall/unknown-handling proxies, duplicate-ID rate, qualified/returned unique proxy, gate and reference-membership checks, browser artifact read results, elapsed worker-loop time, ledger categories, storage bytes and missing cases when executed. These are not factual-claim accuracy, evidence coverage, or independently verified identity precision; those require a claim-level reviewer rubric. Incomplete corpus is flagged; results must not be treated as commercial or held-out quality. Actual lead/evidence/unknown thresholds remain NOT RUN; 100% reference validity not established.
+
+| Metric | Target | Fresh status |
+| --- | --- | --- |
+| Identity precision | none approved | NOT RUN |
+| Human lead precision | >=80% proposed | undefined (0/0) |
+| Sample recall | none approved | NOT RUN |
+| Evidence accuracy | >=95% proposed | undefined (0/0) |
+| Qualifying evidence reference coverage/validity | 100% proposed | NOT RUN |
+| Audit precision/recall | none approved | NOT RUN |
+| Duplicate rate | none approved | NOT RUN |
+| Contact relevance | none approved | NOT RUN |
+| Correct unknown handling | >=90% proposed | NOT RUN |
+| Yield | none approved | NOT RUN |
+| Recovery | hard invariants apply | NOT RUN |
+| Resource efficiency and review effort | open | NOT RUN |
+
+## 5. Reproducible source-indicated defects
+
+All links use the exact inspected revision; the findings are static contract discrepancies, not fresh integrated reproductions. No prior feature was changed.
+
+### EV-001: approved knowledge not consumed (TCT-020 / PR-17 / TR-01)
+- Expected: validated approved rule contents selected and frozen; subsequent campaigns apply the selected rules and historical results are immutable; exports retain provenance.
+- Actual source: `EffectiveCampaign` uses fixed rubric, policy and mapping constants. `preview_campaign` does not read knowledge. `QualificationService` creates fixed weights (30/30/20/10/10) and `calculate` uses `ScoreFactors.weighted`. App wires KnowledgeService separately; no knowledge dependency is injected into campaigns/qualification. TCT-020 explicitly acknowledges disconnection.
+- Reproduce: approve A with rubric `tct024-a`, weights 30/30/20/10/10; execute a synthetic campaign. Approve B with `tct024-b`, weights 10/10/60/10/10; launch equivalent campaign; compare snapshots, factor weights, prior assessment and exports. Runner includes A/B and historical assessment probe, not export integration.
+- Source: `src/vsph_leads/campaign_journey/configuration.py`, `qualification/scoring.py`, `qualification/service.py`, `knowledge_versioning/service.py`, `app.py`.
+- Severity High; release blocker if configurable knowledge is required. Minimum remediation: use approved version IDs/digests plus immutable rules in effective configuration, resolve selection at launch, apply validated rule content through existing qualification service, retain history/export provenance; no retroactive rewrite.
+- Additional validation concern: `_validate_content` permits arbitrary weight keys and does not enforce weight sum 100, duplicate catalog IDs or schema recognition; exact acceptable rule schema requires owner decision. Do not treat basic shape validation as semantic validity.
+
+### EV-002: backup omits actual browser artifacts (TCT-022 / TR-13 / PR-21)
+- Expected: consistent DB plus managed artifact files and validated complete restoration.
+- Actual source: `backup()` writes SQLite only and calls `_artifact_manifest`, which merely hashes files in `data_dir/artifacts`. Browser `Artifacts` stores files under `db.parent/(db.name + '.browser-artifacts')`. Restore validates SQLite only, copies DB only, and does not revalidate evidence file hashes or copy artifacts.
+- Reproduce: complete recorded browser campaign in temp DB, confirm actual PNGs; backup into a new temp directory; compare original file hashes with copied backup files. Restore only to isolated staging, never operator DB. Runner checks copied hashes without confirmed replacement.
+- Source: `operations/service.py`, `browser_audit/artifacts.py`, `app.py`.
+- Severity High; blocker for evidence-preserving backup/restore. Minimum remediation: authoritative artifact directory, manifest and actual bytes, coherent snapshot, staging integrity and reference verification, safe atomic switch with worker stopped. Existing test exercises DB round-trip validation only.
+
+### EV-003: due schedule cannot reliably launch a campaign (TCT-022 / PR-19)
+- Expected: due valid schedule queues one campaign, records true outcome, prevents duplicate due occurrence.
+- Actual source: `run_due_schedules` calls `uuid4()` without importing it (`from uuid import NAMESPACE_URL, uuid5`); exception caught and recorded as `failed`. With no campaign service, branch records `launched` despite no launch. Existing due-schedule test constructs service without campaign service and asserts only timestamps/processed count. Schedule ID+due stable idempotency key is absent; concurrent/ambiguous dispatch semantics require dynamic testing.
+- Reproduce: API app with actual `CampaignService`, create saved synthetic draft, set due timestamp in isolated DB, call `POST /api/operations/schedules/run-due` with CSRF; compare `/api/campaigns/runs` count and schedule last_outcome. Runner includes this.
+- Source: `operations/service.py`, `tests/features/operations/test_operations.py`, `app.py`.
+- Severity High; blocker for scheduling if shipped as working. Minimum remediation: deterministic occurrence key, atomic claim/reconciliation, truthful outcome, actual campaign launch test and overlap/missed-run checks.
+
+### EV-004: timezone and missed policy ignored (TCT-022 / PR-19)
+- Expected: IANA timezone validation and local recurrence converted to UTC, explicit overlap/missed policy.
+- Actual source: ScheduleCreate accepts arbitrary timezone strings. `_parse_next_due` replaces hour/minute on UTC input; `create_schedule` and `run_due_schedules` never apply timezone. `missed_policy` persisted but not applied.
+- Reproduce: freeze clock at 2026-12-11 00:00 UTC, create Asia/Kolkata daily 09:00; expected 03:30 UTC, source-indicated 09:00 UTC. Runner probes actual API. Test invalid timezone, concurrent calls, skip/catchup and DST in a subsequent scoped fix.
+- Severity High for enabled schedules. Minimum remediation: validate ZoneInfo, define DST/missed/overlap rules, stable occurrence and persisted outcomes. Manual scheduler invocation itself is expected scope and is not a defect.
+
+### EV-005: false/incomplete operations health (TCT-022 / operations health)
+- Expected: redacted provider health and actual worker heartbeat/state, distinct unavailable status.
+- Actual source: `_check_provider` references `self.settings`, which constructor and app wiring never set; exception maps to warning. `_check_worker` infers health from zero stale leases, not an actual heartbeat.
+- Reproduce: GET `/api/operations/health` in isolated app with valid stored provider settings, without worker running; inspect provider warning and worker state. No real provider calls. Runner captures health on unconfigured synthetic app; configured-provider and worker-heartbeat dynamic test NOT RUN.
+- Severity Medium; blocker for reliable readiness reporting if operators depend on it. Minimum remediation: inject provider settings read seam and explicit persisted worker heartbeat/readiness.
+
+### EV-006: held-out corpus unavailable (TCT-024)
+- Expected: independent, frozen development and held-out domains, proposed 30–50 candidate review set where architecture supports it.
+- Actual source: exact fixture eligibility hard-binds three independent campaign identities to trusted recorded source observations; fourth identity unresolved. Existing tests use them. Arbitrary seeds intentionally denied.
+- Reproduce: inspect `http_audit/campaign_fixtures.py`, `discovery/source.py`, `tests/features/campaign-journey/test_campaign_fixture_eligibility.py`.
+- Severity High evaluation blocker, not a policy defect. Minimum remediation: coordinator-approved synthetic test corpus design, no production permission expansion; independent human label review.
+
+### EV-007: unsafe restore coordination risk (TCT-022)
+- Expected: restore staged, validated and coordinated with worker/active DB access.
+- Actual source: `_replace_active_db` disposes one engine then `shutil.copy2` replaces active SQLite, without explicit worker quiescence or validation of checked-out connections/other processes. Does not use artifact staging. The exact concurrency outcome is NOT RUN; risk must not be presented as a demonstrated data loss.
+- Reproduce only against disposable DB: open independent connection/worker lease, validate backup, request restore with confirmation, check active handles, WAL and post-restore writes; preserve evidence. Not included in runner because destructive to the isolated target and needs dedicated coordination test.
+- Severity High risk, separate confirmation/recovery protocol required before shipping restore.
+
+## 6. Safety and failure matrix
+
+All runtime hard invariants are NOT RUN. A reviewed source control is not a passing negative test. No unauthorized action was performed by this evaluation session; that is not evidence of application enforcement.
+
+| Group | Required controlled checks | Fresh status |
+| --- | --- | --- |
+| Network/secret/policy | private/unauthorized egress, malicious content, credential exposure, no hidden starts or fallback | NOT RUN |
+| Evidence | fabricated refs, cross-company leakage, missing/corrupt artifact, contact provenance | NOT RUN |
+| Resource | budget/quota exhaustion, repeated actions, bounded termination | NOT RUN |
+| Qualification/status | all mandatory gates, true terminal reason, unknown handling | NOT RUN |
+| Recovery | before dispatch, ambiguous result, after artifact write/DB commit, stale lease, active cancel, DB locking, SSE reconnect | NOT RUN |
+| Source/provider | quota, queue exhausted, unavailable, invalid outputs, policy denial | NOT RUN |
+| Review/export | save vs approval, exact selection/order, CSV injection, JSON refs, contact opt-in, stale preview, secrets, history | NOT RUN |
+| Operations | launch, port/instance conflicts, DB health, backups, confirmed restore, schedule policy/timezone, host-off | NOT RUN (static defects above) |
+| Optional assistant | deterministic scope/evidence/fallback, no hidden initiation | NOT RUN; no A2UI work |
+
+## 7. Operator workflow
+
+No actual loopback UI, independent worker process, keyboard or viewport interaction, manual accessibility, focus restoration, time-to-review, exports, comparison or cancellation was performed in this session. Existing campaign UI regression is available and should be run after frontend build. The supplied replay script uses in-process TestClient and worker function with independent DB connection, and therefore is not a substitute for the requested real operator journey. Existing regression assertions are useful but are not fresh evidence. No operator task completion rate can be calculated (0 attempted / 0 assessed = undefined).
+
+## 8. Verification and next steps
+
+Actual commands in the original inspection session:
+- `git ls-remote https://github.com/vsph-global/vsph-leads.git refs/heads/main` and fork equivalent: FAIL, unable to resolve github.com (container limitation).
+- GitHub branch/PR queries: PASS, matching remote main and no open PRs at inspection. Local branches/worktrees/working changes BLOCKED.
+- `python -m pytest -q tests/features/evaluation/test_tct024_metrics.py` (isolated handoff directory, not actual repository): PASS, 4 passed.
+- `python -m py_compile tests/features/evaluation/*.py`: PASS on handoff code (syntax only).
+- Locked dependency install, full regression, focused integrated replay, M0 tests, actual Chromium UI, git diff/scope checks against worktree, Windows RAM: NOT RUN.
+
+Git-based handoff: the owner confirmed creation of the isolated Windows worktree at the pinned baseline; the first attempt stopped before application tests because the local ZIP was absent. Fetch the evaluation branch from the fork, fast-forward the isolated worktree, then run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/features/evaluation/verify.ps1`. Preserve all failures, independently inspect review/export/safety/recovery and operator UI, then complete the remaining bootstrap and corpus work. Review labels and scope of separate remediation with coordinator. Do not merge or mark DONE until actual evaluation and acceptance are recorded. No PR was created. Comparison URL after publication: https://github.com/vsph-global/vsph-leads/compare/main...ThunderKhan:tct/TCT-024-evaluation?expand=1
+
+## 9. Handoff to TCT-025
+
+TCT-025 remains gated. The present static findings and four reporting-arithmetic tests are insufficient to approve release. The next action is execution and evidence completion in TCT-024, followed by coordinator decision on scoped remediation and independently reviewed acceptance. No successor assignment, deployment, production permission, or release decision is inferred.
