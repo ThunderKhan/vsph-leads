@@ -1,11 +1,11 @@
 # TCT-024 — Preliminary source evaluation and controlled replay handoff
 
-**Date:** 2026-12-11  
-**Owner:** @ThunderKhan (assigned by user)  
-**Pinned inspected baseline:** `82e3914b25cfe9ba5ceacffa1d5ae14d2dcb67ae`  
-**Status:** BLOCKED / partial handoff; not an implementation acceptance record.  
-**Proposed branch:** `tct/TCT-024-evaluation` (not created or published at initial inspection; this report is the original source-evaluation snapshot)  
-**Human review:** not performed.  
+**Date:** 2026-12-11
+**Owner:** @ThunderKhan (assigned by user)
+**Pinned inspected baseline:** `82e3914b25cfe9ba5ceacffa1d5ae14d2dcb67ae`
+**Status:** BLOCKED / partial handoff; not an implementation acceptance record.
+**Proposed branch:** `tct/TCT-024-evaluation` (not created or published at initial inspection; this report is the original source-evaluation snapshot)
+**Human review:** not performed.
 **Scope:** synthetic-only, no inference, paid calls, external crawling, production data, migration or prior-feature modifications. No TCT-025 authorization.
 
 ## 1. Executive summary
@@ -138,3 +138,21 @@ Git-based handoff: the owner confirmed creation of the isolated Windows worktree
 ## 9. Handoff to TCT-025
 
 TCT-025 remains gated. The present static findings and four reporting-arithmetic tests are insufficient to approve release. The next action is execution and evidence completion in TCT-024, followed by coordinator decision on scoped remediation and independently reviewed acceptance. No successor assignment, deployment, production permission, or release decision is inferred.
+
+## 10. Owner-provided Windows verification — 2026-12-11
+
+This dated addendum supersedes only the NOT RUN statements above for the commands actually executed. The transcript provided by the owner identifies checkout `c116b7ad2298d6dd949a89894f092590e632d038` and the pinned baseline as its ancestor. Evidence directory name: `TCT-024-26660136d33e4c7caca42042850888f6`. Raw evaluation JSON and regression XML have not yet been received; the following values are transcribed from the owner's terminal output, not independently executed by the coordinator.
+
+- Windows 11 Home Single Language, build 10.0.26300; AMD Ryzen 7 170, 8 cores / 16 logical processors; total visible memory 16,067,248 KiB and free memory 3,070,360 KiB at preflight (not peak measurement).
+- Python 3.12.10; uv 0.12.13; Node 22.16.0; npm 10.9.2; Playwright 1.57.0; Chromium 143.0.7499.4.
+- Locked Python and frontend installations, Chromium installation and launch, TypeScript typecheck, production build, evaluation syntax: PASS.
+- Evaluation arithmetic: 4 passed in 0.06 s.
+- Full application regression: 385 passed, 1 skipped, 1 deprecation warning in 264.38 s. Skip: symlink creation unavailable on host. The arithmetic tests are included in this total; do not count them twice.
+- Focused real Chromium operator workflow regression: 1 passed in 11.75 s (also included in full regression). This is automated, not independent manual usability/accessibility acceptance.
+- M0 standalone commands: discovery 20 passed; runtime 15 passed; website 20 passed; contacts 25 passed. No claim that these are disjoint from the full regression collection without reviewing collection manifests.
+- B0/A1 replay and defect probes: exit 1 in 25.92 s, JSON generated. Individual probe outcomes and denominators remain unverified pending inspection of that JSON. Exit code alone cannot distinguish application discrepancies from harness failures or blocked probes.
+- Committed diff check: exit 2 due to six Markdown trailing-whitespace lines in this report. Those lines are corrected in this documentation-only follow-up; the owner's original failed check remains recorded.
+- Working-tree and staged diff checks passed. Python installation left untracked `src/vsph_leads.egg-info/`; do not stage generated metadata.
+- Summary: 19 of 21 command groups passed, 2 failed. No PR, merge, or release acceptance was performed.
+
+TCT-024 remains blocked on replay evidence analysis, held-out corpus, independent review, and outstanding acceptance checks. No prior-feature remediation or TCT-025 work is authorized by this record.
