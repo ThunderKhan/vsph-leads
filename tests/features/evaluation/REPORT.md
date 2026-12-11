@@ -187,3 +187,41 @@ Both modes matched all four machine-authored development fixture expectations: L
 EV-001 is now dynamically reproduced: after approving A and B, both effective campaign snapshots and all four assessments in each run still used qualification-fixture-v1 and 30/30/20/10/10. B requested 10/10/60/10/10; approved B version was 2. Historical A version preservation and historical assessment immutability both passed. Export provenance remains NOT RUN. Do not change scoring or prior feature code in this evaluation branch.
 
 Operations probe was BLOCKED by HTTP 415 on POST /api/operations/schedules/run-due because the evaluation request lacked a JSON body. The pinned app middleware explicitly requires application/json for mutations. This is a harness defect, not proof of a schedule runtime failure. The follow-up supplies an empty JSON object for otherwise bodyless mutations (including backup); rerun pending. EV-002 through EV-005 and EV-007 remain static findings or risks, not dynamically confirmed by this archive. All remaining acceptance gates remain open.
+
+## 12. Targeted operations retest — 2026-12-11
+
+Owner-supplied JSON: TCT-024-retest-20261211-111715.json. File SHA-256: 07e06c3099bb82da692e3ce593eb0f8698f000603bca06d4bcea0672c288fc5f. Checkout d98bc803ccfc16a824f23b5569c8cf0883e5065e; pinned baseline and label digest unchanged. The recorded working tree included untracked preview.sqlite3 and src/vsph_leads.egg-info/ (preview data and generated packaging metadata; neither is evaluation source). Do not commit either. The owner reported a passing committed diff check, four arithmetic tests passed, and replay exit 1. No full regression was repeated on this revision.
+
+The corrected JSON-body request allowed all operations probes to return results. EV-001 reproduced again: both A and B snapshots and all four assessments per run retained qualification-fixture-v1 and the original weights; version A history preservation and historical assessment immutability passed. Export provenance NOT RUN.
+
+| Retest probe | Expected | Observed | Result |
+| --- | --- | --- | --- |
+| EV-002 artifact backup | All original artifact contents copied and manifested | 0/4 distinct original hashes copied; 0 manifest entries | FAIL |
+| EV-003 due schedule launch | One additional campaign, launched outcome | 1 processed; campaigns 1 before / 1 after; last_outcome failed | FAIL |
+| EV-004 timezone | 2026-12-11 03:30 UTC for daily 09:00 Asia/Kolkata | 2026-12-11 09:00 UTC (14:30 IST) | FAIL |
+| EV-005 database health | Successful schema and FK query on initialized DB | fail: Not an executable object: 'SELECT version_num FROM alembic_version' | FAIL |
+| EV-005 worker health | Actual worker readiness evidence | ok: no active leases | Heartbeat unverified |
+| EV-005 provider health | Truthful configured-provider status | warn: provider settings unavailable | Observed warning; configured-provider test NOT RUN |
+
+EV-005 database failure is explained by the pinned OperationsService._check_database passing a bare string to SQLAlchemy 2.x Connection.execute; the subsequent bare PRAGMA string also needs correction. This is a health-check failure, not proof of corrupt data. The missing settings dependency and absence of heartbeat remain static findings; the warning alone does not establish failure for a configured provider. For EV-003, the missing uuid4 import remains a source-indicated cause; the API did not expose the swallowed exception, so runtime attribution is not independently proven. Confirmed restore, overlapping or missed schedules, and EV-007 destructive coordination risks NOT RUN.
+
+| Repeatability check | B0 | A1 |
+| --- | ---: | ---: |
+| Execution | PASS | PASS |
+| Worker-loop elapsed seconds | 6.7112939 | 7.7341696 |
+| Worker invocations | 20 | 24 |
+| Model decisions (mock) / tool calls | 0 / 7 | 4 / 9 |
+| Qualified / rejected / inconclusive | 1 / 1 / 2 | 1 / 1 / 2 |
+| Labeled precision / recall proxies | 1/1 / 1/1 | 1/1 / 1/1 |
+| Unknown handling | 2/2 | 2/2 |
+| Duplicate IDs | 0/4 | 0/4 |
+| Five-gate invariant | 1/1 | 1/1 |
+| Structural reference membership | 27/27 | 27/27 |
+| Artifact storage bytes | 65,797 | 65,797 |
+| Unsettled reservations / ambiguous counts | 0 / 0 | 0 / 0 |
+
+A1 again produced identical classifications with more worker invocations and tools; this time elapsed time was about 15.2% greater. Two repeated observations on the same development fixtures do not establish general performance or statistical superiority. Held-out count and independently human-reviewed count remain zero. Human metrics undefined. B1, real inference, peak memory, independent manual UX, export version provenance and remaining failure matrix remain incomplete.
+
+### Coordinator disposition (proposed, not accepted)
+
+Five defect groups EV-001 through EV-005 now have observed failures or discrepancies (EV-005 database confirmed, other health subchecks qualified above). EV-006 is an evaluation blocker, not an application policy defect. EV-007 remains a static risk. Recommend separate scoped follow-up work: (1) approved knowledge selection, validation, qualification and export provenance; (2) evidence-preserving backup and coordinated restore; (3) scheduler launch, timezone, idempotency and missed/overlap policy; (4) truthful database/provider/worker health; (5) independently labeled synthetic held-out corpus and remaining acceptance. These are proposed work packages, not assigned ticket IDs or authorized implementation. Keep the evaluation record and original failed results immutable in history. No prior-feature changes, PR publication, merge, release or TCT-025 advancement performed. Evaluation acceptance remains blocked.
