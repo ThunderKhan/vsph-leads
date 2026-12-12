@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {activeCount, attemptCount, getOverview, terminalCount, type Action, type AuditSummary, type CompanySummary, type OverviewData, type RunSummary, type RunHandler} from './api';
+import {attemptCount, getOverview, terminalCount, type Action, type AuditSummary, type CompanySummary, type OverviewData, type RunSummary, type RunHandler} from './api';
 import './overview.css';
 
 export interface OverviewNavigation {
