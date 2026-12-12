@@ -22,12 +22,15 @@ export type RunSummary = {id: string; company_id: string; business_name: string 
   last_event: string | null; last_sequence: number};
 type OpportunitySummary = {id:string; company_id:string; business_name:string|null; outcome:'qualified'|'inconclusive'|'rejected'; review_disposition:'saved'|'unsaved'|'approved'|'rejected'|'deferred'|null;lower:number;upper:number};
 type QualificationSummary = {total:number;pending_review:number;ranked:OpportunitySummary[];read_at:string};
+export type DailyActivity = {day: string; businesses_observed: number; audit_attempts: number};
+export type OverviewAnalytics = {daily_activity: DailyActivity[]; review: {pending:number; approved:number; rejected:number; deferred:number}};
 export type OverviewData = {
   scope: 'all_stored_workspace'; as_of: string; details_read_at: string;
   metrics: {businesses: number; companies_with_audit_attempts: number;
     companies_with_audit_evidence: number; companies_without_audit_evidence: number;
     http: StageCounts; browser: StageCounts; runs: RunCounts};
   qualification: QualificationSummary;
+  analytics?: OverviewAnalytics | null;
   recent_companies: CompanySummary[]; active_runs: RunSummary[]; recent_terminal_runs: RunSummary[];
 };
 export const activeCount = (r: RunCounts) => r.queued + r.running + r.recoverable + r.cancelling;
@@ -69,6 +72,21 @@ function qualification(v:unknown):v is QualificationSummary {
   return record(v)&&count(v.total)&&count(v.pending_review)&&v.pending_review<=v.total&&stamp(v.read_at)&&Array.isArray(v.ranked)&&
     v.ranked.length<=Math.min(8,v.total)&&v.ranked.every(opportunity)&&new Set(v.ranked.map(o=>o.id)).size===v.ranked.length;
 }
+function validAnalytics(value: unknown, asOf: string, businesses: number, attempts: number, q: QualificationSummary): boolean {
+  if (value === undefined || value === null) return true;
+  if (!record(value) || !Array.isArray(value.daily_activity) || value.daily_activity.length !== 30 ||
+      !counts(value.review, ['pending','approved','rejected','deferred'] as const)) return false;
+  const review = value.review;
+  if (review.pending !== q.pending_review || review.pending+review.approved+review.rejected+review.deferred !== q.total) return false;
+  const end = Date.parse(asOf.slice(0,10)+'T00:00:00Z');
+  let auditTotal = 0;
+  for (const [i,day] of value.daily_activity.entries()) {
+    if (!record(day) || day.day !== new Date(end-(29-i)*86400000).toISOString().slice(0,10) ||
+        !count(day.businesses_observed) || day.businesses_observed > businesses || !count(day.audit_attempts)) return false;
+    auditTotal += day.audit_attempts;
+  }
+  return auditTotal <= attempts;
+}
 export function validOverview(v: unknown): v is OverviewData {
   if (!record(v) || v.scope !== 'all_stored_workspace' || !stamp(v.as_of) || !stamp(v.details_read_at) ||
     Date.parse(v.details_read_at) < Date.parse(v.as_of) || !record(v.metrics) || !qualification(v.qualification)) return false;
@@ -80,6 +98,7 @@ export function validOverview(v: unknown): v is OverviewData {
       m.companies_with_audit_evidence > m.companies_with_audit_attempts ||
       m.companies_with_audit_attempts > m.businesses ||
       m.companies_with_audit_attempts > attemptCount(m.http) + attemptCount(m.browser) || m.browser.blocked !== 0) return false;
+  if (!validAnalytics(v.analytics,v.as_of,m.businesses,attemptCount(m.http)+attemptCount(m.browser),v.qualification)) return false;
   if (!Array.isArray(v.recent_companies) || !Array.isArray(v.active_runs) || !Array.isArray(v.recent_terminal_runs) ||
       v.recent_companies.length > Math.min(12, m.businesses) ||
       v.active_runs.length > Math.min(12, activeCount(m.runs)) ||

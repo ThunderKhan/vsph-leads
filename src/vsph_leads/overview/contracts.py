@@ -1,4 +1,5 @@
 """Compact, validated projections for the local Overview."""
+from datetime import date, timedelta
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
@@ -135,18 +136,56 @@ class QualificationSummary(BaseModel):
         return self
 
 
+class DailyActivity(BaseModel):
+    day: date
+    businesses_observed: Count
+    audit_attempts: Count
+
+
+class ReviewBreakdown(BaseModel):
+    pending: Count
+    approved: Count
+    rejected: Count
+    deferred: Count
+
+
+class OverviewAnalytics(BaseModel):
+    daily_activity: list[DailyActivity] = Field(min_length=30, max_length=30)
+    review: ReviewBreakdown
+
+    @model_validator(mode='after')
+    def consecutive_days(self):
+        if any(right.day - left.day != timedelta(days=1)
+               for left, right in zip(self.daily_activity, self.daily_activity[1:])):
+            raise ValueError('Activity days must be consecutive')
+        return self
+
+
 class OverviewRead(BaseModel):
     scope: Literal['all_stored_workspace'] = 'all_stored_workspace'
     as_of: AwareDatetime
     details_read_at: AwareDatetime
     metrics: WorkspaceMetrics
     qualification: QualificationSummary
+    analytics: OverviewAnalytics | None = None
     recent_companies: list[CompanySummary] = Field(max_length=12)
     active_runs: list[RunSummary] = Field(max_length=12)
     recent_terminal_runs: list[RunSummary] = Field(max_length=12)
 
     @model_validator(mode='after')
     def reconcile(self):
+        if self.analytics is not None:
+            review = self.analytics.review
+            if (review.pending != self.qualification.pending_review or
+                    review.pending + review.approved + review.rejected + review.deferred != self.qualification.total):
+                raise ValueError('Invalid review breakdown')
+            days = self.analytics.daily_activity
+            if days[-1].day != self.as_of.date():
+                raise ValueError('Invalid activity snapshot date')
+            if any(day.businesses_observed > self.metrics.businesses for day in days):
+                raise ValueError('Invalid daily company count')
+            if sum(day.audit_attempts for day in days) > self.metrics.http.attempts + self.metrics.browser.attempts:
+                raise ValueError('Invalid daily audit count')
         if len(self.recent_companies) > self.metrics.businesses:
             raise ValueError('Too many recent companies')
         if len(self.active_runs) > self.metrics.runs.active or len(self.recent_terminal_runs) > self.metrics.runs.terminal:

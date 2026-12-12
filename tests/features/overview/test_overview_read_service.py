@@ -40,6 +40,11 @@ def test_empty_workspace_has_real_zero_counts(workspace):
     assert OverviewRead.model_validate(client.get('/api/overview').json()).metrics == snapshot.metrics
     assert snapshot.scope == 'all_stored_workspace'
     assert snapshot.qualification.total == snapshot.qualification.pending_review == 0
+    assert snapshot.analytics is not None
+    assert len(snapshot.analytics.daily_activity) == 30
+    assert all(day.businesses_observed == day.audit_attempts == 0 for day in snapshot.analytics.daily_activity)
+    assert snapshot.analytics.daily_activity[-1].day == snapshot.as_of.date()
+    assert snapshot.analytics.review.pending == snapshot.analytics.review.approved == 0
     assert snapshot.metrics.businesses == 0
     assert snapshot.metrics.companies_with_audit_evidence == 0
     assert snapshot.metrics.companies_without_audit_evidence == 0
@@ -73,6 +78,9 @@ def test_distinct_companies_attempts_evidence_and_run_states(workspace):
     assert m.companies_with_audit_evidence == 1
     assert m.companies_without_audit_evidence == 1
     assert m.http.attempts == 2 and m.http.completed == m.http.blocked == 1
+    assert snapshot.analytics is not None
+    assert sum(day.audit_attempts for day in snapshot.analytics.daily_activity) == 2
+    assert sum(day.businesses_observed for day in snapshot.analytics.daily_activity) == 2
     assert m.browser.attempts == 0
     assert m.runs.active == 1 and m.runs.queued == 1
     assert m.runs.terminal == 1 and m.runs.cancelled == 1 and m.runs.completed == 0
@@ -102,6 +110,12 @@ def test_recorded_observations_do_not_inflate_businesses(workspace):
     first = overview.read()
     second = overview.read()
     assert first.metrics.businesses == distinct
+    assert first.analytics is not None
+    with closing(sqlite3.connect(db)) as connection:
+        expected = dict(connection.execute('SELECT date(o.observed_at), COUNT(DISTINCT r.company_id) '
+            'FROM source_observations o JOIN source_records r ON r.id=o.record_id GROUP BY 1'))
+    for day in first.analytics.daily_activity:
+        assert day.businesses_observed == expected.get(day.day.isoformat(), 0)
     assert first.metrics.companies_with_audit_evidence == 0
     assert [c.id for c in first.recent_companies] == [c.id for c in second.recent_companies]
     assert any(c.next_action == 'resolve_website' for c in first.recent_companies)
@@ -138,7 +152,12 @@ def test_public_overview_read_only_and_qualification(workspace):
             'reason':'Synthetic review regression', 'operator':'overview-test'})
         assert response.status_code == 201, response.text
         before = dump(db)
-        current = OverviewRead.model_validate(client.get('/api/overview').json()).qualification
+        snapshot = OverviewRead.model_validate(client.get('/api/overview').json())
+        current = snapshot.qualification
+        assert snapshot.analytics is not None
+        assert snapshot.analytics.review.pending == pending
+        assert snapshot.analytics.review.approved == int(disposition == 'approved')
+        assert snapshot.analytics.review.deferred == int(disposition == 'deferred')
         assert current.total == 1 and current.pending_review == pending
         assert current.ranked[0].review_disposition == disposition
         assert current.ranked[0].outcome == opportunity.json()['outcome']

@@ -1,5 +1,5 @@
 """Read-only aggregate snapshot; reuse accepted company and audit read services."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import get_args
 
 from sqlalchemy import bindparam, text
@@ -12,7 +12,7 @@ from ..http_audit.service import AuditService
 from ..qualification.service import QualificationService
 from .contracts import (AuditSummary, CompanySummary, OverviewRead, RunCounts,
                         RunSummary, StageCounts, WorkspaceMetrics, QualificationSummary,
-                        OpportunitySummary)
+                        OpportunitySummary, DailyActivity, OverviewAnalytics, ReviewBreakdown)
 
 RECENT_LIMIT = 8
 ACTIVE = tuple(s for s in get_args(RunStatus) if s not in TERMINAL_RUNS)
@@ -52,6 +52,43 @@ LEFT JOIN captured ON captured.company_id = c.id
 ORDER BY latest.last_activity_at DESC, c.id ASC
 LIMIT :limit
 """)
+# UTC buckets count distinct observed companies per day, not new acquisitions.
+# Repeated observations on one day do not inflate that day's count.
+DAILY_ACTIVITY = text("""
+WITH observations AS (
+    SELECT company_id, date(observed_at) AS day FROM seed_evidence
+    UNION ALL
+    SELECT r.company_id, date(o.observed_at) AS day FROM source_observations o
+    JOIN source_records r ON r.id = o.record_id
+), audits AS (
+    SELECT date(completed_at) AS day FROM http_audits
+    UNION ALL
+    SELECT date(completed_at) AS day FROM browser_audits
+), grouped AS (
+    SELECT day, COUNT(DISTINCT company_id) AS businesses_observed, 0 AS audit_attempts
+    FROM observations WHERE day BETWEEN :start AND :end GROUP BY day
+    UNION ALL
+    SELECT day, 0, COUNT(*) FROM audits WHERE day BETWEEN :start AND :end GROUP BY day
+)
+SELECT day, SUM(businesses_observed) AS businesses_observed, SUM(audit_attempts) AS audit_attempts
+FROM grouped GROUP BY day
+""")
+
+
+def _daily_activity(connection: Connection, as_of: datetime) -> list[DailyActivity]:
+    end = as_of.date()
+    start = end - timedelta(days=29)
+    rows = {row.day: row for row in connection.execute(
+        DAILY_ACTIVITY, {'start': start.isoformat(), 'end': end.isoformat()})}
+    result = []
+    for offset in range(30):
+        day = start + timedelta(days=offset)
+        row = rows.get(day.isoformat())
+        result.append(DailyActivity(day=day, businesses_observed=row.businesses_observed if row else 0,
+                                    audit_attempts=row.audit_attempts if row else 0))
+    return result
+
+
 RECENT_RUNS = text("""
 SELECT r.id, r.company_id, c.business_name, r.status, r.stop_reason,
        json_extract(r.config_json, '$.handler') AS handler,
@@ -163,6 +200,7 @@ class OverviewService:
             connection.exec_driver_sql('BEGIN')
             metrics = _metrics(connection)
             as_of = datetime.now(timezone.utc)
+            daily_activity = _daily_activity(connection, as_of)
             rows = connection.execute(RECENT_COMPANIES, {'limit': RECENT_LIMIT}).all()
             active = [RunSummary.model_validate(dict(row)) for row in connection.execute(
                 RECENT_RUNS, {'states': ACTIVE, 'limit': RECENT_LIMIT}).mappings()]
@@ -195,5 +233,9 @@ class OverviewService:
                     lower=o.lower, upper=o.upper)
                 for o in page.items])
         return OverviewRead(as_of=as_of, details_read_at=datetime.now(timezone.utc),
-                            metrics=metrics, qualification=qualification, recent_companies=companies, active_runs=active,
+                            metrics=metrics, qualification=qualification,
+                            analytics=OverviewAnalytics(daily_activity=daily_activity, review=ReviewBreakdown(
+                                pending=qualification.pending_review, approved=counts.get('approved', 0),
+                                rejected=counts.get('rejected', 0), deferred=counts.get('deferred', 0))),
+                            recent_companies=companies, active_runs=active,
                             recent_terminal_runs=terminal)
