@@ -45,3 +45,9 @@ Pending: owner, branch/base, exact tested SHA, source and visual baseline, imple
 ## Detailed visual acceptance
 
 - [ ] Read and implement the applicable screen contract, shared layout, state/motion matrix and visual finish gates in [TCT-R-UI-UX-SPEC.md](TCT-R-UI-UX-SPEC.md); attach the required before/after review packet, actual findings and recapture evidence. Record missing checks honestly; visual approval is not implied by a passing build.
+
+## Supplemental skill-derived acceptance
+
+Focused references: [charles-ux-animation](../../.agents/skills/04-motion/charles-ux-animation/SKILL.md), [state-machine](../../.agents/skills/05-ui-ux/state-machine/SKILL.md), [narrow-react-prop-types](../../.agents/skills/06-frontend/narrow-react-prop-types/SKILL.md), [web-design-guidelines](../../.agents/skills/05-ui-ux/web-design-guidelines/SKILL.md), [screen-reader-testing](../../.agents/skills/16-accessibility/screen-reader-testing/SKILL.md), [webapp-testing](../../.agents/skills/10-testing/webapp-testing/SKILL.md). Read the original files when working on the relevant concern; follow [section 8 of the UI/UX specification](TCT-R-UI-UX-SPEC.md#8-supplemental-skill-derived-quality-requirements-catalog-review). Reuse the existing test and review packet, no new PR or framework.
+
+- [ ] Drawer transition reverses promptly mid-flight, reduced motion preserves all function, keyboard focus returns to trigger; desktop nonmodal and narrow modal semantics are truthful. Enumerate real turn states and scope changes, hold pending in test fixture, no widened demo props or false optimistic answer. Test accessible name, input and dynamic status announcement, citation link, context isolation, existing draft preview and no auto-launch; never put private chat text or credentials in URLs.

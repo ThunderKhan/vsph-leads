@@ -44,3 +44,9 @@ Pending: owner, branch/base, exact tested SHA, source and visual baseline, imple
 ## Detailed visual acceptance
 
 - [ ] Read and implement the applicable screen contract, shared layout, state/motion matrix and visual finish gates in [TCT-R-UI-UX-SPEC.md](TCT-R-UI-UX-SPEC.md); attach the required before/after review packet, actual findings and recapture evidence. Record missing checks honestly; visual approval is not implied by a passing build.
+
+## Supplemental skill-derived acceptance
+
+Focused references: [charles-design-laws](../../.agents/skills/05-ui-ux/charles-design-laws/SKILL.md), [charles-design-tips](../../.agents/skills/05-ui-ux/charles-design-tips/SKILL.md), [state-machine](../../.agents/skills/05-ui-ux/state-machine/SKILL.md), [charles-ux-animation](../../.agents/skills/04-motion/charles-ux-animation/SKILL.md), [webapp-testing](../../.agents/skills/10-testing/webapp-testing/SKILL.md), [web-design-guidelines](../../.agents/skills/05-ui-ux/web-design-guidelines/SKILL.md), [screen-reader-testing](../../.agents/skills/16-accessibility/screen-reader-testing/SKILL.md). Read the original files when working on the relevant concern; follow [section 8 of the UI/UX specification](TCT-R-UI-UX-SPEC.md#8-supplemental-skill-derived-quality-requirements-catalog-review). Reuse the existing test and review packet, no new PR or framework.
+
+- [ ] Design-law review of wizard: group only related decisions, preserve actual fields when moving back/next, present current step and effective frozen settings; no unsafe implicit default. Focus first invalid field; announce preview/launch/run outcomes without equating request acceptance to completion. Test all reachable draft/monitor states and duplicate submission with real fixtures; verify numeric table alignment, visible confirmation, safe cancellation placement and keyboard/reader flow.

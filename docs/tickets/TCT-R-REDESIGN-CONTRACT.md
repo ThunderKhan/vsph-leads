@@ -75,3 +75,7 @@ Baseline repository docs, ticket template and source tree inspected remotely; al
 ## Detailed UI/UX specification
 
 Read [TCT-R-UI-UX-SPEC.md](TCT-R-UI-UX-SPEC.md) before implementation. It establishes the Impeccable Operate-mode design direction, shared layout, screen region maps, state and motion matrices, copy rules and evidence-based visual finish protocol. Each R ticket inherits the applicable screen contract and common finish gates. The prescribed DESIGN.md tokens remain authoritative.
+
+## Supplemental catalog routes
+
+Read section 8 of [UI/UX specification](TCT-R-UI-UX-SPEC.md#8-supplemental-skill-derived-quality-requirements-catalog-review) for the additional design-law, precision, state, browser and accessibility criteria. Apply only the relevant routes per phase. Keep existing primary/complement skill budget; no parallel brand/design service, new test framework, external script/hook, dependency, scheduled workflow or sandbox relaxation. The additional catalog triage and source-reading limitations are recorded there. Each ticket's focused additions are required as applicable and share the same single-PR evidence gate.

@@ -46,3 +46,9 @@ Pending: owner, branch/base, exact tested SHA, source and visual baseline, imple
 ## Detailed visual acceptance
 
 - [ ] Read and implement the applicable screen contract, shared layout, state/motion matrix and visual finish gates in [TCT-R-UI-UX-SPEC.md](TCT-R-UI-UX-SPEC.md); attach the required before/after review packet, actual findings and recapture evidence. Record missing checks honestly; visual approval is not implied by a passing build.
+
+## Supplemental skill-derived acceptance
+
+Focused references: [charles-design-laws](../../.agents/skills/05-ui-ux/charles-design-laws/SKILL.md), [charles-design-tips](../../.agents/skills/05-ui-ux/charles-design-tips/SKILL.md), [web-design-guidelines](../../.agents/skills/05-ui-ux/web-design-guidelines/SKILL.md), [screen-reader-testing](../../.agents/skills/16-accessibility/screen-reader-testing/SKILL.md), [narrow-react-prop-types](../../.agents/skills/06-frontend/narrow-react-prop-types/SKILL.md). Read the original files when working on the relevant concern; follow [section 8 of the UI/UX specification](TCT-R-UI-UX-SPEC.md#8-supplemental-skill-derived-quality-requirements-catalog-review). Reuse the existing test and review packet, no new PR or framework.
+
+- [ ] Five-second review: total distinct businesses, current scope and Open Discover identifiable; no competing decorative KPI grid. Check number alignment/precision, actual unknown/zero semantics, shell landmarks, meaningful links/history, skip/focus and responsive sidebar; verify all live shared component props/consumers, no fixture-only affordance.
