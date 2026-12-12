@@ -124,3 +124,5 @@ Five primary workspaces and a global contextual Ask AI drawer. Preserve historic
 | [TCT-R-006 — Operations workspace](TCT-R-006-operations-workspace.md) | TCT-R-001 | No (coordinate provider entry link) |
 
 Suggested order: R-001, then eligible feature-local R-002/003/004/006, then R-005 with integrated synthetic UI verification. The release gate remains TCT-025; no production/live approval follows from this backlog. Do not implement until coordinator acceptance and integration; no new issue tracker or duplicate IDs.
+
+Detailed design reference for all R tickets: [UI/UX specification and Impeccable finish protocol](TCT-R-UI-UX-SPEC.md).

@@ -71,3 +71,7 @@ No geographical map, geocoding, outreach, CRM replacement, new autonomous agent 
 ## Planning evidence and limitations
 
 Baseline repository docs, ticket template and source tree inspected remotely; all 39 listed SKILL.md entrypoints retrieved and indexed; detailed review concentrated on design/motion/accessibility, planning and verification, with additional selected reference files read. This is not a claim that every line or every nested reference of the 219-skill library has been manually reviewed. Implementation agents must complete the applicable deep reading above before coding. No local checkout, UI execution, tests, script invocation or independent review performed by this documentation task. Ticket-specific layouts, motion timing and sequence are design proposals for coordinator approval.
+
+## Detailed UI/UX specification
+
+Read [TCT-R-UI-UX-SPEC.md](TCT-R-UI-UX-SPEC.md) before implementation. It establishes the Impeccable Operate-mode design direction, shared layout, screen region maps, state and motion matrices, copy rules and evidence-based visual finish protocol. Each R ticket inherits the applicable screen contract and common finish gates. The prescribed DESIGN.md tokens remain authoritative.
