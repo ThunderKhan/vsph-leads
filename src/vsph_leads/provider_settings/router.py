@@ -119,6 +119,13 @@ def groq_demo_status():
     return groq_demo.status()
 
 
+class DemoConfirm(Confirm):
+    scenario: groq_demo.Scenario = 'fictional'
+    mobile: groq_demo.Mobile = 'not_tested'
+    enquiry: groq_demo.Enquiry = 'not_checked'
+
+
 @router.post('/groq-demo', response_model=groq_demo.DemoResult)
-def groq_demo_run(data: Confirm):
-    return groq_demo.run(data.confirmed)
+def groq_demo_run(data: DemoConfirm):
+    return groq_demo.run(data.confirmed, scenario=data.scenario,
+                         mobile=data.mobile, enquiry=data.enquiry)

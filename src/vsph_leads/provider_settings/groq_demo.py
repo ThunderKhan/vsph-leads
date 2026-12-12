@@ -17,6 +17,9 @@ PATH = '/openai/v1/chat/completions'
 MAX_BYTES = 65536
 TIMEOUT = 20
 _lock = Lock()
+Scenario = Literal['fictional', 'public_observation']
+Mobile = Literal['not_tested', 'overflow_observed', 'no_overflow_observed']
+Enquiry = Literal['not_checked', 'visible', 'not_observed']
 
 
 class DemoStatus(BaseModel):
@@ -34,6 +37,7 @@ class Assessment(BaseModel):
 
 class DemoResult(BaseModel):
     model: str = MODEL
+    scenario: Scenario = 'fictional'
     assessment: Assessment
     matches_expected: bool
     elapsed_ms: int
@@ -45,9 +49,36 @@ def status() -> DemoStatus:
                       credential_present=bool(os.environ.get('GROQ_API_KEY')))
 
 
-def run(confirmed: bool) -> DemoResult:
+def run(confirmed: bool, *, scenario: Scenario = 'fictional',
+        mobile: Mobile = 'not_tested', enquiry: Enquiry = 'not_checked') -> DemoResult:
     if confirmed is not True or not status().enabled:
         raise ProviderFailure('execution_denied')
+    if scenario not in ('fictional', 'public_observation') or mobile not in (
+            'not_tested', 'overflow_observed', 'no_overflow_observed') or enquiry not in (
+            'not_checked', 'visible', 'not_observed'):
+        raise ProviderFailure('request_rejected')
+    if scenario == 'fictional':
+        if mobile != 'not_tested' or enquiry != 'not_checked':
+            raise ProviderFailure('request_rejected')
+        observation = 'Fictional example: a mobile audit found horizontal document overflow at 390px. No buying request or budget is known.'
+        expected = ('mobile_overflow', 'responsive_modernization', 'unknown')
+    else:
+        layout = {
+            'not_tested': 'Mobile horizontal overflow was not tested.',
+            'overflow_observed': 'The operator observed horizontal document overflow at a 390px viewport.',
+            'no_overflow_observed': 'The operator observed no horizontal document overflow at a 390px viewport.'
+        }[mobile]
+        contact = {
+            'not_checked': 'Enquiry links were not checked.',
+            'visible': 'An enquiry or contact link was visible.',
+            'not_observed': 'An enquiry link was not observed on the inspected page; absence is not established.'
+        }[enquiry]
+        observation = 'Anonymized public website observations manually supplied by the operator. ' + layout + ' ' + contact + ' Other website checks, buying intent and budget are unknown.'
+        expected = {
+            'not_tested': ('unknown', 'unknown', 'unknown'),
+            'overflow_observed': ('mobile_overflow', 'responsive_modernization', 'unknown'),
+            'no_overflow_observed': ('no_issue', 'none', 'unknown')
+        }[mobile]
     key = os.environ.get('GROQ_API_KEY')
     if not key:
         raise ProviderFailure('credential_unavailable')
@@ -61,8 +92,8 @@ def run(confirmed: bool) -> DemoResult:
             'model': MODEL, 'stream': False, 'max_completion_tokens': 512,
             'reasoning_effort': 'low',
             'messages': [
-                {'role': 'system', 'content': 'Classify fictional website evidence. Do not infer purchase intent from a website issue.'},
-                {'role': 'user', 'content': 'Fictional example: a recorded mobile audit found horizontal document overflow at 390px. No buying request or budget is known. Choose the supported finding, possible service and sales intent.'}
+                {'role': 'system', 'content': 'Classify only the supplied mobile overflow evidence. If not tested, finding and service must be unknown. If no overflow observed, choose no_issue and none for that check only. If overflow observed, choose mobile_overflow and responsive_modernization. Never infer buying intent.'},
+                {'role': 'user', 'content': observation}
             ],
             'response_format': {'type': 'json_schema', 'json_schema': {
                 'name': 'demo_assessment', 'strict': True,
@@ -98,10 +129,8 @@ def run(confirmed: bool) -> DemoResult:
         assessment = Assessment.model_validate_json(choice['message']['content'])
         usage = data.get('usage', {})
         total = usage.get('total_tokens') if isinstance(usage, dict) else None
-        return DemoResult(assessment=assessment,
-                          matches_expected=(assessment.finding == 'mobile_overflow'
-                                            and assessment.service == 'responsive_modernization'
-                                            and assessment.sales_intent == 'unknown'),
+        return DemoResult(scenario=scenario, assessment=assessment,
+                          matches_expected=((assessment.finding, assessment.service, assessment.sales_intent) == expected),
                           elapsed_ms=int((monotonic() - started) * 1000),
                           total_tokens=total if type(total) is int and 0 <= total <= 1000000 else None)
     except TimeoutError:

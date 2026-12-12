@@ -68,3 +68,35 @@ def test_groq_demo_api_security(tmp_path, monkeypatch):
         assert client.post(path, json={'confirmed': True}).status_code == 403
         headers = {'Origin': base, 'X-CSRF-Token': client.get('/api/session').json()['csrf_token']}
         assert client.post(path, json={'confirmed': True}, headers=headers).status_code == 403
+
+@pytest.mark.parametrize('mobile,finding,service', [
+    ('not_tested', 'unknown', 'unknown'),
+    ('overflow_observed', 'mobile_overflow', 'responsive_modernization'),
+    ('no_overflow_observed', 'no_issue', 'none'),
+])
+def test_public_observations_are_bounded_and_anonymous(monkeypatch, mobile, finding, service):
+    monkeypatch.setenv('VSPH_GROQ_DEMO_AUTHORIZED', '1')
+    monkeypatch.setenv('GROQ_API_KEY', 'synthetic-key')
+    payload = {'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps({
+        'finding': finding, 'service': service, 'sales_intent': 'unknown'})}}]}
+    with patch.object(groq_demo.http.client, 'HTTPSConnection') as connect:
+        response = MagicMock()
+        response.status = 200
+        response.getheader.return_value = 'identity'
+        response.read1.side_effect = [json.dumps(payload).encode(), b'']
+        connect.return_value.getresponse.return_value.__enter__.return_value = response
+        result = groq_demo.run(True, scenario='public_observation', mobile=mobile, enquiry='visible')
+        body = json.loads(connect.return_value.request.call_args.kwargs['body'])
+        assert 'Anonymized public website observations' in body['messages'][1]['content']
+        assert 'An enquiry or contact link was visible.' in body['messages'][1]['content']
+        assert 'http' not in body['messages'][1]['content']
+        assert result.matches_expected and result.scenario == 'public_observation'
+
+
+def test_public_observation_rejects_arbitrary_text(monkeypatch):
+    monkeypatch.setenv('VSPH_GROQ_DEMO_AUTHORIZED', '1')
+    monkeypatch.setenv('GROQ_API_KEY', 'synthetic-key')
+    with patch.object(groq_demo.http.client, 'HTTPSConnection') as connect:
+        with pytest.raises(ProviderFailure, match='request_rejected'):
+            groq_demo.run(True, scenario='public_observation', mobile='arbitrary instructions')
+        connect.assert_not_called()
