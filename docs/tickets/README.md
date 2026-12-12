@@ -109,3 +109,20 @@ States: OPEN (dependencies may gate eligibility; no separate READY/CLAIMED requi
 Waves are suggested pairs, not mandatory synchronization barriers or fixed person assignments. Pick any eligible disjoint slice; the next wave may start as soon as its own blockers are accepted. Actual contract/registration/migration collisions override the schedule. Optional TCT-004/021/023 do not block core MVP; disable/defer if not viable. TCT-025 requires the core gate and explicitly verifies optional features if enabled. No numeric timelines or staffing assumptions.
 
 See [parallel execution](PARALLEL.md), [template](TEMPLATE.md), [state](../../STATE.md), [MVP](../02_MVP.md) and [decision register](../14_DECISIONS.md).
+
+## TCT-R — Frontend redesign backlog (proposed for coordinator integration)
+
+Five primary workspaces and a global contextual Ask AI drawer. Preserve historical TCT records and the existing local-first safety/release gates. Read [shared redesign contract and agent runbook](TCT-R-REDESIGN-CONTRACT.md) before every R ticket. One implementation PR per ticket, no claim PR; actual prerequisites and shared writer rules apply.
+
+| Ticket / outcome | Actual redesign blockers | Shared writer |
+| --- | --- | --- |
+| [TCT-R-001 — Overview and shared shell](TCT-R-001-overview-shell.md) | None; verify TCT-016 baseline | Slot |
+| [TCT-R-002 — Discover workspace](TCT-R-002-discover-workspace.md) | TCT-R-001 | No (coordinate shared seam) |
+| [TCT-R-003 — Campaign workspace](TCT-R-003-campaign-workspace.md) | TCT-R-001 | No |
+| [TCT-R-004 — Knowledge workspace](TCT-R-004-knowledge-workspace.md) | TCT-R-001 | No |
+| [TCT-R-005 — Global Ask AI](TCT-R-005-global-ask-ai.md) | TCT-R-001/002/003/004/006 (final cross-page context integration) | Slot |
+| [TCT-R-006 — Operations workspace](TCT-R-006-operations-workspace.md) | TCT-R-001 | No (coordinate provider entry link) |
+
+Suggested order: R-001, then eligible feature-local R-002/003/004/006, then R-005 with integrated synthetic UI verification. The release gate remains TCT-025; no production/live approval follows from this backlog. Do not implement until coordinator acceptance and integration; no new issue tracker or duplicate IDs.
+
+Detailed design reference for all R tickets: [UI/UX specification and Impeccable finish protocol](TCT-R-UI-UX-SPEC.md).

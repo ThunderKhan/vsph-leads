@@ -1,0 +1,53 @@
+# TCT-R-002 — Search and inspect businesses in a map-free Discover workspace
+
+- Milestone / track: TCT-R / Frontend redesign
+- Status: OPEN (pending backlog integration and applicable prerequisites)
+- Owner: Unassigned
+- Blocked by: [TCT-R-001](TCT-R-001-overview-shell.md)
+- Suggested parallel partner: Another feature-local TCT-R slice after R-001, subject to overlap check
+- Shared-file writer: Feature-local; serialize route/context integration only if needed
+
+Read [redesign contract](TCT-R-REDESIGN-CONTRACT.md), [workflow](README.md), [parallel rules](PARALLEL.md), [DESIGN](../../DESIGN.md), [ENGINEERING](../../ENGINEERING.md) and [AGENTS](../../AGENTS.md). These are binding; ticket-specific criteria add to the shared verification gate.
+
+## Outcome
+
+An operator can search stored businesses or configure a new permitted discovery request, inspect results in a Google Maps-inspired list/detail workspace without a map, and investigate a selected business with evidence intact.
+
+## Design and user stories
+
+- Sticky search bar, explicit Stored intelligence / New research modes, clear query and search action, horizontal scroll/wrap category-template chips (early-stage startups, software firms, dental clinics, small businesses; optional other supported presets), filters/sort and actual result count. Presets are target templates, not trusted research skills; map only supported typed inputs, show unknown/unsupported and do not silently approximate category, location or stage. Preserve existing skill launcher for discovery, audit, opportunity, contacts, deep investigation, compare, with capability-based availability.
+- Left result rail (proposed ~one third of available content, adjust for minimum readable width); independent scroll, selected state, names/identity, location/industry if known, website resolution, supported opportunity and interval/coverage, review/save state. No fictitious lead logos or geographic map. Right canvas before selection summarizes scoped result set, after selection shows dossier and existing tabs Overview, Audit, Evidence, Contacts, History, Investigation, Opportunity, Review. Compare mode uses common scope and truthful missing values; keep existing export/review/collection behavior.
+- Preserve search, filters, pagination, selection, tab and scroll on close/back, deep link and comparison; stale/partial/failed results distinguish scope; narrow stacks list and detail with back restoring context. Header Ask AI becomes global in R-005; expose typed current selection/query context seam without hidden model calls.
+- Template or AI draft → typed inputs → effective source/model/budget preview → explicit confirmation → existing permitted runtime → real recorded results. Stored lookup never acquires new records. Baseline is recorded synthetic source only; no live dental/startup discovery claim, no arbitrary query sent as an unsupported fixture name. Show capability/disabled reason, keep replay and fixture options honest. Do not broaden approved sources.
+
+## Write boundary
+
+- `frontend/src/discovery/**`, `frontend/src/search-compare/**`, `frontend/src/company-profile/**`, `frontend/src/skill-draft/**`, contextual components in audit/contact/qualification/review-export/review-collections only if essential to preserve dossier styling and interaction; explicitly coordinate any overlap.
+- Existing API clients and feature tests under `tests/features/{discovery,search-compare,company-profile,skill-draft,qualification,review-collections,review-export}/**` as applicable. Read-only contracts by default, no scoring or source adapter changes. Keep provider settings reachable; R-006 owns redesign of provider settings.
+- No mapping library, geocoding, autonomous discovery, hidden research execution, new business source, generated evidence or fabricated ranking. No redesign of campaign form.
+
+## Acceptance and verification
+
+- [ ] Stored search actual results, pagination, filters, keyboard selection, clear/no-match/error and retry work without any discovery/model call; data scope and count match known fixture.
+- [ ] Templates populate only valid typed draft values; unsupported category or provider clearly blocked; switching modes preserves prior results; preview does not launch; explicit confirmation and existing runtime rules preserved.
+- [ ] Selecting result/closing detail/back/refresh/deep link maintains correct IDs, query, filters, scroll and focus. All existing dossier tabs, source/score intervals, unknowns, reviews, compare and safe export still functional; no map.
+- [ ] Test partial, stale, blocked, cancelled and failed runs without lost valid data or fake progress; verify no cross-company evidence, unknown not zero, saved vs approved independent.
+- [ ] Desktop split and narrow stacked layouts, long business names, filter overflow, keyboard and reduced motion verified; screenshots empty/populated/detail/compare/error; common gate and affected regression suite.
+
+## Skill routes and recovery
+
+[interface-design](../../.agents/skills/05-ui-ux/interface-design/SKILL.md), [anti-ui-slop](../../.agents/skills/02-anti-slop/anti-ui-slop/SKILL.md), [better-layout](../../.agents/skills/03-typography-color/better-layout/SKILL.md), [better-ui](../../.agents/skills/05-ui-ux/better-ui/SKILL.md), [better-typography](../../.agents/skills/03-typography-color/better-typography/SKILL.md), [better-motion](../../.agents/skills/04-motion/better-motion/SKILL.md), [emil-design-eng](../../.agents/skills/04-motion/emil-design-eng/SKILL.md), [animation-performance](../../.agents/skills/04-motion/animation-performance/SKILL.md), [better-accessibility](../../.agents/skills/16-accessibility/better-accessibility/SKILL.md), [react-state-management](../../.agents/skills/06-frontend/react-state-management/SKILL.md), [composition-patterns](../../.agents/skills/06-frontend/composition-patterns/SKILL.md), [e2e-testing-patterns](../../.agents/skills/10-testing/e2e-testing-patterns/SKILL.md), [playwright](../../.agents/skills/10-testing/playwright/SKILL.md), [verification-before-completion](../../.agents/skills/09-engineering/verification-before-completion/SKILL.md). Read exact files and applicable references before the relevant phase. Use the shared contract's recovery loop whenever stuck; reopen the ticket, design/engineering source and actual public contract before changing direction. Log actual skills read and applied. No automatic tool installation or external service use.
+
+## Evidence and handoff
+
+Pending: owner, branch/base, exact tested SHA, source and visual baseline, implementation, tests, visual review, skills/references used and human acceptance. No checks run and no completion claimed. Record PASS/FAIL/BLOCKED/NOT RUN and evidence in the single implementation PR. Use rollback described above and shared contract; DONE (on merge) only after required evidence and acceptance.
+
+## Detailed visual acceptance
+
+- [ ] Read and implement the applicable screen contract, shared layout, state/motion matrix and visual finish gates in [TCT-R-UI-UX-SPEC.md](TCT-R-UI-UX-SPEC.md); attach the required before/after review packet, actual findings and recapture evidence. Record missing checks honestly; visual approval is not implied by a passing build.
+
+## Supplemental skill-derived acceptance
+
+Focused references: [charles-design-laws](../../.agents/skills/05-ui-ux/charles-design-laws/SKILL.md), [charles-design-tips](../../.agents/skills/05-ui-ux/charles-design-tips/SKILL.md), [state-machine](../../.agents/skills/05-ui-ux/state-machine/SKILL.md), [narrow-react-prop-types](../../.agents/skills/06-frontend/narrow-react-prop-types/SKILL.md), [charles-ux-animation](../../.agents/skills/04-motion/charles-ux-animation/SKILL.md), [webapp-testing](../../.agents/skills/10-testing/webapp-testing/SKILL.md), [web-design-guidelines](../../.agents/skills/05-ui-ux/web-design-guidelines/SKILL.md), [screen-reader-testing](../../.agents/skills/16-accessibility/screen-reader-testing/SKILL.md), [ui-radar](../../.agents/skills/05-ui-ux/ui-radar/SKILL.md). Read the original files when working on the relevant concern; follow [section 8 of the UI/UX specification](TCT-R-UI-UX-SPEC.md#8-supplemental-skill-derived-quality-requirements-catalog-review). Reuse the existing test and review packet, no new PR or framework.
+
+- [ ] Enumerate reachable list and dossier states from live contracts; capture stable pending, no match, populated, stale/partial, blocked and compare states with product-shaped fixtures where supported. Demonstrate recognition over recall (selected identity, filters, scope, back restores focus/scroll), accessible result selection and tabs, real links/evidence, fast interruptible detail reveal; no unlabelled icon actions or phantom callbacks. Inspect focused reference only if a layout decision remains open.
