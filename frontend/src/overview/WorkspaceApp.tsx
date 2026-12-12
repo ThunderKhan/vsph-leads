@@ -6,8 +6,17 @@ import {KnowledgeSection} from '../knowledge-versioning/KnowledgeSection';
 import {AssistantSection} from '../features/assistant/AssistantSection';
 import {OperationsSection} from '../features/operations/OperationsSection';
 import type {DraftRequest} from '../skill-draft/api';
+import './overview.css';
 
 type Surface='overview'|'discover'|'campaigns'|'knowledge'|'assistant'|'operations';
+const destinations: {id: Surface; label: string; path: string}[] = [
+  {id:'overview',label:'Overview',path:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'},
+  {id:'discover',label:'Discover',path:'M21 21l-5-5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0'},
+  {id:'campaigns',label:'Campaigns',path:'M3 11v4h4l12 5V4L7 9H3z M7 15l2 6'},
+  {id:'knowledge',label:'Knowledge',path:'M4 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4z M14 7a3 3 0 0 1 3-3h3v14h-3a3 3 0 0 0-3 3'},
+  {id:'assistant',label:'Assistant',path:'M4 4h16v12H9l-5 4z M8 9h8 M8 12h5'},
+  {id:'operations',label:'Operations',path:'M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6'},
+];
 const view = ():Surface => {
   const value=new URL(window.location.href).searchParams.get('view');
   return value==='overview'||value==='campaigns'||value==='knowledge'||value==='assistant'||value==='operations'?value:'discover';
@@ -51,15 +60,23 @@ export function WorkspaceApp() {
       handler === 'synthetic_contact_research_v1' ? 'Contacts' :
       handler === 'synthetic_adaptive_research_v1' ? 'Investigation' : 'Audit'})
   };
-  return <>
-    <nav className="workspace-nav" aria-label="Workspace navigation" ref={nav}>
-      <button data-view="overview" className="secondary" aria-label="Workspace Overview" aria-current={surface === 'overview' ? 'page' : undefined} onClick={() => navigate('overview')}>Overview</button>
-      <button data-view="discover" className="secondary" aria-label="Workspace Discover" aria-current={surface === 'discover' ? 'page' : undefined} onClick={() => navigate('discover')}>Discover</button>
-      <button data-view="campaigns" className="secondary" aria-label="Workspace Campaigns" aria-current={surface==='campaigns'?'page':undefined} onClick={()=>{setCampaignSkill(undefined);navigate('campaigns');}}>Campaigns</button>
-      <button data-view="knowledge" className="secondary" aria-label="Workspace Knowledge" aria-current={surface==='knowledge'?'page':undefined} onClick={()=>navigate('knowledge')}>Knowledge</button>
-      <button data-view="assistant" className="secondary" aria-label="Workspace Assistant" aria-current={surface==='assistant'?'page':undefined} onClick={()=>navigate('assistant')}>Assistant</button>
-      <button data-view="operations" className="secondary" aria-label="Workspace Operations" aria-current={surface==='operations'?'page':undefined} onClick={()=>navigate('operations')}>Operations</button>
-    </nav>
+  return <div className="workspace-shell">
+    <a className="workspace-skip" href="#workspace-content">Skip to content</a>
+    <aside className="workspace-sidebar">
+      <div className="workspace-brand"><strong>VSPH</strong><span>Lead Intelligence</span></div>
+      <nav className="workspace-nav" aria-label="Workspace navigation" ref={nav}>
+        {destinations.map(({id,label,path}) => <button key={id} data-view={id} className="secondary"
+          aria-label={'Workspace '+label} aria-current={surface === id ? 'page' : undefined}
+          onClick={() => {if(id==='campaigns') setCampaignSkill(undefined); navigate(id);}}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>
+          <span>{label}</span>
+        </button>)}
+      </nav>
+      <div className="workspace-sidebar-foot">Local workspace</div>
+    </aside>
+    <div className="workspace-body">
+      <header className="workspace-topbar"><span className="workspace-context">Workspace</span><span aria-hidden="true">/</span><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>
+      <div id="workspace-content" className="workspace-content" tabIndex={-1}>
     {surface==='overview'?<Overview {...callbacks}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
         onCompany={id=>navigate('discover',{id,section:'Opportunity'})}/>:
@@ -70,5 +87,7 @@ export function WorkspaceApp() {
         setCampaignSkill(skill);setCampaignKey(n=>n+1);navigate('campaigns');
       }}/>}
 
-  </>;
+      </div>
+    </div>
+  </div>;
 }

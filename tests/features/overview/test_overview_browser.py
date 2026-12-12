@@ -87,8 +87,16 @@ def test_overview_real_workspace_and_exact_run_links(tmp_path):
                 expect(page.get_by_text('1 stored opportunities · 1 pending review',exact=False)).to_be_visible()
                 expect(page.get_by_text('3 terminal runs',exact=False)).to_be_visible()
                 page.screenshot(path=str(tmp_path/'overview-desktop.png'),full_page=True)
+                expect(page.get_by_text('Total distinct stored businesses',exact=True)).to_be_visible()
+                expect(page.locator('.overview-business-count')).to_have_text('2')
+                expect(page.get_by_role('img',name='1 of 2 businesses with captured audit evidence')).to_be_visible()
+                expect(page.locator('.workspace-sidebar')).to_have_css('width','256px')
+                for width,height in ((1280,720),(768,900),(375,812),(320,640)):
+                    page.set_viewport_size({'width':width,'height':height})
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+                    expect(page.get_by_role('button',name='Open Discover')).to_be_visible()
+                    page.screenshot(path=str(tmp_path/f'overview-{width}.png'),full_page=True)
                 page.set_viewport_size({'width':390,'height':844})
-                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 page.screenshot(path=str(tmp_path/'overview-narrow.png'),full_page=True)
                 page.get_by_role('region',name='Recent intelligence table').get_by_role('button',name=company['business_name'],exact=True).click()
                 detail = page.get_by_role('region',name='Business detail')
@@ -128,6 +136,11 @@ def test_overview_real_workspace_and_exact_run_links(tmp_path):
                 page.unroute('**/api/overview')
                 page.get_by_role('button',name='Retry',exact=True).click()
                 expect(page.get_by_role('heading',name='Workspace summary')).to_be_visible()
+                for destination in ('Campaigns','Knowledge','Assistant','Operations','Overview'):
+                    link = page.get_by_role('button',name='Workspace '+destination)
+                    link.click()
+                    expect(link).to_have_attribute('aria-current','page')
+                    expect(page.locator('.workspace-topbar strong')).to_have_text(destination)
                 page.get_by_role('button',name='Workspace Discover').click()
                 expect(page.locator('#query')).to_have_value('forge')
                 assert not writes and not external and not errors
@@ -165,6 +178,8 @@ def test_empty_overview_real_workspace(tmp_path):
                 page = browser.new_page(viewport={'width':390,'height':844})
                 page.goto(base+'/?view=overview')
                 expect(page.get_by_role('heading',name='Start with stored intelligence')).to_be_visible()
+                expect(page.locator('.overview-business-count')).to_have_text('0')
+                expect(page.get_by_text('No businesses to measure yet.')).to_be_visible()
                 expect(page.get_by_text('No stored opportunity assessments.')).to_be_visible()
                 expect(page.get_by_text('No active runs are stored.')).to_be_visible()
                 expect(page.get_by_text('No stored intelligence yet.')).to_be_visible()
