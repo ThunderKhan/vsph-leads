@@ -108,3 +108,17 @@ def select(data: Select, request: Request):
 @router.post('/preflight', response_model=Status)
 def preflight(data: Confirm, request: Request):
     return service(request).preflight(data.confirmed)
+
+
+# Demo branch only: separate from the production provider/campaign contract.
+from . import groq_demo
+
+
+@router.get('/groq-demo', response_model=groq_demo.DemoStatus)
+def groq_demo_status():
+    return groq_demo.status()
+
+
+@router.post('/groq-demo', response_model=groq_demo.DemoResult)
+def groq_demo_run(data: Confirm):
+    return groq_demo.run(data.confirmed)

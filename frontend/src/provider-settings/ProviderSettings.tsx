@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadStatus, mutate, type Provider, type Source, type Status } from './api';
 import './provider-settings.css';
+import {GroqDemo} from './GroqDemo';
 
 const endpoint = 'http://127.0.0.1:11434';
 export function ProviderSettings() {
@@ -52,5 +53,6 @@ export function ProviderSettings() {
       {status?.last_preflight&&<p>Last preflight: {status.last_preflight}</p>}
       <dl>{(['structured_output','tool_calling','vision'] as const).map(name=><div key={name}><dt>{name.replaceAll('_',' ')}</dt><dd>{preflight ? `${preflight[name].status} · ${preflight[name].basis} · ${preflight[name].evidence??'no evidence'}` : 'Unknown — not tested'}</dd></div>)}<dt>Reported context</dt><dd>{preflight?.context_tokens??'Unknown'} {preflight?.context_evidence??''}</dd></dl>
     </div></div>
+    <GroqDemo/>
   </section>;
 }
