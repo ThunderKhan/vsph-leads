@@ -1,0 +1,13 @@
+{
+  "version": "tct024-existing-campaign-replay-v1",
+  "label_provenance": "Machine-authored expectations derived from the existing recording and predecessor tests; not independently human-reviewed, not held-out.",
+  "cases": [
+    {"name": "Lumen Tools (fictional)", "external_id": "campaign-lumen", "expected": "relevant", "reason": "Existing recorded broken navigation; supported business channel; browser findings are separately verifiable. Commercial value and materiality require human review."},
+    {"name": "Cedar Instruments (fictional)", "external_id": "campaign-cedar", "expected": "not relevant", "reason": "Existing healthy recording, no material qualifying issue; unknown contacts do not create a website opportunity."},
+    {"name": "Sable Components (fictional)", "external_id": "campaign-sable", "expected": "inconclusive", "reason": "Blocked recorded website; access failure is not evidence of a material website issue."},
+    {"name": "Quartz Supply (fictional)", "external_id": "campaign-unresolved", "expected": "inconclusive", "reason": "Missing website hint; no proof that a website does not exist."}
+  ],
+  "alias": "campaign-lumen-alias is an observation of Lumen, not a fifth company",
+  "held_out_cases": 0,
+  "human_reviewed_cases": 0
+}

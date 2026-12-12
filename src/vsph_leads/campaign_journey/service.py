@@ -4,19 +4,20 @@ from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 from ..discovery.service import DiscoveryService
 from ..durable_run.contracts import RunRead
 from ..durable_run.service import DurableRunService
 from ..qualification.contracts import OpportunityRead
 from ..qualification.service import QualificationService
+from ..qualification.rules import approved_rules
 from .budget import Allowance, Reservation, remaining
 from .configuration import CampaignDraftRequest, CampaignPreview, preview_campaign
 from .coordinator import CampaignCoordinator
 from .discovery_stage import CampaignEvent, CandidateRead, TERMINAL, _row
 from .store import (CampaignConflict, CampaignRunRead, DraftRead, Id, QueueRequest,
-                    _run, _valid_draft)
+                    _run, _read_draft, _valid_draft)
 
 
 class DraftEdit(BaseModel):
@@ -30,6 +31,7 @@ class SkillLaunch(BaseModel):
     request_id: Id
     confirmed: bool = False
     request: CampaignDraftRequest
+    expected_knowledge_id: Id | None = None
 
 
 class DraftPage(BaseModel):
@@ -78,13 +80,25 @@ class CampaignService:
         self.durable = durable
 
     def preview(self, request: CampaignDraftRequest) -> CampaignPreview:
-        return preview_campaign(request)
+        plan = preview_campaign(request)
+        if plan.valid and plan.effective is not None:
+            with self.store.engine.connect() as conn:
+                rules = approved_rules(conn)
+            if rules is not None:
+                plan.effective = plan.effective.model_copy(update={'qualification_rules': rules,
+                                                                   'rubric_version': rules.rubric_version})
+        return plan
 
     def launch(self, draft_id: str, spec: QueueRequest) -> CampaignRunRead:
         # Both queue and activation commit together, including on idempotent replay.
         with self.store._write() as conn:
-            run = self.store._queue_in_transaction(conn, draft_id, spec)
-            return self.coordinator._activate_in_transaction(conn, run.id)
+            return self.launch_in_transaction(conn, draft_id, spec)
+
+    def launch_in_transaction(self, conn: Connection, draft_id: str,
+                              spec: QueueRequest, *, scheduled: bool = False) -> CampaignRunRead:
+        """Launch through the normal confirmation and activation path in a caller-owned transaction."""
+        run = self.store._queue_in_transaction(conn, draft_id, spec, scheduled=scheduled)
+        return self.coordinator._activate_in_transaction(conn, run.id)
 
     def launch_skill(self, spec: SkillLaunch) -> CampaignRunRead:
         if spec.confirmed is not True:
@@ -101,7 +115,7 @@ class CampaignService:
                 old = conn.execute(text("""
                     SELECT * FROM campaign_runs WHERE draft_id=:id AND request_id=:key
                 """), dict(id=draft_id, key=spec.request_id)).mappings().one_or_none()
-                if old is None or preview_campaign(request).effective != _run(old).config:
+                if old is None or request != _read_draft(conn, draft_id).request:
                     raise CampaignConflict('Direct launch key belongs to a different configuration.')
             else:
                 now = datetime.now(timezone.utc).isoformat()
@@ -110,7 +124,8 @@ class CampaignService:
                     VALUES(:id,1,:request,:now,:now)
                 """), dict(id=draft_id, request=request.model_dump_json(), now=now))
             run = self.store._queue_in_transaction(conn, draft_id, QueueRequest(
-                request_id=spec.request_id, draft_revision=1, confirmed=True))
+                request_id=spec.request_id, draft_revision=1, confirmed=True,
+                expected_knowledge_id=spec.expected_knowledge_id))
             return self.coordinator._activate_in_transaction(conn, run.id)
 
     def list_drafts(self, limit=20, offset=0) -> DraftPage:

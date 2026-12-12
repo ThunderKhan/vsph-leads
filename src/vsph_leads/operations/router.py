@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from .contracts import (BackupResult, HealthView, RestoreResult, Schedule,
-                        ScheduleCreate)
+                        ScheduleCreate, ScheduleOccurrence)
 from .service import OperationsService
 router = APIRouter(prefix='/api/operations', tags=['operations'])
 
@@ -14,7 +14,10 @@ def health(request: Request):
 
 @router.post('/backup', response_model=BackupResult)
 def backup(request: Request, backup_dir: str = Query(..., min_length=1)):
-    return request.app.state.operations.backup(backup_dir)
+    try:
+        return request.app.state.operations.backup(backup_dir)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(409, 'Backup could not be completed or validated') from exc
 
 
 @router.post('/restore', response_model=RestoreResult)
@@ -26,6 +29,8 @@ def restore(request: Request, path: str = Query(..., min_length=1),
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(409, 'Backup files unavailable or unsafe') from exc
 
 
 @router.get('/schedules', response_model=list[Schedule])
@@ -69,3 +74,10 @@ def disable_schedule(request: Request, schedule_id: str):
 def run_due_schedules(request: Request):
     processed = request.app.state.operations.run_due_schedules()
     return {'processed': processed}
+
+
+@router.get('/schedules/{schedule_id}/history', response_model=list[ScheduleOccurrence])
+def schedule_history(request: Request, schedule_id: str, limit: int = Query(50, ge=1, le=100)):
+    if request.app.state.operations.get_schedule(schedule_id) is None:
+        raise HTTPException(404, 'Schedule not found')
+    return request.app.state.operations.schedule_history(schedule_id, limit)
