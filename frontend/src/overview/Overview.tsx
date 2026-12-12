@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {attemptCount, getOverview, terminalCount, type Action, type AuditSummary, type CompanySummary, type OverviewData, type RunSummary, type RunHandler} from './api';
+import {activeCount, attemptCount, getOverview, terminalCount, type Action, type CompanySummary, type OverviewData, type RunSummary, type RunHandler} from './api';
 import './overview.css';
 
 export interface OverviewNavigation {
@@ -21,42 +21,41 @@ const sections: Record<Action, 'Overview' | 'Audit' | 'Evidence'> = {
   resolve_website: 'Evidence', resolve_identity: 'Evidence', review_missing_website: 'Overview',
   inspect_evidence_gap: 'Audit', review_audit: 'Audit',
 };
-function DiscoverySnapshot({data,onDiscover}: {data: OverviewData; onDiscover: () => void}) {
+const dateTime = new Intl.DateTimeFormat(undefined, {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
+function Timestamp({value}: {value: string}) {
+  return <time dateTime={value} title={value}>{dateTime.format(new Date(value))} UTC</time>;
+}
+function DiscoverySnapshot({data}: {data: OverviewData}) {
   const m = data.metrics;
-  const coverage = m.businesses === 0 ? null : m.companies_with_audit_evidence / m.businesses * 100;
+  const coverage = m.businesses ? m.companies_with_audit_evidence / m.businesses * 100 : null;
   return <section className="overview-panel overview-snapshot" aria-labelledby="workspace-summary">
     <div className="overview-section-title"><h2 id="workspace-summary">Workspace summary</h2><small>All stored records · synthetic scope</small></div>
     <div className="overview-snapshot-grid">
       <div className="overview-focal">
         <span>Total distinct stored businesses</span>
         <strong className="overview-business-count">{m.businesses.toLocaleString()}</strong>
-        <p>Distinct company IDs across the local workspace.</p>
-        <dl className="overview-focal-details">
-          <div><dt>Businesses with audit attempts</dt><dd>{m.companies_with_audit_attempts.toLocaleString()}</dd></div>
-          <div><dt>Opportunities pending review</dt><dd>{data.qualification.pending_review.toLocaleString()}</dd></div>
-        </dl>
+        <p>{m.companies_with_audit_attempts.toLocaleString()} with recorded audit attempts</p>
       </div>
       <div className="overview-coverage">
         <h3>Discovery coverage</h3>
-        <p>Captured audit evidence across distinct businesses.</p>
         {coverage === null ? <p className="overview-coverage-empty">No businesses to measure yet.</p> :
-          <div className="overview-coverage-track" role="img" aria-label={m.companies_with_audit_evidence+' of '+m.businesses+' businesses with captured audit evidence'}>
-            <div className="overview-coverage-fill" style={{width: coverage+'%'}}/>
-          </div>}
-        <dl className="overview-coverage-legend">
-          <div><dt><span className="overview-key captured"/>With captured audit evidence</dt><dd>{m.companies_with_audit_evidence.toLocaleString()}</dd></div>
-          <div><dt><span className="overview-key"/>Without captured audit evidence</dt><dd>{m.companies_without_audit_evidence.toLocaleString()}</dd></div>
-        </dl>
-        <p className="overview-timestamp">{coverage === null ? 'Coverage is not applicable to an empty workspace.' : coverage.toLocaleString(undefined,{maximumFractionDigits:1})+'% evidence coverage.'} Missing evidence does not indicate a broken website.</p>
+          <>
+            <div className="overview-coverage-head"><strong>{coverage.toLocaleString(undefined,{maximumFractionDigits:1})}%</strong><span>with captured evidence</span></div>
+            <div className="overview-coverage-track" role="img" aria-label={m.companies_with_audit_evidence+' of '+m.businesses+' businesses with captured audit evidence'}>
+              <div className="overview-coverage-fill" style={{width: coverage+'%'}}/>
+            </div>
+            <div className="overview-coverage-values"><span>{m.companies_with_audit_evidence.toLocaleString()} with evidence</span><span>{m.companies_without_audit_evidence.toLocaleString()} without</span></div>
+          </>}
+        <small>Missing evidence does not mean a broken website.</small>
+      </div>
+      <div className="overview-review-metric">
+        <h3>Pending review</h3>
+        <strong>{data.qualification.pending_review.toLocaleString()}</strong>
+        <p>of {data.qualification.total.toLocaleString()} stored opportunities</p>
       </div>
     </div>
-    <p className="overview-timestamp overview-snapshot-note">Snapshot as of <time dateTime={data.as_of}>{new Date(data.as_of).toISOString()}</time> (UTC). Recorded synthetic evidence, not verified real-world facts.</p>
-    {m.businesses === 0 && <div className="overview-empty"><h3>Start with stored intelligence</h3>
-      <p>No businesses are stored yet. Open Discover to replay an approved synthetic source or inspect imported records.</p><button className="secondary" onClick={onDiscover}>Go to Discover</button></div>}
+    <div className="overview-snapshot-foot"><small>Updated <Timestamp value={data.as_of}/></small><small>Recorded evidence, not verified real-world facts.</small></div>
   </section>;
-}
-function AuditLabel({audit}: {audit: AuditSummary | null}) {
-  return audit ? <><strong>{human(audit.status)}</strong><small><time dateTime={audit.completed_at}>{new Date(audit.completed_at).toISOString()}</time></small></> : <span>No recorded audit</span>;
 }
 function RunList({runs, onRun, empty}: {runs: RunSummary[]; onRun: OverviewNavigation['onRun']; empty: string}) {
   return runs.length ? <ul className="overview-list">{runs.map(r => <li key={r.id}>
@@ -83,39 +82,53 @@ export function Overview({onDiscover, onCompany, onRun}: OverviewNavigation) {
   const data = current && 'data' in current ? current.data : null;
   return <main className="overview-page" aria-busy={!current}>
     <header className="overview-header"><div>
-      <h1>Overview</h1><p>Discoveries, evidence coverage and opportunities across your workspace.</p></div>
+      <h1>Overview</h1><p>Discovery and opportunity intelligence</p></div>
       <div className="overview-controls"><button className="secondary" onClick={() => setRevision(n => n + 1)} disabled={!current}>Refresh</button>
         <button onClick={onDiscover}>Open Discover</button></div></header>
     {!current && <section className="overview-panel overview-loading" role="status"><p>Loading the local workspace snapshot…</p><div aria-hidden="true" className="overview-loading-lines"><span/><span/><span/></div></section>}
     {current && 'error' in current && <section className="overview-panel"><h2>Overview unavailable</h2>
       <p role="alert">The local API could not load or validate the workspace. No placeholder metrics are displayed.</p>
       <button className="secondary" onClick={() => setRevision(n => n + 1)}>Retry</button></section>}
-    {data && <><DiscoverySnapshot data={data} onDiscover={onDiscover}/>
-    <section className="overview-panel" aria-labelledby="qualification-heading"><h2 id="qualification-heading">Priority opportunities</h2>
-      <p>{data.qualification.total} stored opportunities · {data.qualification.pending_review} pending review (no current approve, reject or defer decision).</p>
-      <p className="overview-timestamp">Latest assessment per opportunity, ranked by the accepted qualification service; human disposition is separate. Review snapshot at <time dateTime={data.qualification.read_at}>{new Date(data.qualification.read_at).toISOString()}</time> (UTC). Score intervals are provisional synthetic rubric scores, not sale probabilities. Open an opportunity to inspect its underlying evidence.</p>
-      {data.qualification.ranked.length ? <ul className="overview-list overview-opportunities">{data.qualification.ranked.map(o=><li key={o.id}>
-        <div className="overview-opportunity-identity"><strong>{o.business_name ?? 'Unknown business'}</strong><small>Qualification: {human(o.outcome)}</small></div>
-        <div className="overview-opportunity-score"><small>Score interval</small><strong>{o.lower}–{o.upper}</strong></div>
-        <div className="overview-opportunity-review"><small>Human disposition</small><strong>{o.review_disposition ? human(o.review_disposition) : 'Not recorded'}</strong></div>
-        <div className="overview-row-actions"><button className="secondary" onClick={()=>onCompany(o.company_id,'Opportunity')}>Inspect opportunity</button><button className="secondary" onClick={()=>onCompany(o.company_id,'Review')}>Inspect review</button></div>
-      </li>)}</ul>:<p>No stored opportunity assessments.</p>}
-    </section>
-    <section className="overview-panel" aria-labelledby="recent-heading"><h2 id="recent-heading">Recent discoveries</h2>
-      <p className="overview-timestamp">Up to eight distinct businesses by latest recorded source or audit activity. Details read through <time dateTime={data.details_read_at}>{new Date(data.details_read_at).toISOString()}</time> (UTC); concurrent writes may make details newer than aggregate counts.</p>
-      {data.recent_companies.length === 0 ? <p>No stored intelligence yet.</p> :
-        <div className="overview-table-wrap" role="region" aria-label="Recent intelligence table" tabIndex={0}><table className="overview-table"><thead><tr><th scope="col">Business</th><th scope="col">Website status</th><th scope="col">Evidence</th><th scope="col">Latest HTTP</th><th scope="col">Latest browser</th><th scope="col">Last activity (UTC)</th></tr></thead>
-          <tbody>{data.recent_companies.map(c => <tr key={c.id}>
-            <th scope="row"><button className="secondary" onClick={() => onCompany(c.id, 'Overview')}>{companyName(c)}</button><small>{human(c.identity_resolution)} identity</small>{c.website_url && <small>{c.website_url}</small>}</th>
-            <td>{c.website_resolution === 'ambiguous' ? 'Conflicting hints' : c.website_resolution === 'candidate_unverified' ? 'Candidate · unverified' : 'Not discovered'}</td>
-            <td>{c.source_observations} source observations<small>{c.has_captured_audit_evidence ? 'Captured audit evidence' : 'No captured audit evidence'}</small></td>
-            <td><AuditLabel audit={c.latest_http}/></td><td><AuditLabel audit={c.latest_browser}/></td>
-            <td>{c.last_activity_at ? <time dateTime={c.last_activity_at}>{new Date(c.last_activity_at).toISOString()}</time> : 'Unknown'}</td>
-          </tr>)}</tbody></table></div>}
-    </section>
+    {data && <>
+    <DiscoverySnapshot data={data}/>
+    {data.metrics.businesses === 0 && <section className="overview-first-run" aria-labelledby="first-run-heading">
+      <div><h2 id="first-run-heading">Start with stored intelligence</h2><p>No businesses are stored yet. Open Discover to inspect imported records or replay an approved recorded source.</p></div>
+    </section>}
+    <div className="overview-intelligence-grid">
+      <section className="overview-panel overview-recent" aria-labelledby="recent-heading">
+        <div className="overview-section-title"><h2 id="recent-heading">Recent discoveries</h2><small>Latest {data.recent_companies.length} of {data.metrics.businesses.toLocaleString()} businesses</small></div>
+        {data.recent_companies.length === 0 ? <p className="overview-quiet-empty">No stored intelligence yet.</p> :
+          <div className="overview-table-wrap" role="region" aria-label="Recent intelligence table" tabIndex={0}>
+            <table className="overview-table"><thead><tr><th scope="col">Business</th><th scope="col">Evidence</th><th scope="col">Last activity</th></tr></thead>
+              <tbody>{data.recent_companies.map(c => <tr key={c.id}>
+                <th scope="row"><button className="overview-text-action" onClick={() => onCompany(c.id, 'Overview')}>{companyName(c)}</button>
+                  {c.website_url && <small>{c.website_url}</small>}
+                  <small>{c.website_resolution === 'ambiguous' ? 'Conflicting website hints' : c.website_resolution === 'candidate_unverified' ? 'Unverified website' : 'Website not discovered'} · {human(c.identity_resolution)} identity</small></th>
+                <td>{c.has_captured_audit_evidence ? 'Captured' : 'Not captured'}<small>{c.source_observations} source observations</small></td>
+                <td>{c.last_activity_at ? <Timestamp value={c.last_activity_at}/> : 'Unknown'}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>}
+        <small className="overview-section-foot">Ordered by latest recorded activity. Open a business for audit history.</small>
+      </section>
+      <section className="overview-panel" aria-labelledby="qualification-heading">
+        <div className="overview-section-title"><h2 id="qualification-heading">Priority opportunities</h2><small>{data.qualification.pending_review.toLocaleString()} pending review</small></div>
+        <p className="overview-qualification-summary">{data.qualification.total} stored opportunities · {data.qualification.pending_review} pending review</p>
+        {data.qualification.ranked.length ? <ul className="overview-list overview-opportunities">{data.qualification.ranked.map(o=><li key={o.id}>
+          <div className="overview-opportunity-identity"><button className="overview-text-action" aria-label={'Inspect opportunity: '+(o.business_name ?? 'Unknown business')} onClick={()=>onCompany(o.company_id,'Opportunity')}>{o.business_name ?? 'Unknown business'}</button><small>Qualification: {human(o.outcome)}</small></div>
+          <div className="overview-opportunity-score"><strong>{o.lower}–{o.upper}</strong><small>Score interval</small></div>
+          <div className="overview-opportunity-review"><small>Human disposition: {o.review_disposition ? human(o.review_disposition) : 'Not recorded'}</small></div>
+          <button className="secondary overview-review-button" onClick={()=>onCompany(o.company_id,'Review')}>Inspect review</button>
+        </li>)}</ul>:<p className="overview-quiet-empty">No stored opportunity assessments.</p>}
+        <small className="overview-section-foot">Provisional rubric scores, not sale probabilities. Evidence is available in the opportunity dossier.</small>
+      </section>
+    </div>
+    <details className="overview-panel overview-diagnostics">
+      <summary><span><strong>Research and audit activity</strong><small>Run history, audit attempts and next actions</small></span><span className="overview-diagnostic-counts"><span>{activeCount(data.metrics.runs)} active runs</span><span>{terminalCount(data.metrics.runs)} terminal runs</span><span>{data.metrics.runs.failed} failed</span></span></summary>
+      <div className="overview-diagnostic-body">
     <div className="overview-columns">
       <section className="overview-panel" aria-labelledby="activity-heading"><h2 id="activity-heading">Research activity</h2>
-        <p>{terminalCount(data.metrics.runs)} terminal runs · {data.metrics.runs.partial} partial · {data.metrics.runs.failed} failed · {data.metrics.runs.cancelled} cancelled.</p>
+        <p>Run status breakdown</p>
         <dl className="overview-status-grid">{Object.entries(data.metrics.runs).map(([state, n]) => <div key={state}><dt>{human(state)}</dt><dd>{n}</dd></div>)}</dl>
         <h3>Active runs</h3><RunList runs={data.active_runs} onRun={onRun} empty="No active runs are stored."/>
         <h3>Recent terminal runs</h3><RunList runs={data.recent_terminal_runs} onRun={onRun} empty="No terminal runs are stored."/>
@@ -135,10 +148,12 @@ export function Overview({onDiscover, onCompany, onRun}: OverviewNavigation) {
             {data.recent_companies.filter(c => c.next_action !== null).map(c => <li key={c.id}>
               <div><strong>{c.next_action && labels[c.next_action]}</strong><small>{companyName(c)}</small></div>
               <button className="secondary" onClick={() => onCompany(c.id, c.next_action ? sections[c.next_action] : 'Overview')} aria-label={'Inspect ' + companyName(c)}>Inspect</button></li>)}</ul>
-          <button className="secondary" onClick={onDiscover}>Configure a research plan in Discover</button>
+          <p className="overview-timestamp">Open Discover to configure a research plan.</p>
         </section>
       </div>
     </div>
-</>}
+    <p className="overview-timestamp">Aggregate snapshot: <Timestamp value={data.as_of}/> · Details: <Timestamp value={data.details_read_at}/> · Review: <Timestamp value={data.qualification.read_at}/>. Separate reads may differ during concurrent writes. Saved or unsaved alone is not a review decision. Lists contain up to eight records each.</p>
+    </div></details>
+    </>}
   </main>;
 }
