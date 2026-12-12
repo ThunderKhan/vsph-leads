@@ -79,6 +79,7 @@ function validAnalytics(value: unknown, asOf: string, businesses: number, attemp
   const review = value.review;
   if (review.pending !== q.pending_review || review.pending+review.approved+review.rejected+review.deferred !== q.total) return false;
   const end = Date.parse(asOf.slice(0,10)+'T00:00:00Z');
+  if (!Number.isFinite(end)) return false;
   let auditTotal = 0;
   for (const [i,day] of value.daily_activity.entries()) {
     if (!record(day) || day.day !== new Date(end-(29-i)*86400000).toISOString().slice(0,10) ||

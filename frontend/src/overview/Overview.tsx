@@ -55,12 +55,13 @@ function ActivityChart({days,period}: {days: DailyActivity[]; period: Period}) {
     <div className="overview-chart-scrubber"><label htmlFor="activity-day">Inspect day</label><input id="activity-day" type="range" min="0" max={visible.length-1} value={index} aria-valuetext={formatDay(point.day)+': '+point.businesses_observed+' businesses observed'} onChange={e=>setSelected(Number(e.target.value))}/></div>
   </div>;
 }
-function DiscoverySnapshot({data,onDiscover}: {data: OverviewData; onDiscover: () => void}) {
+function DiscoverySnapshot({data}: {data: OverviewData}) {
   const [period,setPeriod] = useState<Period>(7);
   const m = data.metrics;
   const coverage = m.businesses ? m.companies_with_audit_evidence / m.businesses * 100 : null;
   const analytics = data.analytics;
   const days = analytics?.daily_activity.slice(-period);
+  const auditMax = Math.max(1,...(days?.map(day=>day.audit_attempts)??[]));
   const review = analytics?.review;
   const reviews = review ? ([['Pending',review.pending],['Approved',review.approved],['Rejected',review.rejected],['Deferred',review.deferred]] as const) : [];
   return <>
@@ -69,7 +70,7 @@ function DiscoverySnapshot({data,onDiscover}: {data: OverviewData; onDiscover: (
       <div className="overview-hero-grid">
         <div className="overview-trend">
           <div className="overview-trend-heading"><div><span>Total distinct stored businesses</span><strong className="overview-business-count">{m.businesses.toLocaleString()}</strong></div>
-            <div className="overview-period" role="group" aria-label="Activity period">{([7,30] as const).map(value=><button key={value} type="button" aria-pressed={period===value} onClick={()=>setPeriod(value)}>{value} days</button>)}</div>
+            {analytics && <div className="overview-period" role="group" aria-label="Activity period">{([7,30] as const).map(value=><button key={value} type="button" aria-pressed={period===value} onClick={()=>setPeriod(value)}>{value} days</button>)}</div>}
           </div>
           <h3 className="overview-chart-title">Recorded discovery activity</h3>
           {analytics ? <ActivityChart key={period} days={analytics.daily_activity} period={period}/> : <p>Historical activity unavailable.</p>}
@@ -77,7 +78,7 @@ function DiscoverySnapshot({data,onDiscover}: {data: OverviewData; onDiscover: (
         </div>
         <aside className="overview-attention">
           <h3>{m.businesses===0?'Start with stored intelligence':'Needs attention'}</h3>
-          {m.businesses===0?<><p>No businesses are stored yet. Open Discover to inspect or import records using an approved source.</p><button className="secondary" onClick={onDiscover}>Go to Discover</button></>:<>
+          {m.businesses===0?<><p>No businesses are stored yet. Open Discover to inspect or import records using an approved source.</p><span className="overview-attention-hint">Use Open Discover to begin.</span></>:<>
             <dl className="overview-attention-list"><div><dt>Pending opportunity review</dt><dd>{data.qualification.pending_review.toLocaleString()}</dd></div>
               <div><dt>Businesses without captured evidence</dt><dd>{m.companies_without_audit_evidence.toLocaleString()}</dd></div>
               <div><dt>Failed research runs</dt><dd>{m.runs.failed.toLocaleString()}</dd></div></dl>
@@ -88,7 +89,7 @@ function DiscoverySnapshot({data,onDiscover}: {data: OverviewData; onDiscover: (
       <div className="overview-hero-footer"><small>Updated <Timestamp value={data.as_of}/></small><small>Recorded evidence, not verified real-world facts.</small></div>
     </section>
     <section className="overview-report" aria-labelledby="report-heading">
-      <div className="overview-report-heading"><h2 id="report-heading">Your overview</h2><small>Workspace intelligence</small></div>
+      <div className="overview-report-heading"><h2 id="report-heading">Intelligence breakdown</h2></div>
       <div className="overview-analytics-grid">
         <section className="overview-panel overview-report-module"><h3>Evidence coverage</h3>
           <strong className="overview-module-value">{coverage===null?'—':coverage.toLocaleString(undefined,{maximumFractionDigits:1})+'%'}</strong>
@@ -99,11 +100,11 @@ function DiscoverySnapshot({data,onDiscover}: {data: OverviewData; onDiscover: (
         <section className="overview-panel overview-report-module"><h3>Opportunity review</h3><strong className="overview-module-value">{data.qualification.total.toLocaleString()}</strong>
           <small>Stored opportunities</small>
           <dl className="overview-report-list">{reviews.length?reviews.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value.toLocaleString()}</dd></div>):<div><dt>Pending</dt><dd>{data.qualification.pending_review.toLocaleString()}</dd></div>}</dl>
-          <small>Human decisions, separate from machine qualification.</small>
+          <small>{review?'Human decisions, separate from machine qualification.':'Full review breakdown unavailable.'}</small>
         </section>
         <section className="overview-panel overview-report-module"><h3>Audit activity <small>· {period} days</small></h3>
           <strong className="overview-module-value">{days?days.reduce((sum,day)=>sum+day.audit_attempts,0).toLocaleString():'—'}</strong><small>Recorded audit attempts</small>
-          {days && <div className="overview-audit-bars" role="img" aria-label={'Daily audit attempts: '+days.map(day=>day.day+': '+day.audit_attempts).join(', ')}>{days.map(day=><div key={day.day} title={formatDay(day.day)+': '+day.audit_attempts+' attempts'}><span style={{height:(day.audit_attempts/Math.max(1,...days.map(d=>d.audit_attempts))*100)+'%'}}/></div>)}</div>}
+          {days && <div className="overview-audit-bars" role="img" aria-label={'Daily audit attempts: '+days.map(day=>day.day+': '+day.audit_attempts).join(', ')}>{days.map(day=><div key={day.day} title={formatDay(day.day)+': '+day.audit_attempts+' attempts'}><span style={{height:(day.audit_attempts/auditMax*100)+'%'}}/></div>)}</div>}
           <div className="overview-chart-dates">{days&&<><span>{formatDay(days[0].day)}</span><span>{formatDay(days[days.length-1].day)} UTC</span></>}</div>
           <small>Repeated attempts counted separately.</small>
         </section>
@@ -145,7 +146,7 @@ export function Overview({onDiscover, onCompany, onRun}: OverviewNavigation) {
       <p role="alert">The local API could not load or validate the workspace. No placeholder metrics are displayed.</p>
       <button className="secondary" onClick={() => setRevision(n => n + 1)}>Retry</button></section>}
     {data && <>
-    <DiscoverySnapshot data={data} onDiscover={onDiscover}/>
+    <DiscoverySnapshot data={data}/>
     <div className="overview-intelligence-grid">
       <section className="overview-panel overview-recent" aria-labelledby="recent-heading">
         <div className="overview-section-title"><h2 id="recent-heading">Recent discoveries</h2><small>Latest {data.recent_companies.length} of {data.metrics.businesses.toLocaleString()} businesses</small></div>
