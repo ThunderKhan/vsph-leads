@@ -1,8 +1,10 @@
 # TCT-R-001 — Show discovery intelligence Overview in a shared application shell
 
 - Milestone / track: TCT-R / Frontend redesign
-- Status: OPEN (pending backlog integration and applicable prerequisites)
-- Owner: Unassigned
+- Status: IN_REVIEW
+- Owner: ThunderKhan (Ayan Khan)
+- Branch: `tct/TCT-R-001-overview-shell`
+- Base: `vsph-global/vsph-leads:main` at `0388df7aab5aa4f0f4a255c17d3bdce91a5be205`
 - Blocked by: None (verify current merged TCT-016 and existing navigation behavior)
 - Suggested parallel partner: None
 - Shared-file writer: Required: sole writer of shared shell, styles and navigation during this ticket
@@ -124,3 +126,7 @@ Owner reported window jumps when selecting All/Pending/Approved/Evidence gaps/Re
 ### Consistent gliding controls
 
 Owner approved the opportunity filter and requested the same motion for the 7/30-day and Discovery/Audit selectors. Generalized the existing indicator into a typed shared control, also reused for recent/failed research. Preserve existing data and native pressed-state semantics; no dependency or backend change. Browser assertions now scope indicator geometry by group and cover period, metric, research and reduced motion. Source changes committed; runtime and rendered motion verification pending.
+
+### PR handoff — 2026-12-14
+
+Owner accepted the current visual direction and requested opening the implementation PR, with further nonessential visual polish deferred. Implementation head before this documentation update: `a1a52e03dd279966e003507fa48cc21f3c89d81b`. Upstream comparison: 24 commits ahead, 0 behind. Earlier local screenshots and builds cover intermediate revisions only; no successful full build, focused/full pytest, browser regression suite, final automated design/accessibility audit, or performance measurements are attested for this exact revision. Acceptance checkboxes remain unmarked pending evidence. No production authorization or live-source expansion. Status IN_REVIEW, not DONE; required verification and maintainer merge remain outstanding. R-002 follows the merged R-001 prerequisite.
