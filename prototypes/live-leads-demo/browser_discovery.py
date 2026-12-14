@@ -23,6 +23,7 @@ CITY_CENTRES = {"mumbai": (19.0760, 72.8777), "lucknow": (26.8467, 80.9462),
 _retry_after = 0.0
 MAX_BODY = 512_000
 MAX_SITES = 4
+SMALL_HOTEL_MAX_ROOMS = 50
 CATEGORIES = {
     "dentist": ("dentist", "dental clinics", "dental clinic", "dentists"),
     "clinic": ("clinics", "clinic", "medical clinics"),
@@ -65,17 +66,21 @@ class SourceUnavailable(DiscoveryError):
 
 
 def parse_query(query):
+    query = " ".join(query.split())
     match = re.fullmatch(r"\s*(.+?)\s+in\s+(.+?)\s*", query, flags=re.I)
     if not match:
         raise DiscoveryError("Use a business category and Indian city, e.g. dental clinics in Lucknow.")
     category, city = match.groups()
-    category = re.sub(r"^(find|search for|show me)\s+", "", category.strip(), flags=re.I).casefold()
+    category = re.sub(r"^(find me|find|search for|show me|list)\s+", "", category.strip(), flags=re.I).casefold()
+    small = bool(re.match(r"^(small-sized|small-scale|small)\s+", category))
+    if small:
+        category = re.sub(r"^(small-sized|small-scale|small)\s+", "", category)
     kind = next((key for key, names in CATEGORIES.items() if category in names), None)
     if kind is None:
         raise DiscoveryError("Try dental clinics, hospitals, restaurants, cafes, hotels, gyms, software companies, law firms, pharmacies, salons or bakeries.")
     if not 2 <= len(city) <= 60 or not all(ch.isalpha() or ch in " '-" for ch in city):
         raise DiscoveryError("Enter a single Indian city name.")
-    return kind, city
+    return kind, city, small
 
 
 def public_ips(host, port):
@@ -182,7 +187,7 @@ def profile_link(value, platform):
         return False
 
 
-def osm_results(payload, city):
+def osm_results(payload, city, kind=None, small=False):
     elements = payload.get("elements")
     if not isinstance(elements, list) or payload.get("remark"):
         raise DiscoveryError("OpenStreetMap returned an incomplete query. Try again later.")
@@ -204,6 +209,16 @@ def osm_results(payload, city):
         url = f"https://www.openstreetmap.org/{kind}/{oid}"
         item = dict.fromkeys(("location", "website", "phone", "email", "person", "role", "linkedin", "instagram"))
         item["name"] = field(name, url, f"name={name}")
+        if small and kind == "hotel":
+            # Size is a demo preference, not a universal definition of a small hotel.
+            counts = [(key, tags[key]) for key in ("rooms", "capacity:rooms") if key in tags]
+            valid = [(key, int(value)) for key, value in counts if isinstance(value, str) and re.fullmatch(r"[0-9]{1,6}", value) and int(value) > 0]
+            item["room_count"] = None
+            if valid and len(valid) == len(counts) and len({count for _, count in valid}) == 1:
+                key, count = valid[0]
+                if count > SMALL_HOTEL_MAX_ROOMS:
+                    continue
+                item["room_count"] = field(str(count), url, f"{key}={count}")
         address = ", ".join(str(tags[k]) for k in ("addr:housenumber", "addr:street", "addr:suburb", "addr:city", "addr:postcode") if tags.get(k))
         if address:
             item["location"] = field(address, url, address)
@@ -229,13 +244,13 @@ def osm_results(payload, city):
                 break
         records.append(item)
     # Prefer records with actual websites for the demonstration; this is not a fit score.
-    records.sort(key=lambda x: (not bool(x["website"]), x["name"]["value"].casefold()))
+    records.sort(key=lambda x: (small and kind == "hotel" and not bool(x.get("room_count")), not bool(x["website"]), x["name"]["value"].casefold()))
     return records[:10]
 
 
 def discover(query):
     global _retry_after
-    kind, city = parse_query(query)
+    kind, city, small = parse_query(query)
     if time.monotonic() < _retry_after:
         raise SourceUnavailable("Business source is cooling down after a failed request. Wait at least 30 seconds before retrying.")
     body = urlencode({"data": overpass_query(kind, city)}).encode()
@@ -254,7 +269,7 @@ def discover(query):
     except (ValueError, TypeError) as exc:
         _retry_after = time.monotonic() + 30
         raise SourceUnavailable("Business source returned an incomplete response. Wait at least 30 seconds before retrying.") from exc
-    return osm_results(payload, city), city
+    return osm_results(payload, city, kind, small), city, small, kind
 
 
 def allowed_robots(url):
@@ -357,8 +372,11 @@ def enrich(records):
 
 
 def self_test():
-    kind, city = parse_query("Find dental clinics in Lucknow")
-    assert (kind, city) == ("dentist", "Lucknow")
+    kind, city, small = parse_query("Find dental clinics in Lucknow")
+    assert (kind, city, small) == ("dentist", "Lucknow", False)
+    assert parse_query("Small hotels in mumbai") == ("hotel", "mumbai", True)
+    assert parse_query("Find me small-scale software companies in Delhi") == ("software", "Delhi", True)
+    assert parse_query("Hotels in Mumbai") == ("hotel", "Mumbai", False)
     assert 'around:8000,26.8467,80.9462' in overpass_query(kind, city)
     assert 'area.country' not in overpass_query("dentist", "Mumbai")
     assert 'around.centres:12000' in overpass_query(kind, "Pune")
@@ -376,6 +394,17 @@ def self_test():
     assert len(rows) == 1 and rows[0]["email"]["value"] == "info@example.test"
     assert rows[0]["person"] is None and rows[0]["location"] is None
     assert not role_email("person@example.test")
+    hotels = {"elements": [
+        {"type": "node", "id": 11, "tags": {"name": "Unknown size", "tourism": "hotel", "website": "https://example.test"}},
+        {"type": "node", "id": 12, "tags": {"name": "Small example", "tourism": "hotel", "rooms": "24"}},
+        {"type": "node", "id": 13, "tags": {"name": "Large example", "tourism": "hotel", "rooms": "120"}},
+        {"type": "node", "id": 14, "tags": {"name": "Conflicting counts", "tourism": "hotel", "rooms": "30", "capacity:rooms": "80"}},
+    ]}
+    filtered = osm_results(hotels, "Mumbai", "hotel", True)
+    assert [r["name"]["value"] for r in filtered] == ["Small example", "Unknown size", "Conflicting counts"]
+    assert filtered[0]["room_count"]["value"] == "24"
+    assert all(r["room_count"] is None for r in filtered[1:])
+    assert len(osm_results(hotels, "Mumbai", "hotel", False)) == 4
     for url in ("http://example.org:8080", "https://instagram.com/anything"):
         try:
             safe_parts(url, True)
@@ -403,7 +432,8 @@ def self_test():
         assert calls == [OVERPASS]
         _retry_after = 0.0
         request_document = lambda *a, **k: (200, "application/json", json.dumps({"elements": []}).encode())
-        assert discover("dental clinics in Mumbai") == ([], "Mumbai")
+        assert discover("dental clinics in Mumbai") == ([], "Mumbai", False, "dentist")
+        assert discover("Small hotels in mumbai") == ([], "mumbai", True, "hotel")
     finally:
         request_document = original
         _retry_after = 0.0

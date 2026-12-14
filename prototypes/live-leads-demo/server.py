@@ -196,19 +196,27 @@ class Handler(BaseHTTPRequestHandler):
             query = " ".join(query.split())
         except (ValueError, KeyError, TypeError):
             return self.reply(400, {"error": "Enter a search between 3 and 240 characters."})
+        try:
+            discovery.parse_query(query)
+        except discovery.DiscoveryError as exc:
+            return self.reply(422, {"error": str(exc)})
         if Handler.searches >= MAX_CALLS:
             return self.reply(429, {"error": "Demo search limit reached. Restart locally to reset."})
         groq = os.environ.get("GROQ_API_KEY")
         Handler.searches += 1
         try:
-            businesses, city = discovery.discover(query)
+            businesses, city, small, kind = discovery.discover(query)
             inspected, skipped, note = 0, 0, ""
+            if small and kind == "hotel":
+                note = " · Small-hotel preference: up to 50 reported rooms; size-unknown candidates also shown."
+            elif small:
+                note = " · Business size is not available for this category; results are unfiltered by size."
             sources = {}
             if businesses and os.environ.get("VSPH_DEMO_WEBSITE_RESEARCH") == "1":
                 try:
                     sources, inspected, skipped = discovery.enrich(businesses)
                 except Exception:
-                    note = " Website inspection unavailable; showing OpenStreetMap records."
+                    note += " Website inspection unavailable; showing OpenStreetMap records."
             if groq and sources:
                 try:
                     extracted = organize(query, sources, groq)
@@ -221,7 +229,7 @@ class Handler(BaseHTTPRequestHandler):
                 except DemoError:
                     note += " Optional AI extraction unavailable."
             return self.reply(200, {"businesses": businesses, "source_count": len(businesses) + inspected,
-                                    "city": city, "inspected": inspected, "skipped": skipped, "note": note,
+                                    "city": city, "small": small, "kind": kind, "inspected": inspected, "skipped": skipped, "note": note,
                                     "searched_at": datetime.now(timezone.utc).isoformat()})
         except discovery.SourceUnavailable as exc:
             return self.reply(503, {"error": str(exc)})

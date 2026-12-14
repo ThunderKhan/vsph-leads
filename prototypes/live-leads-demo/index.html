@@ -35,7 +35,7 @@ function show(data){
   rows.replaceChildren();
   for(const b of data.businesses){
     const tr=el('tr');const cells=Array.from({length:5},()=>el('td'));tr.append(...cells);
-    cells[0].append(el('span',b.name.value,'name'));if(b.location)cells[0].append(el('span',b.location.value,'muted'));else cells[0].append(el('span','Near '+data.city,'muted'));safeLink(cells[0],'Website',b.website);
+    cells[0].append(el('span',b.name.value,'name'));if(b.location)cells[0].append(el('span',b.location.value,'muted'));else cells[0].append(el('span','Near '+data.city,'muted'));if(data.small&&data.kind==='hotel')cells[0].append(el('span',b.room_count?b.room_count.value+' rooms (OSM reported)':'Size not verified','muted'));safeLink(cells[0],'Website',b.website);
     const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name.value+' '+(b.location?.value||data.city||''));
     cells[0].append(link('Maps search',map));
     for(const k of ['phone','email'])if(b[k])cells[1].append(el('span',b[k].value,'contact'));if(!b.phone&&!b.email)none(cells[1]);
@@ -53,8 +53,8 @@ form.addEventListener('submit',async event=>{
   event.preventDefault();if(button.disabled)return;button.disabled=true;button.textContent='Searching…';status.className='';status.textContent='Finding businesses and inspecting available websites…';rows.replaceChildren();results.hidden=true;empty.hidden=true;
   try{
     const res=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json','X-Demo-Token':token},body:JSON.stringify({query:query.value})});
-    const data=await res.json();if(!res.ok)throw new Error(data.error||'Search failed.');show(data);
-  }catch(error){status.className='error';status.textContent=error.message;empty.hidden=false;empty.textContent='Search unavailable. Try again.'}
+    const data=await res.json();if(!res.ok){const error=new Error(data.error||'Search failed.');error.status=res.status;throw error}show(data);
+  }catch(error){status.className='error';status.textContent=error.message;empty.hidden=false;empty.textContent=error.status===422?'Adjust your search and try again.':'Search unavailable. Try again.'}
   finally{button.disabled=false;button.textContent='Search'}
 });
 </script>
