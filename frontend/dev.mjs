@@ -14,17 +14,17 @@ const viteEntry = join(frontend, 'node_modules', 'vite', 'bin', 'vite.js');
 const url = 'http://localhost:5173/';
 let backend, vite, stopping = false, shutdown;
 
-function assertFree(port) {
+function assertFree(port,hostname='127.0.0.1') {
   return new Promise((ok, fail) => {
     const probe = createNetServer();
     probe.once('error', error => fail(new Error('Port '+port+' is unavailable ('+error.code+'). Stop the existing server and retry.')));
-    probe.listen({host:'127.0.0.1',port,exclusive:true}, () => probe.close(error => error ? fail(error) : ok()));
+    probe.listen({host:hostname,port,exclusive:true}, () => probe.close(error => error ? fail(error) : ok()));
   });
 }
 
-function probe(port, path, host) {
+function probe(port, path, host, hostname='127.0.0.1') {
   return new Promise(ok => {
-    const req = request({hostname:'127.0.0.1',port,path,headers:{Host:host},timeout:500}, res => {
+    const req = request({hostname,port,path,headers:{Host:host},timeout:500}, res => {
       res.resume();
       ok(res.statusCode === 200);
     });
@@ -33,10 +33,10 @@ function probe(port, path, host) {
     req.end();
   });
 }
-async function ready(child, port, path, host) {
+async function ready(child, port, path, host, hostname='127.0.0.1') {
   const deadline=Date.now()+20000;
   while(!stopping && child.exitCode===null && child.signalCode===null && Date.now()<deadline) {
-    if(await probe(port,path,host)) return;
+    if(await probe(port,path,host,hostname)) return;
     await delay(200);
   }
   if(!stopping) throw new Error('Service on port '+port+' did not become ready. Check the output above.');
@@ -94,7 +94,7 @@ try {
   if(!existsSync(python))throw new Error('Missing project virtual environment: '+python);
   if(!existsSync(viteEntry))throw new Error('Frontend dependencies missing. Run npm ci --prefix frontend first.');
   await assertFree(8765);
-  await assertFree(5173);
+  await assertFree(5173,'localhost');
   if(!stopping){
     backend=launch(python,['-m','vsph_leads.cli','serve'],root,{
       ...process.env,PYTHONPATH:[join(root,'src'),process.env.PYTHONPATH].filter(Boolean).join(delimiter)
@@ -103,7 +103,7 @@ try {
   }
   if(!stopping){
     vite=launch(process.execPath,[viteEntry],frontend);
-    await ready(vite,5173,'/','localhost:5173');
+    await ready(vite,5173,'/','localhost:5173','localhost');
   }
   if(!stopping)console.log('\n[dev] Dashboard: '+url+'\n[dev] Preview: '+url+'preview\n[dev] Press Ctrl+C to stop both servers.\n');
 } catch(error) {

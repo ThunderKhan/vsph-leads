@@ -20,3 +20,13 @@ test('rejects other hosts, origins, sibling ports and duplicate security headers
     [...host,'Sec-Fetch-Site','same-site'], [...host,'Sec-Fetch-Site','cross-site'],
   ]) assert.equal(validDevRequest(headers),false,JSON.stringify(headers));
 });
+
+test('permits external top-level document links only to UI entrypoints',()=>{
+  const headers=['Host','localhost:5173','Sec-Fetch-Site','cross-site','Sec-Fetch-Mode','navigate','Sec-Fetch-Dest','document'];
+  assert.equal(validDevRequest(headers,'GET','/'),true);
+  assert.equal(validDevRequest(headers,'GET','/preview'),true);
+  assert.equal(validDevRequest(headers,'GET','/api/session'),false);
+  assert.equal(validDevRequest(headers,'POST','/'),false);
+  assert.equal(validDevRequest([...headers,'Origin','https://attacker.example'],'GET','/'),false);
+  assert.equal(validDevRequest([...headers,'Sec-Fetch-Dest','document'],'GET','/'),false);
+});
