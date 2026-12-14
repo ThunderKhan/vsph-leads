@@ -18,3 +18,5 @@ References: https://console.groq.com/docs/tool-use/built-in-tools/browser-search
 No live provider test was executed by the authoring agent. This is intentionally a narrow capability check following the prior Overpass endpoint failures.
 
 Transport: the operator verified ordinary inference with the official Groq Python SDK after urllib returned Cloudflare 1010. The probe now uses that SDK via uv's temporary dependency overlay (`--with groq`), without modifying the main project lockfile. Browser-search entitlement and free-tier limits remain unverified. The existing UI and legacy extraction transport remain unchanged.
+
+Update: operator verified the minimal native browser-search request; the probe uses that request parameter set. The demo route uses the same SDK and request shape with a candidate-format prompt. Live integration and commercial free-tier suitability still require verification. See README.md.
