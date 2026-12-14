@@ -45,11 +45,6 @@ See [implementation and compatibility notes](../tests/features/evaluation/REMEDI
 
 ### Local frontend development
 
-Run the existing Python backend from the repository root (initialize the database first if needed):
+From the repository root, run `npm run dev` (or run the same command from frontend). The launcher starts the existing Python virtual environment and Vite in one terminal, checks that both ports are available, waits for readiness, and stops the owned processes when either exits or Ctrl+C is received. Open http://localhost:5173/ or http://localhost:5173/preview. Frontend HMR is enabled; restart for backend code changes. No new dependencies or automatic database migrations. On first setup, initialize the database using the existing CLI and install frontend dependencies with `npm ci --prefix frontend`.
 
-```powershell
-$env:PYTHONPATH = (Resolve-Path .\src).Path
-& .\.venv\Scripts\python.exe -m vsph_leads.cli serve
-```
-
-In a second terminal, run `cd frontend` then `npm run dev`. Open http://localhost:5173/ for HMR. The Vite server binds only to IPv4 loopback, uses strict port 5173 and proxies /api requests to http://127.0.0.1:8765. It accepts only the exact local development Host and matching Origin, rejects cross-site/same-site browser requests, and translates the validated origin to the backend origin. The backend's Host/Origin/CSRF checks remain enabled. Do not expose the development server to a network. `npm run test:dev` checks the proxy header guard. The packaged build still uses `npm run build` and FastAPI at http://127.0.0.1:8765/. Both entrypoints open Overview by default, with explicit Discover and legacy company/search URLs preserved.
+For manual troubleshooting, start the backend independently and use `npm run dev:frontend` from frontend. The Vite server binds only to IPv4 loopback, uses strict port 5173 and proxies /api to http://127.0.0.1:8765. Exact Host/Origin validation, CSRF and the production security middleware remain unchanged. Never expose the dev server to a network. `npm run test:dev` checks the header guard. The packaged build remains `npm run build` and FastAPI at http://127.0.0.1:8765/. Both entrypoints open Overview by default.

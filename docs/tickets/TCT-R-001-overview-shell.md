@@ -94,3 +94,7 @@ Follow-up: changed total/pending values receive 200ms feedback only when their a
 ### Local development convenience and default landing
 
 Owner requested npm run dev, a localhost URL, and default Overview. Add guarded Vite HMR on localhost:5173, targeting the unchanged loopback FastAPI backend at 127.0.0.1:8765. Separate terminals avoid lifecycle/process complexity; no new packages or automatic server startup. Production middleware unchanged. Bare root opens Overview; explicit view and legacy discovery query links preserved. Updated affected browser test entrypoints to explicitly select Discover; dev guard unit tests added. Build, actual proxy integration and browser tests NOT RUN in connector session. Keep OPEN.
+
+### Single-command development launcher
+
+Owner requested one terminal. Root and frontend npm run dev now supervise the existing Python backend and Vite, using the existing venv and dependencies, explicit port checks and HTTP readiness probes. Ctrl+C and service failure stop owned children; Windows cleanup targets the launched process tree only. No automatic initialization or migrations, no security policy changes. Backend code changes still require restarting. Windows runtime, HMR/proxy and shutdown verification pending; keep OPEN.
