@@ -16,17 +16,16 @@
 .workspace-nav-label,.workspace-foot-label{white-space:nowrap;min-width:0;overflow:hidden;opacity:1;transition:opacity 140ms ease}
 @media(min-width:1001px){
   .workspace-shell[data-sidebar=collapsed]{grid-template-columns:72px minmax(0,1fr)}
+  .workspace-shell .workspace-sidebar{padding-inline:12px;overflow-x:hidden}
+  .workspace-shell .workspace-nav button{padding-inline:13px;gap:12px;transition:background-color 120ms ease,color 120ms ease,gap 240ms cubic-bezier(.2,.75,.25,1)}
+  .workspace-shell .workspace-nav-label{flex:1;min-width:0}
   .workspace-shell[data-sidebar=collapsed] .workspace-brand-copy{opacity:0;padding-inline-start:0}
   .workspace-shell[data-sidebar=collapsed] .workspace-nav-label,.workspace-shell[data-sidebar=collapsed] .workspace-foot-label{opacity:0}
-  .workspace-shell .workspace-sidebar{overflow-x:hidden}
-  .workspace-shell[data-sidebar=collapsed] .workspace-sidebar{padding-inline:8px}
-  .workspace-shell[data-sidebar=collapsed] .workspace-brand{gap:0}
-  .workspace-shell[data-sidebar=collapsed] .workspace-brand-copy{flex:0;max-width:0}
-  .workspace-shell[data-sidebar=collapsed] .workspace-toggle{margin-inline:auto}
-  .workspace-shell[data-sidebar=collapsed] .workspace-nav button{gap:0;justify-content:center;padding-inline:0}
-  .workspace-shell[data-sidebar=collapsed] .workspace-nav-label,.workspace-shell[data-sidebar=collapsed] .workspace-foot-label{flex:0;width:0}
-  .workspace-shell[data-sidebar=collapsed] .workspace-sidebar-foot{justify-content:center;padding-inline:0;gap:0}
+  .workspace-shell[data-sidebar=collapsed] .workspace-nav button{gap:0}
+  .workspace-shell .workspace-sidebar-foot{padding-inline:13px;overflow:hidden}
+  .workspace-shell .workspace-foot-label{flex:1}
 }
+@media(min-width:1001px) and (prefers-reduced-motion:reduce){.workspace-shell .workspace-nav button{transition:none}}
 .workspace-brand strong{font-size:1.5rem;letter-spacing:-.03em;color:var(--navy);line-height:1}
 .workspace-brand span,.workspace-sidebar-foot{font-size:.8125rem;color:var(--ov-muted)}
 .workspace-nav{display:grid;gap:4px}
