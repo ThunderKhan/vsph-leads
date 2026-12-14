@@ -42,3 +42,9 @@ Deterministic UI starts and browses stored records when provider, assistant or r
 ## TCT-024 remediation candidate (pending verification)
 
 See [implementation and compatibility notes](../tests/features/evaluation/REMEDIATION.md) for the versioned evidence backup format, isolated restore, occurrence history, heartbeat, and scheduling rules. Confirmed active replacement is disabled until a verified coordination protocol exists. Do not treat a fresh heartbeat as a guarantee of future execution or a configured provider as reachable.
+
+### Local frontend development
+
+From the repository root, run `npm run dev` (or run the same command from frontend). The launcher starts the existing Python virtual environment and Vite in one terminal, checks that both ports are available, waits for readiness, and stops the owned processes when either exits or Ctrl+C is received. Open http://localhost:5173/ or http://localhost:5173/preview. Frontend HMR is enabled; restart for backend code changes. No new dependencies or automatic database migrations. On first setup, initialize the database using the existing CLI and install frontend dependencies with `npm ci --prefix frontend`.
+
+For manual troubleshooting, start the backend independently and use `npm run dev:frontend` from frontend. The Vite server binds to localhost (validated to resolve only to IPv4/IPv6 loopback), opens http://localhost:5173/ automatically, uses strict port 5173 and proxies /api to http://127.0.0.1:8765. Exact Host/Origin validation and CSRF remain enabled for API requests; ordinary top-level GET document links to the two UI entrypoints are permitted. The production security middleware remains unchanged. Never expose the dev server to a network. `npm run test:dev` checks the header guard. The packaged build remains `npm run build` and FastAPI at http://127.0.0.1:8765/. Both entrypoints open Overview by default.

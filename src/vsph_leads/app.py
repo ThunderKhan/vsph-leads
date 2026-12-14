@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
@@ -147,6 +147,10 @@ def create_app(db: Path | None = None, port: int = 8765) -> FastAPI:
     app.include_router(provider_settings_router)
     dist = ROOT / 'frontend' / 'dist'
     if dist.is_dir():
+        @app.get('/preview', include_in_schema=False)
+        def preview():
+            return FileResponse(dist / 'index.html', media_type='text/html')
+
         app.mount('/', StaticFiles(directory=dist, html=True), name='frontend')
     else:
         @app.get('/')

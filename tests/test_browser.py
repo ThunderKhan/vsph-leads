@@ -44,7 +44,7 @@ def test_discover_browser(tmp_path):
                 errors, external = [], []
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.on('request', lambda r: external.append(r.url) if not r.url.startswith(base + '/') else None)
-                page.goto(base)
+                page.goto(base+'/?view=discover')
                 card = page.get_by_role('button', name='Aster Forge (fictional)', exact=False)
                 expect(card).to_be_visible()
                 card.focus(); page.keyboard.press('Enter')

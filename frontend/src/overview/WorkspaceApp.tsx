@@ -6,11 +6,25 @@ import {KnowledgeSection} from '../knowledge-versioning/KnowledgeSection';
 import {AssistantSection} from '../features/assistant/AssistantSection';
 import {OperationsSection} from '../features/operations/OperationsSection';
 import type {DraftRequest} from '../skill-draft/api';
+import './overview.css';
+import {makePreviewData, previewScenario} from './previewData';
+import {Icon} from '../ui/Icon';
 
 type Surface='overview'|'discover'|'campaigns'|'knowledge'|'assistant'|'operations';
+const destinations: {id: Surface; label: string}[] = [
+  {id:'overview',label:'Overview'},
+  {id:'discover',label:'Discover'},
+  {id:'campaigns',label:'Campaigns'},
+  {id:'knowledge',label:'Knowledge'},
+  {id:'assistant',label:'Assistant'},
+  {id:'operations',label:'Operations'},
+];
 const view = ():Surface => {
-  const value=new URL(window.location.href).searchParams.get('view');
-  return value==='overview'||value==='campaigns'||value==='knowledge'||value==='assistant'||value==='operations'?value:'discover';
+  const params=new URL(window.location.href).searchParams;
+  const value=params.get('view');
+  if(value==='overview'||value==='discover'||value==='campaigns'||value==='knowledge'||value==='assistant'||value==='operations')return value;
+  // Preserve bookmarked legacy Discover URLs while making a fresh visit Overview.
+  return ['q','offset','company','section','run'].some(key=>params.has(key))?'discover':'overview';
 };
 const selectedCampaign=()=>{
   const id=new URL(window.location.href).searchParams.get('campaign');
@@ -18,20 +32,35 @@ const selectedCampaign=()=>{
 };
 
 export function WorkspaceApp() {
-  const [surface, setSurface] = useState(view);
+  const [scenario] = useState(()=>previewScenario(new URL(window.location.href).searchParams.get('scenario')));
+  const [previewData] = useState(()=>window.location.pathname.replace(/\/$/,'')==='/preview'?makePreviewData(scenario):undefined);
+  const [previewSelection,setPreviewSelection] = useState<string|null>(null);
+  const [sidebarCollapsed,setSidebarCollapsed] = useState(()=>{
+    try {return window.localStorage.getItem('vsph.sidebar.collapsed')==='true';}
+    catch {return false;}
+  });
+  useEffect(()=>{
+    try {window.localStorage.setItem('vsph.sidebar.collapsed',String(sidebarCollapsed));}
+    catch { /* Navigation still works if storage is unavailable. */ }
+  },[sidebarCollapsed]);
+  const [surface, setSurface] = useState<Surface>(()=>previewData?'overview':view());
   const [compareOpen, setCompareOpen] = useState(false);
   const [campaignSkill,setCampaignSkill]=useState<DraftRequest|undefined>();
   const [campaignKey,setCampaignKey]=useState(0);
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
-    const pop = () => {setSurface(view());setCampaignSkill(undefined);setCampaignKey(n=>n+1);};
+    const pop = () => {if(previewData)return;setSurface(view());setCampaignSkill(undefined);setCampaignKey(n=>n+1);};
     window.addEventListener('popstate', pop);
     return () => window.removeEventListener('popstate', pop);
-  }, []);
+  }, [previewData]);
   function navigate(next: Surface, target?: {id: string; section: string; runId?: string}) {
+    if(previewData){
+      const company=target&&(previewData.recent_companies.find(c=>c.id===target.id)??previewData.qualification.ranked.find(c=>c.company_id===target.id));
+      setPreviewSelection(company&&target?company.business_name+' · '+target.section+(target.runId?' · '+target.runId:''):next==='overview'?null:'This destination is outside the read-only preview.');
+      return;
+    }
     const url = new URL(window.location.href);
-    if (next !== 'discover') url.searchParams.set('view',next);
-    else url.searchParams.delete('view');
+    url.searchParams.set('view',next);
     if (target) {
       setCompareOpen(false);
       url.searchParams.set('company', target.id);
@@ -46,21 +75,37 @@ export function WorkspaceApp() {
   }
   const callbacks: OverviewNavigation = {
     onDiscover: () => navigate('discover'),
+    onOperations: () => navigate('operations'),
     onCompany: (id, section) => navigate('discover', {id, section}),
     onRun: (id, runId, handler) => navigate('discover', {id, runId:handler==='synthetic_browser_audit_v1'?undefined:runId, section:
       handler === 'synthetic_contact_research_v1' ? 'Contacts' :
       handler === 'synthetic_adaptive_research_v1' ? 'Investigation' : 'Audit'})
   };
-  return <>
-    <nav className="workspace-nav" aria-label="Workspace navigation" ref={nav}>
-      <button data-view="overview" className="secondary" aria-label="Workspace Overview" aria-current={surface === 'overview' ? 'page' : undefined} onClick={() => navigate('overview')}>Overview</button>
-      <button data-view="discover" className="secondary" aria-label="Workspace Discover" aria-current={surface === 'discover' ? 'page' : undefined} onClick={() => navigate('discover')}>Discover</button>
-      <button data-view="campaigns" className="secondary" aria-label="Workspace Campaigns" aria-current={surface==='campaigns'?'page':undefined} onClick={()=>{setCampaignSkill(undefined);navigate('campaigns');}}>Campaigns</button>
-      <button data-view="knowledge" className="secondary" aria-label="Workspace Knowledge" aria-current={surface==='knowledge'?'page':undefined} onClick={()=>navigate('knowledge')}>Knowledge</button>
-      <button data-view="assistant" className="secondary" aria-label="Workspace Assistant" aria-current={surface==='assistant'?'page':undefined} onClick={()=>navigate('assistant')}>Assistant</button>
-      <button data-view="operations" className="secondary" aria-label="Workspace Operations" aria-current={surface==='operations'?'page':undefined} onClick={()=>navigate('operations')}>Operations</button>
-    </nav>
-    {surface==='overview'?<Overview {...callbacks}/>:surface==='campaigns'?
+  return <div className="workspace-shell" data-sidebar={sidebarCollapsed?'collapsed':'expanded'}>
+    <a className="workspace-skip" href="#workspace-content">Skip to content</a>
+    <aside className="workspace-sidebar">
+      <div className="workspace-brand">
+        <div className="workspace-brand-copy">
+          <img className="workspace-brand-full" src="/branding/vsph-logo.svg" alt="VSPH" width="116" height="44" />
+          <img className="workspace-brand-mark" src="/branding/vsph-mark.svg" alt="VSPH" width="28" height="30" />
+        </div>
+        <button type="button" className="workspace-toggle secondary" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="workspace-navigation" onClick={()=>setSidebarCollapsed(value=>!value)}>
+          <Icon name={sidebarCollapsed?'expand':'collapse'}/>
+        </button>
+      </div>
+      <nav id="workspace-navigation" className="workspace-nav" aria-label="Workspace navigation" ref={nav}>
+        {destinations.map(({id,label}) => <button key={id} data-view={id} className="secondary"
+          aria-label={'Workspace '+label} title={sidebarCollapsed?label:undefined} aria-current={surface === id ? 'page' : undefined}
+          onClick={() => {if(id==='campaigns') setCampaignSkill(undefined); navigate(id);}}>
+          <Icon name={id}/>
+          <span className="workspace-nav-label">{label}</span>
+        </button>)}
+      </nav>
+    </aside>
+    <div className="workspace-body">
+      {surface!=='overview'&&<header className="workspace-topbar"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>}
+      <div id="workspace-content" className="workspace-content" tabIndex={-1}>
+    {surface==='overview'?<Overview {...callbacks} previewData={previewData} previewScenario={scenario}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
         onCompany={id=>navigate('discover',{id,section:'Opportunity'})}/>:
       surface==='knowledge'?<KnowledgeSection/>:
@@ -70,5 +115,8 @@ export function WorkspaceApp() {
         setCampaignSkill(skill);setCampaignKey(n=>n+1);navigate('campaigns');
       }}/>}
 
-  </>;
+      {previewData&&previewSelection&&<aside className="ov-preview-inspector" role="status"><div><strong>Preview selection</strong><p>{previewSelection}</p><small>Example only. No live record was opened.</small></div><button className="secondary" onClick={()=>setPreviewSelection(null)}>Close</button></aside>}
+      </div>
+    </div>
+  </div>;
 }

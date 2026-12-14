@@ -104,3 +104,73 @@ Centered text, `text-vsph-navy/60`, `py-6`, `text-center`
 ## Lead Intelligence v0.3 layout extension (proposed)
 
 Preserve supplied brand tokens and typography. Discover uses collapsible compact navigation, sticky search/skill chips and facets, split result/detail layout with contextual canvas; narrow screens use drawer and stacked details with back restoring selection. Lead cards prioritize identity, fit, evidence and review over decorative art. Use visible focus, semantic status text and shared component styles; do not import unrelated outreach states. See [product UX](docs/06_design.md) and [workspace](docs/16_DISCOVERY_WORKSPACE.md). Optional A2UI must use the same tokens and accessibility rules.
+
+## Overview and shared shell — neutral reporting refinement
+
+Owner-approved visual correction for TCT-R-001: neutral primary text `#182230`, secondary `#667085`, divider `#E4E7EC`, quiet surface `#F7F8FA`, active-navigation tint `#EDF4FB`; retain VSPH navy for the primary action and focal business total, core blue for links and measured chart data. Scope these tokens to the workspace shell and Overview; feature-local legacy tokens remain intact. Keep Inter / Arial fallback; no remote font request. 256px desktop sidebar, single top-level title (no duplicate breadcrumb), 32px report inset on desktop, 16px compact inset, 24–28px groups, 14px body, 13px metadata. No fabricated activity in empty state: show true totals and one next action; mount populated reports only when businesses exist. Charts have pointer and keyboard day inspection, no visible range slider. Use reduced-motion-aware feedback on controls; no decorative continuous loops. This is a scoped refinement, not a global redesign of unrelated surfaces.
+
+### Collapsible workspace navigation and centered first use
+
+Owner requested a manually collapsible sidebar: 256px expanded / 72px icon rail on desktop, compact icon-only row on narrow screens. Animate the grid track over 240ms, retain accessible names and focus, store the preference locally with a safe fallback, and disable motion when requested. Center the first-use content in the available report canvas, keeping the real count, one CTA and a compact noninteractive three-stage discovery workflow. No fictional records on the live surface.
+
+### Discovery-led report composition
+
+One all-time business total anchors a 30-day observed-business chart; a secondary attention panel contains pending reviews, a real ranked-list disclosure, and research counts. Evidence coverage and audit attempts are separate compact reports. Recent businesses use domain-only display and snapshot-relative dates with exact UTC metadata. Empty first use uses a geometric discovery/evidence/review diagram and one CTA. Preserve previous data during refresh; failures explicitly identify stale data. Overview header is in document flow to avoid overlaying reports; shared sidebar remains sticky. Capture full-page screenshots from scroll origin. Motion uses bounded CSS feedback and reduced-motion paths, not new libraries. No font asset added; actual Inter availability must be verified locally.
+
+### VSPH vector branding
+
+Use the owner-supplied logo as the source for hand-reconstructed geometric SVG artwork in `frontend/public/branding`. Omit the original small slogan; adapt the original white lettering to VSPH navy for the light sidebar. The expanded state uses the full outlined wordmark and symbol, collapsed state uses the identical symbol only with a separate accessible expansion button; use the symbol as the favicon. No embedded raster, font dependency or external request. Maintain the existing sidebar widths and reduced-motion behavior.
+
+### Icon system and compact branding
+
+Use Tabler Icons v3.41.1 outline geometry for the shared workspace shell and Overview. Local typed subset in `frontend/src/ui/Icon.tsx`; MIT notice in `frontend/public/licenses/tabler-icons.txt`. No icon font, CDN or package installation. Use 24-unit geometry at 20px navigation and 16px inline control sizes, with currentColor and 2-unit source stroke. Keep the user-supplied VSPH vector artwork unchanged; 116px full logo on desktop, 104px narrow, 28px collapsed mark. Keep focusable, labelled sidebar controls and fixed 76px desktop brand region across collapse states. No unrelated feature migrations in this pass.
+
+### Populated Overview — lead intelligence refinement
+
+Operate mode: precise, quiet research ledger. The actual ranked businesses are the product-specific moment, not decorative chrome. The main discovery chart occupies roughly two thirds of the report canvas, with readable integer grid ticks and explicit latest partial-day context. Pending review and research run status sit in a restrained attention surface; a labelled button focuses the visible ranked section. Evidence and period audit reports use a single divided band instead of competing cards. Recent businesses and ranked opportunities sit side by side when the available content width permits; review totals and dispositions are disclosed separately. Header holds the compact fictional-data notice or last live update; no redundant footer or full-width preview banner. Responsive layout follows the report container width and preserves the compact sidebar. Keep keyboard chart inspection, reduced-motion paths, real source limitations, exact dossier and run links, and read-only preview isolation.
+
+## Overview 2.0 — approved design direction
+
+**Purpose:** a precise lead research ledger, not a decorative analytics landing page. Show the decision-relevant records and their evidence. Preserve the VSPH logo, Tabler outline system and existing core brand tokens. This section supersedes earlier Overview-only composition and color refinements; legacy feature surfaces retain their original tokens until their own redesign.
+
+### Tonal and semantic palette
+
+The supplied video methods inform the extension: tonal variations of brand blue, and a 144-degree HSV hue rotation as an exploratory rose accent. Fibonacci saturation/value choices are inspiration, not an accessibility rule. Keep the original six brand colors.
+
+| Token (Overview scope) | Hex | Responsibility |
+|---|---|---|
+| blue-900 | #00255A | Primary actions, brand emphasis |
+| blue-700 | #0054A0 | Strong interaction text |
+| blue-500 | #0069C8 | Links, discovery chart, focus |
+| blue-300 | #A8CBE9 | Secondary chart/selection detail |
+| blue-100 | #E5F0FA | Selected controls and navigation |
+| blue-50 | #F2F9FF | Quiet action surface, chart area |
+| cyan | #087D9E | Audit series |
+| cyan-light | #50C0E8 | Original brand highlight; never small text on white |
+| cyan-tint | #E8F7FC | Secondary analytical tint |
+| green / tint | #176B50 / #E7F5EE | Captured evidence and positive qualification/approval with explicit text |
+| amber / tint | #854A0E / #FFF4E4 | Inconclusive or evidence-gap attention |
+| rose / tint | #9B2942 / #FCEEF1 | Failed/rejected state only |
+| ink / muted | #182230 / #435C7D | Primary and supporting typography |
+| line / surface | #E4E7EC / #F7F8FA | Structural hairlines, neutral surfaces |
+
+70/20/10 neutral/brand/emphasis is a loose visual heuristic, not a ratio to enforce. All status meaning remains textual. White text uses navy/core blue, not light blue. No gradients except the supplied brand artwork, no decorative status colors. Centralize tokens in the workspace shell. Maintain contrast >=4.5:1 for normal text and >=3:1 for essential graphics; validate rendered states. Keep Inter/Arial fallback until a licensed local font is actually available and verified; no external font requests.
+
+### Composition and interaction
+
+- Four compact all-time metrics; one workspace activity chart with 7/30 days and discovery/audit modes. Daily totals and peaks describe observations or attempts, not acquisitions. Mark partial day in label and geometry. No comparisons beyond the 30-day API window.
+- Action center routes to available pending and missing-evidence rows or recent failed-run disclosure. Counts are all-workspace, filters bounded; show the available-record count. Operations remains accessible for broader research history.
+- One unified table: join ranked opportunities to recent companies by company ID, preserve multiple distinct assessments, append recent unranked companies only once. Unknown evidence is not a negative claim. Search/sort/filter are local, not global. A contextual inline inspector exposes recorded facts and existing dossier navigation; no invented rationale or write action.
+- Preserve last snapshot during refresh and state-specific failure, loading and empty views. Hidden /preview supports normal, empty, large, error, loading, partial, stale and long-names; no API traffic or writes. Large is a display-scale fixture, not a populated database load test.
+- Motion thesis: chart and table feedback, selection continuity, bounded inspector reveal, coverage transition and existing interruptible sidebar. Reduced motion respected; no continuous decorative effects. Native keyboard chart inspection and controls remain accessible.
+- Performance budgets (targets only): p95 warm API <150ms; interaction processing <50ms; INP <200ms; CLS <0.01; near 60fps sidebar; zero preview API/third-party calls; zero unintended horizontal overflow. Measure on actual hardware with real database volumes. No 500x claim.
+
+### Palette contrast verification (sRGB token pairs)
+
+Calculated WCAG relative luminance ratios: navy/white 14.87, core blue/white 5.45, core blue/selected tint 4.72, core blue/pale tint 5.13, muted/pale tint 6.45, cyan/white 4.73, green/green tint 5.74, amber/amber tint 6.47, rose/rose tint 6.68, rose/action surface 7.09, amber/action surface 6.63. Light blue/white 2.09 fails normal text; use the darker cyan outline for the partial audit bar. These are token-pair calculations, not a rendered accessibility audit.
+
+### Filter motion and scroll continuity
+
+The opportunity filter uses a single blue-tinted selection indicator that glides between the measured button bounds (240ms ease-out), including wrapped layouts. The result body receives a short 180ms transition only for changed filters. Preserve a stable, keyboard-focusable table viewport sized from the available unfiltered records (3–8 visible-row target, capped by viewport height), with sticky headers and fixed column widths, so a shorter result set cannot clamp the document scroll position. Only the table's internal vertical scroll resets. Action Center section navigation uses native smooth scrolling; reduced-motion users receive immediate state changes and scrolling. No animation library or continuous effects. Verify at narrow/wide widths, fast repeated selections, keyboard and reduced motion.
+
+The shared typed `GlidingControl` also drives the 7/30-day period, Discovery/Audit metric and All recent/Failed research controls. All use the same 240ms indicator, measured bounds, native pressed-state buttons, fixed pointer targets and reduced-motion fallback. Chart data updates immediately and is not interpolated between different units.

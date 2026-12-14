@@ -1,0 +1,9 @@
+{
+  "name": "vsph-leads",
+  "private": true,
+  "scripts": {
+    "dev": "node frontend/dev.mjs",
+    "build": "npm --prefix frontend run build",
+    "test:dev": "npm --prefix frontend run test:dev"
+  }
+}
