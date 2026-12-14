@@ -16,3 +16,5 @@ The live command sends a single public business query to Groq, no automatic retr
 References: https://console.groq.com/docs/tool-use/built-in-tools/browser-search ; https://console.groq.com/docs/rate-limits ; https://console.groq.com/docs/billing-faqs ; https://github.com/browser-use/browser-use .
 
 No live provider test was executed by the authoring agent. This is intentionally a narrow capability check following the prior Overpass endpoint failures.
+
+Transport: the operator verified ordinary inference with the official Groq Python SDK after urllib returned Cloudflare 1010. The probe now uses that SDK via uv's temporary dependency overlay (`--with groq`), without modifying the main project lockfile. Browser-search entitlement and free-tier limits remain unverified. The existing UI and legacy extraction transport remain unchanged.

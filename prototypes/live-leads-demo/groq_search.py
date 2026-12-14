@@ -7,22 +7,14 @@ import argparse
 import json
 import os
 import sys
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from groq import Groq, APIStatusError, APIConnectionError, APITimeoutError
 
-API = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = "openai/gpt-oss-20b"
 DEFAULT_QUERY = "Find three hotels in Mumbai with official website URLs and source links. Identify size only when supported by evidence."
-MAX_BYTES = 2_000_000
 
 
 class SearchError(Exception):
     pass
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
 
 
 def payload(query):
@@ -71,29 +63,33 @@ def parse_response(data):
     return content, keys, {k: usage[k] for k in ("prompt_tokens","completion_tokens","total_tokens") if isinstance(usage,dict) and k in usage}
 
 
-def search(query, key):
+def search(query, key, client_factory=Groq):
     body = payload(query)
     if not key:
         raise SearchError("GROQ_API_KEY is not available in this terminal.")
-    req = Request(API, method="POST", data=json.dumps(body).encode(),
-                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    # Use the official SDK, the same transport verified by the operator.
+    # Explicit endpoint and zero retries; do not send secrets or provider bodies to logs.
     try:
-        with build_opener(NoRedirect()).open(req, timeout=90) as response:
-            raw = response.read(MAX_BYTES + 1)
-            if len(raw) > MAX_BYTES:
-                raise SearchError("Response exceeded probe limit.")
-    except HTTPError as exc:
-        if exc.code == 429:
+        with client_factory(api_key=key, base_url="https://api.groq.com", max_retries=0, timeout=90) as client:
+            response = client.chat.completions.create(**body)
+            return parse_response(response.model_dump(exclude_none=True))
+    except APIStatusError as exc:
+        status = exc.status_code
+        if status == 429:
             raise SearchError("Groq rate/quota limit reached (HTTP 429). No retries.") from None
-        if exc.code in (401,403):
-            raise SearchError(f"Groq key or tool permission denied (HTTP {exc.code}).") from None
-        raise SearchError(f"Groq returned HTTP {exc.code}. Check account tool availability and model permissions.") from None
-    except (URLError, TimeoutError, OSError):
+        if status in (401, 403):
+            raise SearchError(f"Groq key or tool permission denied (HTTP {status}).") from None
+        # API error codes are useful, but never print arbitrary upstream response text.
+        detail = exc.body if isinstance(exc.body, dict) else {}
+        error = detail.get("error", detail)
+        code = error.get("code") if isinstance(error, dict) else None
+        safe_codes = {"invalid_request_error", "invalid_tool", "tool_use_failed", "model_not_found",
+                      "model_decommissioned", "rate_limit_exceeded", "invalid_api_key"}
+        suffix = f" ({code})" if isinstance(code, str) and code in safe_codes else ""
+        raise SearchError(f"Groq returned HTTP {status}{suffix}. Check tool and model availability.") from None
+    except (APITimeoutError, APIConnectionError):
         raise SearchError("Groq request unavailable or timed out. No retries.") from None
-    try:
-        return parse_response(json.loads(raw))
-    except (ValueError, UnicodeError) as exc:
-        raise SearchError("Groq returned invalid JSON.") from exc
+
 
 
 def self_test():
@@ -110,6 +106,24 @@ def self_test():
             pass
         else:
             raise AssertionError("Invalid answer accepted")
+    calls = []
+    class FakeResponse:
+        def model_dump(self, **kwargs):
+            return {"choices":[{"finish_reason":"stop","message":{"content":"Mock answer"}}]}
+    class FakeClient:
+        def __init__(self, **kwargs):
+            assert kwargs["max_retries"] == 0 and kwargs["api_key"] == "test-only"
+            self.chat = self
+            self.completions = self
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def create(self, **kwargs):
+            calls.append(kwargs)
+            return FakeResponse()
+    assert search(DEFAULT_QUERY, "test-only", FakeClient)[0] == "Mock answer"
+    assert calls == [body]
     print("Offline probe checks passed. No provider requests.")
 
 
