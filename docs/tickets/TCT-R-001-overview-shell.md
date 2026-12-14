@@ -102,3 +102,7 @@ Owner requested one terminal. Root and frontend npm run dev now supervise the ex
 ### Branding refinement
 
 Owner requested SVG reconstruction of the supplied VSPH logo, removal of the small slogan, and symbol-only branding when the sidebar contracts. Added full and mark-only vector assets, shared-shell integration, favicon and browser assertions for both logo states. Lettering is a hand-drawn approximation adapted to navy for light backgrounds. No backend or dependency changes. Local visual and build verification pending.
+
+### Icon and logo Unslop pass
+
+Owner screenshot showed oversized logo and questioned Lucide. Source audit confirmed previous icons were handwritten paths (not Lucide; no icon dependency). Consulted Charles Unslop skill/signs, Impeccable Audit and Hue icon-kit guidance; choose scoped polish because palette, layout and functional content already approved in principle. Direction: quiet, precise research workspace; reserve emphasis for the discovery action and real evidence. Replace shell/Overview UI icon geometry with pinned upstream Tabler outline subset (MIT), reduce wordmark 154 to 116 CSS px, collapsed symbol 36 to 28, compact brand spacing, consistent icon sizes, remove dashed diagram connectors, replace generic onboarding headline with first-business task. Keep existing brand, animation and preview isolation. Added browser assertions. Other feature-local icons remain unchanged. Automated audit detector, post-change browser render and production build not executed in connector session; no numeric audit score claimed.

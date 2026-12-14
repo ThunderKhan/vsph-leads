@@ -120,3 +120,7 @@ One all-time business total anchors a 30-day observed-business chart; a secondar
 ### VSPH vector branding
 
 Use the owner-supplied logo as the source for hand-reconstructed geometric SVG artwork in `frontend/public/branding`. Omit the original small slogan; adapt the original white lettering to VSPH navy for the light sidebar. The expanded state uses the full outlined wordmark and symbol, collapsed state uses the identical symbol only with a separate accessible expansion button; use the symbol as the favicon. No embedded raster, font dependency or external request. Maintain the existing sidebar widths and reduced-motion behavior.
+
+### Icon system and compact branding
+
+Use Tabler Icons v3.41.1 outline geometry for the shared workspace shell and Overview. Local typed subset in `frontend/src/ui/Icon.tsx`; MIT notice in `frontend/public/licenses/tabler-icons.txt`. No icon font, CDN or package installation. Use 24-unit geometry at 20px navigation and 16px inline control sizes, with currentColor and 2-unit source stroke. Keep the user-supplied VSPH vector artwork unchanged; 116px full logo on desktop, 104px narrow, 28px collapsed mark. Keep focusable, labelled sidebar controls and fixed 76px desktop brand region across collapse states. No unrelated feature migrations in this pass.

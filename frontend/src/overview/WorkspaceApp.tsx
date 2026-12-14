@@ -8,15 +8,16 @@ import {OperationsSection} from '../features/operations/OperationsSection';
 import type {DraftRequest} from '../skill-draft/api';
 import './overview.css';
 import {makePreviewData} from './previewData';
+import {Icon} from '../ui/Icon';
 
 type Surface='overview'|'discover'|'campaigns'|'knowledge'|'assistant'|'operations';
-const destinations: {id: Surface; label: string; path: string}[] = [
-  {id:'overview',label:'Overview',path:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'},
-  {id:'discover',label:'Discover',path:'M21 21l-5-5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0'},
-  {id:'campaigns',label:'Campaigns',path:'M3 11v4h4l12 5V4L7 9H3z M7 15l2 6'},
-  {id:'knowledge',label:'Knowledge',path:'M4 4h7a3 3 0 0 1 3 3v14a3 3 0 0 0-3-3H4z M14 7a3 3 0 0 1 3-3h3v14h-3a3 3 0 0 0-3 3'},
-  {id:'assistant',label:'Assistant',path:'M4 4h16v12H9l-5 4z M8 9h8 M8 12h5'},
-  {id:'operations',label:'Operations',path:'M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6'},
+const destinations: {id: Surface; label: string}[] = [
+  {id:'overview',label:'Overview'},
+  {id:'discover',label:'Discover'},
+  {id:'campaigns',label:'Campaigns'},
+  {id:'knowledge',label:'Knowledge'},
+  {id:'assistant',label:'Assistant'},
+  {id:'operations',label:'Operations'},
 ];
 const view = ():Surface => {
   const params=new URL(window.location.href).searchParams;
@@ -84,18 +85,18 @@ export function WorkspaceApp() {
     <aside className="workspace-sidebar">
       <div className="workspace-brand">
         <div className="workspace-brand-copy">
-          <img className="workspace-brand-full" src="/branding/vsph-logo.svg" alt="VSPH" width="154" height="58" />
-          <img className="workspace-brand-mark" src="/branding/vsph-mark.svg" alt="VSPH" width="36" height="38" />
+          <img className="workspace-brand-full" src="/branding/vsph-logo.svg" alt="VSPH" width="116" height="44" />
+          <img className="workspace-brand-mark" src="/branding/vsph-mark.svg" alt="VSPH" width="28" height="30" />
         </div>
         <button type="button" className="workspace-toggle secondary" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="workspace-navigation" onClick={()=>setSidebarCollapsed(value=>!value)}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path className="workspace-toggle-chevron" d="m16 9-3 3 3 3"/></svg>
+          <Icon name={sidebarCollapsed?'expand':'collapse'}/>
         </button>
       </div>
       <nav id="workspace-navigation" className="workspace-nav" aria-label="Workspace navigation" ref={nav}>
-        {destinations.map(({id,label,path}) => <button key={id} data-view={id} className="secondary"
+        {destinations.map(({id,label}) => <button key={id} data-view={id} className="secondary"
           aria-label={'Workspace '+label} title={sidebarCollapsed?label:undefined} aria-current={surface === id ? 'page' : undefined}
           onClick={() => {if(id==='campaigns') setCampaignSkill(undefined); navigate(id);}}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>
+          <Icon name={id}/>
           <span className="workspace-nav-label">{label}</span>
         </button>)}
       </nav>

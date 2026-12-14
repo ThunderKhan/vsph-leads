@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {activeCount, attemptCount, getOverview, terminalCount, type Action, type CompanySummary, type DailyActivity, type OverviewData, type RunHandler, type RunSummary} from './api';
 import './overview.css';
+import {Icon, IconPaths} from '../ui/Icon';
 
 export interface OverviewNavigation {
   onDiscover: () => void;
@@ -42,11 +43,6 @@ function Timestamp({value,relativeTo}: {value:string;relativeTo?:string}) {
 function domain(url:string|null) {
   if(!url)return 'Website not discovered';
   try {return new URL(url).hostname;}catch{return url;}
-}
-
-function Icon({name}: {name:'refresh'|'arrow'|'search'|'info'|'chevron'}) {
-  const paths = {refresh:'M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2',arrow:'M5 12h14m-6-6 6 6-6 6',search:'M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',info:'M12 11v5m0-8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',chevron:'M9 6l6 6-6 6'};
-  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
 }
 
 function MetricInfo({label,children}: {label:string;children:string}) {
@@ -93,14 +89,14 @@ function ActivityChart({days}: {days:DailyActivity[]}) {
 
 function EmptyWorkspace({onDiscover}: {onDiscover:()=>void}) {
   return <section className="ov-first-use ov-first-centered" aria-labelledby="ov-first-title">
-    <svg className="ov-discovery-diagram" viewBox="0 0 260 96" fill="none" aria-hidden="true">
-      <path className="ov-discovery-connector" d="M64 48H104M156 48H196" stroke="currentColor" strokeDasharray="3 5"/>
-      <g className="ov-diagram-node"><rect x="16" y="24" width="48" height="48" rx="12"/><circle cx="37" cy="45" r="8"/><path d="m43 51 7 7"/></g>
-      <g className="ov-diagram-node ov-diagram-focus"><rect x="104" y="20" width="52" height="56" rx="12"/><path d="M121 33h12l6 6v24h-18zM133 33v6h6M126 47h8M126 53h8"/></g>
-      <g className="ov-diagram-node"><rect x="196" y="24" width="48" height="48" rx="12"/><path d="m211 48 6 6 12-12"/></g>
+    <svg className="ov-discovery-diagram" viewBox="0 0 216 64" fill="none" aria-hidden="true" focusable="false">
+      <path className="ov-discovery-connector" d="M52 32H88M128 32H164" stroke="currentColor"/>
+      <g className="ov-diagram-node"><rect x="12" y="12" width="40" height="40" rx="8"/><g transform="translate(20 20)"><IconPaths name="discover"/></g></g>
+      <g className="ov-diagram-node ov-diagram-focus"><rect x="88" y="12" width="40" height="40" rx="8"/><g transform="translate(96 20)"><IconPaths name="evidence"/></g></g>
+      <g className="ov-diagram-node"><rect x="164" y="12" width="40" height="40" rx="8"/><g transform="translate(172 20)"><IconPaths name="check"/></g></g>
     </svg>
-    <h2 id="ov-first-title">Discover your next opportunity.</h2>
-    <p>Find businesses, gather evidence and identify potential clients.</p>
+    <h2 id="ov-first-title">Find your first business</h2>
+    <p>Search approved sources, collect evidence and review potential clients.</p>
     <button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>
     <section className="ov-empty-total" aria-label="Business metrics"><strong className="overview-business-count">0</strong><span>businesses in your workspace</span></section>
   </section>;
