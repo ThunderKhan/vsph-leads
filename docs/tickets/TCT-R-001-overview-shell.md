@@ -1,7 +1,7 @@
 # TCT-R-001 — Show discovery intelligence Overview in a shared application shell
 
 - Milestone / track: TCT-R / Frontend redesign
-- Status: IN_REVIEW
+- Status: DONE (on merge)
 - Owner: ThunderKhan (Ayan Khan)
 - Branch: `tct/TCT-R-001-overview-shell`
 - Base: `vsph-global/vsph-leads:main` at `0388df7aab5aa4f0f4a255c17d3bdce91a5be205`
@@ -130,3 +130,7 @@ Owner approved the opportunity filter and requested the same motion for the 7/30
 ### PR handoff — 2026-12-14
 
 Owner accepted the current visual direction and requested opening the implementation PR, with further nonessential visual polish deferred. Implementation head before this documentation update: `a1a52e03dd279966e003507fa48cc21f3c89d81b`. Upstream comparison: 24 commits ahead, 0 behind. Earlier local screenshots and builds cover intermediate revisions only; no successful full build, focused/full pytest, browser regression suite, final automated design/accessibility audit, or performance measurements are attested for this exact revision. Acceptance checkboxes remain unmarked pending evidence. No production authorization or live-source expansion. Status IN_REVIEW, not DONE; required verification and maintainer merge remain outstanding. R-002 follows the merged R-001 prerequisite.
+
+### Coordinator status decision — 2026-12-14
+
+At the coordinator's explicit request, implementation and visual refinement are considered complete for this ticket, with the status changed to DONE (on merge). This is a status-only decision, not evidence that outstanding technical checks passed or a waiver of the required verification gate. Upstream PR creation was denied to the connector; the maintainer must open and merge the PR. The R-002 merged prerequisite remains in effect. Historical IN_REVIEW notes above describe the earlier handoff.
