@@ -43,7 +43,7 @@ export function WorkspaceApp() {
   function navigate(next: Surface, target?: {id: string; section: string; runId?: string}) {
     if(previewData){
       const company=target&&previewData.recent_companies.find(c=>c.id===target.id);
-      setPreviewSelection(company?company.business_name+' · '+target.section+(target.runId?' · '+target.runId:''):next==='overview'?null:'This destination is outside the read-only preview.');
+      setPreviewSelection(company&&target?company.business_name+' · '+target.section+(target.runId?' · '+target.runId:''):next==='overview'?null:'This destination is outside the read-only preview.');
       return;
     }
     const url = new URL(window.location.href);
