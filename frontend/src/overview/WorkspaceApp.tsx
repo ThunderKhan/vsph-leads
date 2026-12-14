@@ -7,6 +7,7 @@ import {AssistantSection} from '../features/assistant/AssistantSection';
 import {OperationsSection} from '../features/operations/OperationsSection';
 import type {DraftRequest} from '../skill-draft/api';
 import './overview.css';
+import {makePreviewData} from './previewData';
 
 type Surface='overview'|'discover'|'campaigns'|'knowledge'|'assistant'|'operations';
 const destinations: {id: Surface; label: string; path: string}[] = [
@@ -27,17 +28,24 @@ const selectedCampaign=()=>{
 };
 
 export function WorkspaceApp() {
-  const [surface, setSurface] = useState(view);
+  const [previewData] = useState(()=>window.location.pathname.replace(/\/$/,'')==='/preview'?makePreviewData():undefined);
+  const [previewSelection,setPreviewSelection] = useState<string|null>(null);
+  const [surface, setSurface] = useState<Surface>(()=>previewData?'overview':view());
   const [compareOpen, setCompareOpen] = useState(false);
   const [campaignSkill,setCampaignSkill]=useState<DraftRequest|undefined>();
   const [campaignKey,setCampaignKey]=useState(0);
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
-    const pop = () => {setSurface(view());setCampaignSkill(undefined);setCampaignKey(n=>n+1);};
+    const pop = () => {if(previewData)return;setSurface(view());setCampaignSkill(undefined);setCampaignKey(n=>n+1);};
     window.addEventListener('popstate', pop);
     return () => window.removeEventListener('popstate', pop);
-  }, []);
+  }, [previewData]);
   function navigate(next: Surface, target?: {id: string; section: string; runId?: string}) {
+    if(previewData){
+      const company=target&&previewData.recent_companies.find(c=>c.id===target.id);
+      setPreviewSelection(company?company.business_name+' · '+target.section+(target.runId?' · '+target.runId:''):next==='overview'?null:'This destination is outside the read-only preview.');
+      return;
+    }
     const url = new URL(window.location.href);
     if (next !== 'discover') url.searchParams.set('view',next);
     else url.searchParams.delete('view');
@@ -73,12 +81,12 @@ export function WorkspaceApp() {
           <span>{label}</span>
         </button>)}
       </nav>
-      <div className="workspace-sidebar-foot"><span aria-hidden="true"/>Local workspace</div>
+      <div className="workspace-sidebar-foot"><span aria-hidden="true"/>{previewData?'Preview workspace':'Local workspace'}</div>
     </aside>
     <div className="workspace-body">
       {surface!=='overview'&&<header className="workspace-topbar"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>}
       <div id="workspace-content" className="workspace-content" tabIndex={-1}>
-    {surface==='overview'?<Overview {...callbacks}/>:surface==='campaigns'?
+    {surface==='overview'?<Overview {...callbacks} previewData={previewData}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
         onCompany={id=>navigate('discover',{id,section:'Opportunity'})}/>:
       surface==='knowledge'?<KnowledgeSection/>:
@@ -88,6 +96,7 @@ export function WorkspaceApp() {
         setCampaignSkill(skill);setCampaignKey(n=>n+1);navigate('campaigns');
       }}/>}
 
+      {previewData&&previewSelection&&<aside className="ov-preview-inspector" role="status"><div><strong>Preview selection</strong><p>{previewSelection}</p><small>Example only. No live record was opened.</small></div><button className="secondary" onClick={()=>setPreviewSelection(null)}>Close</button></aside>}
       </div>
     </div>
   </div>;

@@ -75,7 +75,7 @@ function OverviewMetrics({data}: {data:OverviewData}) {
   const m = data.metrics;
   const coverage = m.businesses ? m.companies_with_audit_evidence/m.businesses*100 : null;
   return <section className="ov-metrics" aria-label="Business metrics">
-    <div className="ov-metric ov-metric-primary"><span>Total stored businesses</span><strong className="overview-business-count">{formatNumber(m.businesses)}</strong><small>All time · distinct businesses</small></div>
+    <div className="ov-metric ov-metric-primary"><span>Total stored businesses</span><strong className="overview-business-count">{formatNumber(m.businesses)}</strong><small>All time</small></div>
     <div className="ov-metric"><span>Evidence coverage</span><strong>{coverage===null?'—':coverage.toLocaleString(undefined,{maximumFractionDigits:1})+'%'}</strong><small>{formatNumber(m.companies_with_audit_evidence)} of {formatNumber(m.businesses)} businesses</small></div>
     <div className="ov-metric"><span>Pending review</span><strong>{formatNumber(data.qualification.pending_review)}</strong><small>{formatNumber(data.qualification.total)} stored opportunities</small></div>
   </section>;
@@ -85,9 +85,8 @@ function EmptyWorkspace({onDiscover}: {onDiscover:()=>void}) {
   return <section className="ov-first-use" aria-labelledby="ov-first-title">
     <div className="ov-first-icon"><Icon name="search"/></div>
     <h2 id="ov-first-title">Start with your first discovery</h2>
-    <p>Explore businesses, collect evidence and identify opportunities. Your reports will appear here as records are added.</p>
+    <p>Find businesses and uncover opportunities.</p>
     <button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>
-    <small>Discover works with the approved sources available in this workspace.</small>
   </section>;
 }
 
@@ -109,7 +108,7 @@ function Analytics({data}: {data:OverviewData}) {
     </section>
     <section aria-label="Intelligence breakdown" className="ov-report-grid">
       <section className="ov-report"><div className="ov-heading-group"><h3>Evidence coverage</h3><MetricInfo label="About evidence coverage">A stored measured HTTP observation or browser capture counts as evidence. Missing evidence does not imply a broken website.</MetricInfo></div>
-        <div className="ov-report-value">{coverage.toLocaleString(undefined,{maximumFractionDigits:1})}%</div>
+        <div className="ov-report-value">{formatNumber(m.companies_with_audit_evidence)} <small>captured</small></div>
         <div className="ov-coverage" role="img" aria-label={m.companies_with_audit_evidence+' of '+m.businesses+' businesses with captured audit evidence'}><span style={{width:coverage+'%'}}/></div>
         <dl className="ov-data-list"><div><dt><i className="ov-key captured"/>Captured</dt><dd>{formatNumber(m.companies_with_audit_evidence)}</dd></div><div><dt><i className="ov-key"/>Not captured</dt><dd>{formatNumber(m.companies_without_audit_evidence)}</dd></div><div><dt>Audit attempted</dt><dd>{formatNumber(m.companies_with_audit_attempts)}</dd></div></dl>
       </section>
@@ -169,26 +168,27 @@ function OperationalDetails({data,onCompany,onRun,onOperations}: {data:OverviewD
   </section>;
 }
 
-export function Overview({onDiscover,onOperations,onCompany,onRun}: OverviewNavigation) {
+export function Overview({onDiscover,onOperations,onCompany,onRun,previewData}: OverviewNavigation & {previewData?:OverviewData}) {
   const [revision,setRevision] = useState(0);
   const [result,setResult] = useState<{revision:number;data:OverviewData}|{revision:number;error:true}|null>(null);
   useEffect(()=>{
+    if(previewData) return;
     const controller = new AbortController();
     getOverview(controller.signal).then(data=>{if(!controller.signal.aborted)setResult({revision,data});}).catch(()=>{if(!controller.signal.aborted)setResult({revision,error:true});});
     return ()=>controller.abort();
-  },[revision]);
-  const current = result?.revision===revision?result:null;
+  },[revision,previewData]);
+  const current = previewData?{revision,data:previewData}:result?.revision===revision?result:null;
   const data = current&&'data' in current?current.data:null;
   const empty = data?.metrics.businesses===0;
   const refresh = ()=>setRevision(n=>n+1);
   return <main className="overview-page" aria-busy={!current}>
-    <header className="ov-header"><h1>Overview</h1><div className="ov-header-actions"><button className="ov-secondary ov-refresh" onClick={refresh} disabled={!current}><Icon name="refresh"/><span>Refresh</span></button>{!empty&&<button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>}</div></header>
+    <header className="ov-header"><h1>Overview</h1><div className="ov-header-actions">{previewData?<a className="ov-exit-preview" href="/?view=overview">Exit preview <Icon name="arrow"/></a>:<button className="ov-secondary ov-refresh" onClick={refresh} disabled={!current} aria-label="Refresh" title="Refresh"><Icon name="refresh"/></button>}{!empty&&!previewData&&<button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>}</div></header>
+    {previewData&&<div className="ov-preview-label" role="note"><strong>Design preview</strong><span>Fictional data · read-only · not your workspace</span></div>}
     {!current&&<div className="ov-loading" role="status"><span>Loading overview…</span><div/><div/></div>}
     {current&&'error' in current&&<section className="ov-first-use"><h2>Overview unavailable</h2><p role="alert">The workspace could not be loaded. Try refreshing the data.</p><button className="ov-secondary" onClick={refresh}>Retry</button></section>}
     {data&&<>
-      <OverviewMetrics data={data}/>
-      {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><Analytics data={data}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} onOperations={onOperations}/></>}
-      <footer className="ov-footer"><span>Updated <Timestamp value={data.as_of}/></span><details><summary>Recorded / synthetic data</summary><p>All stored workspace records. Recorded synthetic evidence is not verified real-world information. Counts reflect the aggregate snapshot; details and reviews are separate reads that may differ during concurrent writes.</p><p>Details: <Timestamp value={data.details_read_at}/> · Reviews: <Timestamp value={data.qualification.read_at}/>.</p></details></footer>
+      {empty?<><section className="ov-empty-total" aria-label="Business metrics"><span>Businesses</span><strong className="overview-business-count">0</strong></section><EmptyWorkspace onDiscover={onDiscover}/></>:<><OverviewMetrics data={data}/><Analytics data={data}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} onOperations={onOperations}/></>}
+      <footer className="ov-footer">{!empty&&<span>{previewData?'Sample date':'Updated'} <Timestamp value={data.as_of}/></span>}<details><summary>{previewData?'About fictional data':'Recorded / synthetic data'}</summary><p>{previewData?'Illustrative values and invented businesses for design evaluation only. No database reads or writes are performed by this preview.':'All stored workspace records. Recorded synthetic evidence is not verified real-world information. Counts reflect the aggregate snapshot; details and reviews are separate reads that may differ during concurrent writes.'}</p>{!previewData&&!empty&&<p>Details: <Timestamp value={data.details_read_at}/> · Reviews: <Timestamp value={data.qualification.read_at}/>.</p>}</details></footer>
     </>}
   </main>;
 }
