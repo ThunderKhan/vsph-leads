@@ -107,7 +107,7 @@ function Analytics({data}: {data:OverviewData}) {
   const auditMax = Math.max(1,...(days?.map(day=>day.audit_attempts)??[]));
   return <>
     <section className="ov-trend" aria-labelledby="ov-trend-title">
-      <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-trend-title">Discovery activity</h2><MetricInfo label="About discovery activity">Distinct businesses observed per UTC day, not new acquisitions. Repeat observations across days may count again. Today is incomplete.</MetricInfo></div>
+      <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-trend-title">Discovery activity</h2><MetricInfo label="About discovery activity">Distinct businesses observed per UTC day, not new acquisitions. Repeat observations across days may count again. Today is incomplete. Recorded synthetic evidence is not verified real-world information.</MetricInfo></div>
         {analytics&&<div className="ov-period" role="group" aria-label="Activity period">{([7,30] as const).map(value=><button key={value} aria-pressed={period===value} onClick={()=>setPeriod(value)}>{value} days</button>)}</div>}
       </div>
       {days?<ActivityChart key={period} days={days}/>:<p className="ov-inline-empty">Historical activity unavailable.</p>}
@@ -194,7 +194,7 @@ export function Overview({onDiscover,onOperations,onCompany,onRun,previewData}: 
     {current&&'error' in current&&<section className="ov-first-use"><h2>Overview unavailable</h2><p role="alert">The workspace could not be loaded. Try refreshing the data.</p><button className="ov-secondary" onClick={refresh}>Retry</button></section>}
     {data&&<>
       {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><OverviewMetrics data={data}/><Analytics data={data}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} onOperations={onOperations}/></>}
-      <footer className="ov-footer">{!empty&&<span>{previewData?'Sample date':'Updated'} <Timestamp value={data.as_of}/></span>}<details><summary>{previewData?'About fictional data':'Recorded / synthetic data'}</summary><p>{previewData?'Illustrative values and invented businesses for design evaluation only. No database reads or writes are performed by this preview.':'All stored workspace records. Recorded synthetic evidence is not verified real-world information. Counts reflect the aggregate snapshot; details and reviews are separate reads that may differ during concurrent writes.'}</p>{!previewData&&!empty&&<p>Details: <Timestamp value={data.details_read_at}/> · Reviews: <Timestamp value={data.qualification.read_at}/>.</p>}</details></footer>
+      {!empty&&<footer className="ov-footer"><span>{previewData?'Sample date':'Updated'} <Timestamp value={data.as_of}/></span></footer>}
     </>}
   </main>;
 }

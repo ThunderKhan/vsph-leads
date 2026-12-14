@@ -94,7 +94,6 @@ export function WorkspaceApp() {
           <span className="workspace-nav-label">{label}</span>
         </button>)}
       </nav>
-      <div className="workspace-sidebar-foot" title={sidebarCollapsed?(previewData?'Preview workspace':'Local workspace'):undefined}><span aria-hidden="true" className="workspace-status-dot"/><span className="workspace-foot-label">{previewData?'Preview workspace':'Local workspace'}</span></div>
     </aside>
     <div className="workspace-body">
       {surface!=='overview'&&<header className="workspace-topbar"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>}
