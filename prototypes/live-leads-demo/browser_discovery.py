@@ -6,6 +6,7 @@ documents fetched through a pinned-IP, TLS-verified transport; scripts disabled.
 import http.client
 import ipaddress
 import json
+import math
 import re
 import socket
 import ssl
@@ -152,14 +153,18 @@ def overpass_query(kind, city):
     centre = CITY_CENTRES.get(city.casefold())
     if centre:
         lat, lon = centre
-        filters = "".join(f'nwr(around:8000,{lat},{lon})["{key}"="{value}"]["name"];' for key, value in TAGS[kind])
-        return f"[out:json][timeout:20][maxsize:33554432];({filters});out center 50;"
+        # An indexed bounding-box query avoids computing distance to every geometry.
+        dlat = 8 / 111.32
+        dlon = 8 / (111.32 * math.cos(math.radians(lat)))
+        bbox = ",".join(f"{n:.5f}" for n in (lat - dlat, lon - dlon, lat + dlat, lon + dlon))
+        filters = "".join(f'nwr["{key}"="{value}"]["name"]({bbox});' for key, value in TAGS[kind])
+        return f"[out:json][timeout:25];({filters});out tags 50;"
     filters = "".join(f'nwr(around.centres:12000)["{key}"="{value}"]["name"];' for key, value in TAGS[kind])
-    return ('[out:json][timeout:20][maxsize:33554432];'
+    return ('[out:json][timeout:25];'
             'area["ISO3166-1"="IN"]["admin_level"="2"]->.country;'
             f'node(area.country)["place"~"^(city|town)$"]["name"~"^{city}$",i]->.centres;'
             '.centres out tags 5;'
-            f'({filters});out center 50;')
+            f'({filters});out tags 50;')
 
 
 def field(value, url, quote):
@@ -199,14 +204,14 @@ def osm_results(payload, city, kind=None, small=False):
         if not isinstance(e, dict) or e in centres:
             continue
         tags = e.get("tags", {})
-        name, kind, oid = tags.get("name"), e.get("type"), e.get("id")
-        if not isinstance(name, str) or not name.strip() or len(name) > 250 or kind not in ("node", "way", "relation") or not isinstance(oid, int):
+        name, element_type, oid = tags.get("name"), e.get("type"), e.get("id")
+        if not isinstance(name, str) or not name.strip() or len(name) > 250 or element_type not in ("node", "way", "relation") or not isinstance(oid, int):
             continue
-        identity = (kind, oid)
+        identity = (element_type, oid)
         if identity in seen:
             continue
         seen.add(identity)
-        url = f"https://www.openstreetmap.org/{kind}/{oid}"
+        url = f"https://www.openstreetmap.org/{element_type}/{oid}"
         item = dict.fromkeys(("location", "website", "phone", "email", "person", "role", "linkedin", "instagram"))
         item["name"] = field(name, url, f"name={name}")
         if small and kind == "hotel":
@@ -248,6 +253,33 @@ def osm_results(payload, city, kind=None, small=False):
     return records[:10]
 
 
+def response_payload(status, ctype, raw):
+    # Keep provider text out of the UI; bounded repr in local console preserves diagnostics.
+    print(f"[discovery] Overpass HTTP {status}; content-type={str(ctype)[:100]!r}; bytes={len(raw)}", flush=True)
+    if status != 200:
+        raise SourceUnavailable(f"Business source returned HTTP {status}.")
+    try:
+        payload = json.loads(raw)
+    except (ValueError, TypeError) as exc:
+        raise SourceUnavailable("Business source returned non-JSON or malformed JSON.") from exc
+    if not isinstance(payload, dict):
+        raise SourceUnavailable("Business source returned an unexpected JSON structure.")
+    remark = payload.get("remark")
+    if remark:
+        message = str(remark)[:600]
+        print(f"[discovery] Overpass remark: {message!r}", flush=True)
+        lowered = message.casefold()
+        if "memory" in lowered or "maxsize" in lowered:
+            raise SourceUnavailable("Business source exceeded its query memory limit.")
+        if "timed out" in lowered or "timeout" in lowered or "time limit" in lowered:
+            raise SourceUnavailable("Business source timed out.")
+        raise SourceUnavailable("Business source reported a query error; see the server terminal.")
+    if not isinstance(payload.get("elements"), list):
+        print(f"[discovery] Unexpected JSON keys: {list(payload)[:15]!r}", flush=True)
+        raise SourceUnavailable("Business source returned JSON without a result list.")
+    return payload
+
+
 def discover(query):
     global _retry_after
     kind, city, small = parse_query(query)
@@ -255,20 +287,15 @@ def discover(query):
         raise SourceUnavailable("Business source is cooling down after a failed request. Wait at least 30 seconds before retrying.")
     body = urlencode({"data": overpass_query(kind, city)}).encode()
     try:
-        status, _, raw = request_document(OVERPASS, data=body, max_bytes=1_500_000, timeout=35)
+        status, ctype, raw = request_document(OVERPASS, data=body, max_bytes=1_500_000, timeout=40)
     except (OSError, http.client.HTTPException, DiscoveryError) as exc:
         _retry_after = time.monotonic() + 30
         raise SourceUnavailable("Business source unavailable. Wait at least 30 seconds before retrying.") from exc
-    if status != 200:
-        _retry_after = time.monotonic() + 30
-        raise SourceUnavailable(f"Business source returned HTTP {status}. Wait at least 30 seconds before retrying.")
     try:
-        payload = json.loads(raw)
-        if not isinstance(payload, dict) or payload.get("remark") or not isinstance(payload.get("elements"), list):
-            raise ValueError("Incomplete source response")
-    except (ValueError, TypeError) as exc:
+        payload = response_payload(status, ctype, raw)
+    except SourceUnavailable as exc:
         _retry_after = time.monotonic() + 30
-        raise SourceUnavailable("Business source returned an incomplete response. Wait at least 30 seconds before retrying.") from exc
+        raise SourceUnavailable(str(exc) + " Wait at least 30 seconds before retrying.") from exc
     return osm_results(payload, city, kind, small), city, small, kind
 
 
@@ -377,7 +404,9 @@ def self_test():
     assert parse_query("Small hotels in mumbai") == ("hotel", "mumbai", True)
     assert parse_query("Find me small-scale software companies in Delhi") == ("software", "Delhi", True)
     assert parse_query("Hotels in Mumbai") == ("hotel", "Mumbai", False)
-    assert 'around:8000,26.8467,80.9462' in overpass_query(kind, city)
+    q = overpass_query(kind, city)
+    assert '[maxsize:' not in q and 'out tags 50;' in q and 'around:' not in q
+    assert 'nwr["amenity"="dentist"]["name"](' in q
     assert 'area.country' not in overpass_query("dentist", "Mumbai")
     assert 'around.centres:12000' in overpass_query(kind, "Pune")
     for bad in ['dental clinics in X";out;', 'unknown in Lucknow']:
@@ -412,6 +441,18 @@ def self_test():
             pass
         else:
             raise AssertionError("Blocked URL accepted")
+    for raw, expected in [
+        (b'{"elements":[],"remark":"runtime error: Query run out of memory"}', "memory limit"),
+        (b'{"elements":[],"remark":"runtime error: Query timed out"}', "timed out"),
+        (b'<html>Gateway</html>', "malformed JSON"),
+        (b'{"other":[]}', "without a result list"),
+    ]:
+        try:
+            response_payload(200, "application/json", raw)
+        except SourceUnavailable as exc:
+            assert expected in str(exc)
+        else:
+            raise AssertionError("Incomplete provider response accepted")
     # Simulate the reported 502 and verify subsequent clicks do not hit the provider.
     global request_document, _retry_after
     original = request_document
