@@ -30,6 +30,14 @@ const selectedCampaign=()=>{
 export function WorkspaceApp() {
   const [previewData] = useState(()=>window.location.pathname.replace(/\/$/,'')==='/preview'?makePreviewData():undefined);
   const [previewSelection,setPreviewSelection] = useState<string|null>(null);
+  const [sidebarCollapsed,setSidebarCollapsed] = useState(()=>{
+    try {return window.localStorage.getItem('vsph.sidebar.collapsed')==='true';}
+    catch {return false;}
+  });
+  useEffect(()=>{
+    try {window.localStorage.setItem('vsph.sidebar.collapsed',String(sidebarCollapsed));}
+    catch { /* Navigation still works if storage is unavailable. */ }
+  },[sidebarCollapsed]);
   const [surface, setSurface] = useState<Surface>(()=>previewData?'overview':view());
   const [compareOpen, setCompareOpen] = useState(false);
   const [campaignSkill,setCampaignSkill]=useState<DraftRequest|undefined>();
@@ -69,19 +77,24 @@ export function WorkspaceApp() {
       handler === 'synthetic_contact_research_v1' ? 'Contacts' :
       handler === 'synthetic_adaptive_research_v1' ? 'Investigation' : 'Audit'})
   };
-  return <div className="workspace-shell">
+  return <div className="workspace-shell" data-sidebar={sidebarCollapsed?'collapsed':'expanded'}>
     <a className="workspace-skip" href="#workspace-content">Skip to content</a>
     <aside className="workspace-sidebar">
-      <div className="workspace-brand"><strong>VSPH</strong><span>Lead Intelligence</span></div>
-      <nav className="workspace-nav" aria-label="Workspace navigation" ref={nav}>
+      <div className="workspace-brand">
+        <div className="workspace-brand-copy"><strong>VSPH</strong><span>Lead Intelligence</span></div>
+        <button type="button" className="workspace-toggle secondary" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="workspace-navigation" onClick={()=>setSidebarCollapsed(value=>!value)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path className="workspace-toggle-chevron" d="m16 9-3 3 3 3"/></svg>
+        </button>
+      </div>
+      <nav id="workspace-navigation" className="workspace-nav" aria-label="Workspace navigation" ref={nav}>
         {destinations.map(({id,label,path}) => <button key={id} data-view={id} className="secondary"
-          aria-label={'Workspace '+label} aria-current={surface === id ? 'page' : undefined}
+          aria-label={'Workspace '+label} title={sidebarCollapsed?label:undefined} aria-current={surface === id ? 'page' : undefined}
           onClick={() => {if(id==='campaigns') setCampaignSkill(undefined); navigate(id);}}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>
-          <span>{label}</span>
+          <span className="workspace-nav-label">{label}</span>
         </button>)}
       </nav>
-      <div className="workspace-sidebar-foot"><span aria-hidden="true"/>{previewData?'Preview workspace':'Local workspace'}</div>
+      <div className="workspace-sidebar-foot" title={sidebarCollapsed?(previewData?'Preview workspace':'Local workspace'):undefined}><span aria-hidden="true" className="workspace-status-dot"/><span className="workspace-foot-label">{previewData?'Preview workspace':'Local workspace'}</span></div>
     </aside>
     <div className="workspace-body">
       {surface!=='overview'&&<header className="workspace-topbar"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>}

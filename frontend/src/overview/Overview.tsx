@@ -82,11 +82,17 @@ function OverviewMetrics({data}: {data:OverviewData}) {
 }
 
 function EmptyWorkspace({onDiscover}: {onDiscover:()=>void}) {
-  return <section className="ov-first-use" aria-labelledby="ov-first-title">
+  return <section className="ov-first-use ov-first-centered" aria-labelledby="ov-first-title">
     <div className="ov-first-icon"><Icon name="search"/></div>
     <h2 id="ov-first-title">Start with your first discovery</h2>
     <p>Find businesses and uncover opportunities.</p>
+    <section className="ov-empty-total" aria-label="Business metrics"><strong className="overview-business-count">0</strong><span>businesses discovered</span></section>
     <button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>
+    <ol className="ov-first-steps" aria-label="Discovery workflow">
+      <li><span className="ov-step-icon"><Icon name="search"/></span><span>Find businesses</span></li>
+      <li><span className="ov-step-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l4 4v14H6V3zM14 3v5h4M9 12h6M9 16h6"/></svg></span><span>Collect evidence</span></li>
+      <li><span className="ov-step-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span><span>Review opportunities</span></li>
+    </ol>
   </section>;
 }
 
@@ -187,7 +193,7 @@ export function Overview({onDiscover,onOperations,onCompany,onRun,previewData}: 
     {!current&&<div className="ov-loading" role="status"><span>Loading overview…</span><div/><div/></div>}
     {current&&'error' in current&&<section className="ov-first-use"><h2>Overview unavailable</h2><p role="alert">The workspace could not be loaded. Try refreshing the data.</p><button className="ov-secondary" onClick={refresh}>Retry</button></section>}
     {data&&<>
-      {empty?<><section className="ov-empty-total" aria-label="Business metrics"><span>Businesses</span><strong className="overview-business-count">0</strong></section><EmptyWorkspace onDiscover={onDiscover}/></>:<><OverviewMetrics data={data}/><Analytics data={data}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} onOperations={onOperations}/></>}
+      {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><OverviewMetrics data={data}/><Analytics data={data}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} onOperations={onOperations}/></>}
       <footer className="ov-footer">{!empty&&<span>{previewData?'Sample date':'Updated'} <Timestamp value={data.as_of}/></span>}<details><summary>{previewData?'About fictional data':'Recorded / synthetic data'}</summary><p>{previewData?'Illustrative values and invented businesses for design evaluation only. No database reads or writes are performed by this preview.':'All stored workspace records. Recorded synthetic evidence is not verified real-world information. Counts reflect the aggregate snapshot; details and reviews are separate reads that may differ during concurrent writes.'}</p>{!previewData&&!empty&&<p>Details: <Timestamp value={data.details_read_at}/> · Reviews: <Timestamp value={data.qualification.read_at}/>.</p>}</details></footer>
     </>}
   </main>;
