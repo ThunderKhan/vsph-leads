@@ -5,6 +5,7 @@
     "dev": "uv run --locked --extra test python prototypes/live-leads-demo/server.py",
     "build": "npm --prefix frontend run build",
     "test:dev": "npm --prefix frontend run test:dev",
-    "dev:app": "node frontend/dev.mjs"
+    "dev:app": "node frontend/dev.mjs",
+    "search:probe": "uv run --locked --extra test python prototypes/live-leads-demo/groq_search.py"
   }
 }
