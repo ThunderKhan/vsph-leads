@@ -142,9 +142,9 @@ function Analytics({data,onFilter,onFailures,onOperations}: {data:OverviewData;o
     <div className="ov-hero-grid">
       <section className="ov-trend" aria-labelledby="ov-trend-title">
         <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-trend-title">Workspace activity</h2><MetricInfo label="About workspace activity">Historical observations and attempts, not new acquisitions or completed sales. UTC days; today is partial. The API supplies 30 days only.</MetricInfo></div>
-          {days&&<div className="ov-period" role="group" aria-label="Activity period">{([7,30] as const).map(value=><button key={value} aria-pressed={period===value} onClick={()=>setPeriod(value)}>{value} days</button>)}</div>}
+          {days&&<GlidingControl<Period> className="ov-period" label="Activity period" value={period} options={[[7,'7 days'],[30,'30 days']]} onChange={setPeriod}/>}
         </div>
-        {days?<><div className="ov-mode" role="group" aria-label="Activity metric">{(['discovery','audit'] as const).map(value=><button key={value} aria-pressed={mode===value} onClick={()=>setMode(value)}>{value==='discovery'?'Discovery':'Audit attempts'}</button>)}</div><ActivityChart key={period+'-'+mode} days={days} mode={mode}/></>:<p className="ov-inline-empty">Historical activity unavailable.</p>}
+        {days?<><GlidingControl<ActivityMode> className="ov-mode" label="Activity metric" value={mode} options={[['discovery','Discovery'],['audit','Audit attempts']]} onChange={setMode}/><ActivityChart key={period+'-'+mode} days={days} mode={mode}/></>:<p className="ov-inline-empty">Historical activity unavailable.</p>}
       </section>
       <aside className="ov-attention ov-action-center" aria-labelledby="ov-attention-title">
         <h2 id="ov-attention-title">Action center</h2>
@@ -160,7 +160,7 @@ function Analytics({data,onFilter,onFailures,onOperations}: {data:OverviewData;o
 
 const leadFilters = [['all','All'],['pending','Pending'],['approved','Approved'],['gaps','Evidence gaps'],['recent','Recent']] as const;
 
-function LeadFilterTabs({filter,onChange}: {filter:LeadFilter;onChange:(filter:LeadFilter)=>void}) {
+function GlidingControl<T extends string|number|boolean>({value,options,onChange,label,className='ov-filter'}: {value:T;options:readonly (readonly [T,string])[];onChange:(value:T)=>void;label:string;className?:string}) {
   const groupRef=useRef<HTMLDivElement>(null);
   const indicatorRef=useRef<HTMLSpanElement>(null);
   useLayoutEffect(()=>{
@@ -176,14 +176,15 @@ function LeadFilterTabs({filter,onChange}: {filter:LeadFilter;onChange:(filter:L
     };
     place();
     // The label widths and wrapped rows may change after resizing or collapsing the sidebar.
+    if(typeof ResizeObserver==='undefined')return;
     const observer=new ResizeObserver(place);
     observer.observe(group);
     group.querySelectorAll('button').forEach(button=>observer.observe(button));
     return ()=>observer.disconnect();
-  },[filter]);
-  return <div className="ov-filter ov-gliding-filter" ref={groupRef} role="group" aria-label="Filter available businesses">
+  },[value]);
+  return <div className={className+' ov-gliding-filter'} ref={groupRef} role="group" aria-label={label}>
     <span className="ov-filter-indicator" ref={indicatorRef} aria-hidden="true"/>
-    {leadFilters.map(([value,label])=><button key={value} aria-pressed={filter===value} onClick={()=>onChange(value)}>{label}</button>)}
+    {options.map(([option,text])=><button type="button" key={String(option)} aria-pressed={value===option} onClick={()=>{if(value!==option)onChange(option);}}>{text}</button>)}
   </div>;
 }
 
@@ -229,7 +230,7 @@ function BusinessReports({data,onCompany,filter,setFilter,query,setQuery}: {data
   return <section className="ov-records ov-unified" aria-labelledby="ov-opportunities-title">
     <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-opportunities-title" tabIndex={-1}>Opportunity intelligence</h2><MetricInfo label="About qualification scores">Ranked assessments and recent businesses only. Scores are provisional rubric intervals, not sale probabilities. Multiple distinct opportunities for one business remain separate.</MetricInfo></div><small>{filtered.length} of {rows.length} available records</small></div>
     <div className="ov-lead-controls">
-      <LeadFilterTabs filter={filter} onChange={value=>{if(value!==filter){setFilter(value);setSelected(null);}}}/>
+      <GlidingControl<LeadFilter> label="Filter available businesses" value={filter} options={leadFilters} onChange={value=>{setFilter(value);setSelected(null);}}/>
       <div className="ov-table-tools"><input aria-label="Search available records" placeholder="Search businesses" value={query} onChange={event=>{setQuery(event.target.value);setSelected(null);}}/><select aria-label="Sort available records" value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="rank">Ranked first</option><option value="name">Business name</option><option value="score">Score lower bound</option></select></div>
     </div>
     <div className="ov-table-scroll ov-stable-records" ref={recordsRef} style={{blockSize:Math.max(3,Math.min(8,rows.length))*58+40}} role="region" aria-label="Opportunity intelligence table" tabIndex={0}>
@@ -268,7 +269,7 @@ function OperationalDetails({data,onCompany,onRun,failedRequest}: {data:Overview
   return <section className="ov-operations" aria-label="Operations">
     <details className="overview-diagnostics" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
       <summary id="ov-operations-summary"><Icon name="chevron"/>Recent runs and next actions</summary>
-      {open&&<div className="ov-operations-content"><div className="ov-filter" role="group" aria-label="Research filter"><button aria-pressed={!failedOnly} onClick={()=>setFailedOnly(false)}>All recent runs</button><button aria-pressed={failedOnly} onClick={()=>setFailedOnly(true)}>Failed runs</button></div>{failedOnly&&<p>{terminalRuns.length} of {m.runs.failed} failed runs in the recent snapshot. Open Operations for broader research history.</p>}
+      {open&&<div className="ov-operations-content"><GlidingControl<boolean> label="Research filter" value={failedOnly} options={[[false,'All recent runs'],[true,'Failed runs']]} onChange={setFailedOnly}/>{failedOnly&&<p>{terminalRuns.length} of {m.runs.failed} failed runs in the recent snapshot. Open Operations for broader research history.</p>}
         {!failedOnly&&data.active_runs.length>0&&<section><h3>Active runs</h3><RunList runs={data.active_runs} onRun={onRun}/></section>}
         {terminalRuns.length>0&&<section><h3>{failedOnly?'Recent failed runs':'Recent terminal runs'}</h3><RunList runs={terminalRuns} onRun={onRun}/></section>}
         {failedOnly&&!terminalRuns.length?<p>No failed runs in this recent snapshot.</p>:!data.active_runs.length&&!data.recent_terminal_runs.length&&<p>No recorded runs.</p>}

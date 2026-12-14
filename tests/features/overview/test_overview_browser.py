@@ -291,6 +291,32 @@ def test_empty_overview_real_workspace(tmp_path):
                     page.screenshot(path=str(tmp_path/f'overview-scenario-{scenario}.png'),full_page=True)
                 page.goto(base+'/preview')
                 page.set_viewport_size({'width':1280,'height':720})
+                def expect_glide(group_name, label):
+                    group = page.get_by_role('group',name=group_name,exact=True)
+                    expect(group.get_by_role('button',name=label,exact=True)).to_have_attribute('aria-pressed','true')
+                    page.wait_for_function("""name => {
+                        const group = document.querySelector('.ov-gliding-filter[aria-label="'+name+'"]');
+                        if (!group) return false;
+                        const indicator = group.querySelector('.ov-filter-indicator').getBoundingClientRect();
+                        const active = group.querySelector('[aria-pressed=true]').getBoundingClientRect();
+                        return Math.abs(indicator.x-active.x)<1.5 && Math.abs(indicator.y-active.y)<1.5 && Math.abs(indicator.width-active.width)<1.5 && Math.abs(indicator.height-active.height)<1.5;
+                    }""",arg=group_name)
+
+                for group_name, labels in (('Activity period',('7 days','30 days')),('Activity metric',('Audit attempts','Discovery'))):
+                    group = page.get_by_role('group',name=group_name,exact=True)
+                    expect(group.locator('.ov-filter-indicator')).to_have_css('transition-duration','0.24s, 0.24s, 0.24s')
+                    for label in labels:
+                        group.get_by_role('button',name=label,exact=True).click()
+                        expect_glide(group_name,label)
+                page.emulate_media(reduced_motion='reduce')
+                for group_name, label in (('Activity period','7 days'),('Activity metric','Audit attempts')):
+                    group = page.get_by_role('group',name=group_name,exact=True)
+                    group.get_by_role('button',name=label,exact=True).click()
+                    expect_glide(group_name,label)
+                    expect(group.locator('.ov-filter-indicator')).to_have_css('transition-duration','0s')
+                page.emulate_media(reduced_motion='no-preference')
+                page.get_by_role('button',name='30 days',exact=True).click()
+                page.get_by_role('button',name='Discovery',exact=True).click()
                 filters = page.get_by_role('group',name='Filter available businesses')
                 filters.evaluate("(el) => el.scrollIntoView({block:'center',behavior:'instant'})")
                 region = page.get_by_role('region',name='Opportunity intelligence table')
@@ -299,12 +325,7 @@ def test_empty_overview_real_workspace(tmp_path):
                 for label in ('Pending','Approved','Evidence gaps','Recent','All'):
                     filters.get_by_role('button',name=label,exact=True).click()
                     expect(filters.get_by_role('button',name=label,exact=True)).to_have_attribute('aria-pressed','true')
-                    page.wait_for_function("""() => {
-                        const group = document.querySelector('.ov-gliding-filter');
-                        const indicator = group.querySelector('.ov-filter-indicator').getBoundingClientRect();
-                        const active = group.querySelector('[aria-pressed=true]').getBoundingClientRect();
-                        return Math.abs(indicator.x-active.x)<1.5 && Math.abs(indicator.y-active.y)<1.5 && Math.abs(indicator.width-active.width)<1.5;
-                    }""")
+                    expect_glide('Filter available businesses',label)
                     assert abs(region.evaluate('(el) => el.getBoundingClientRect().height') - initial_height) < 1
                     assert abs(page.evaluate('window.scrollY') - initial_scroll) <= 2
                 page.emulate_media(reduced_motion='reduce')
@@ -328,6 +349,9 @@ def test_empty_overview_real_workspace(tmp_path):
                 expect(page.locator('.ov-unified tbody tr').first.get_by_role('button',name='Blue Finch Accounting',exact=True)).to_be_visible()
                 page.get_by_role('button',name='Inspect failed research',exact=False).click()
                 expect(page.get_by_role('heading',name='Recent failed runs')).to_be_visible()
+                expect_glide('Research filter','Failed runs')
+                page.get_by_role('group',name='Research filter').get_by_role('button',name='All recent runs',exact=True).click()
+                expect_glide('Research filter','All recent runs')
                 assert not requests
                 page.get_by_role('link',name='Exit preview').click()
                 expect(page.locator('.overview-business-count')).to_have_text('0')

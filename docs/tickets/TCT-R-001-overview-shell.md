@@ -120,3 +120,7 @@ Follow-up source review: action center controls expose their counts to assistive
 ### Filter interaction refinement
 
 Owner reported window jumps when selecting All/Pending/Approved/Evidence gaps/Recent. Source inspection identified variable results height and explicit instant Action Center scroll. Implemented measured shared indicator, stable bounded table viewport and fixed columns, short interruptible content feedback, and intentional smooth section navigation with reduced-motion fallback. Added Playwright assertions for indicator geometry, constant result viewport height, document scroll stability and reduced-motion behavior. No new dependencies or backend changes. Browser motion capture and runtime tests pending; do not claim measured smoothness before local verification.
+
+### Consistent gliding controls
+
+Owner approved the opportunity filter and requested the same motion for the 7/30-day and Discovery/Audit selectors. Generalized the existing indicator into a typed shared control, also reused for recent/failed research. Preserve existing data and native pressed-state semantics; no dependency or backend change. Browser assertions now scope indicator geometry by group and cover period, metric, research and reduced motion. Source changes committed; runtime and rendered motion verification pending.
