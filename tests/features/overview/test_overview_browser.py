@@ -290,6 +290,29 @@ def test_empty_overview_real_workspace(tmp_path):
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), scenario
                     page.screenshot(path=str(tmp_path/f'overview-scenario-{scenario}.png'),full_page=True)
                 page.goto(base+'/preview')
+                page.set_viewport_size({'width':1280,'height':720})
+                filters = page.get_by_role('group',name='Filter available businesses')
+                filters.evaluate("(el) => el.scrollIntoView({block:'center',behavior:'instant'})")
+                region = page.get_by_role('region',name='Opportunity intelligence table')
+                initial_height = region.evaluate('(el) => el.getBoundingClientRect().height')
+                initial_scroll = page.evaluate('window.scrollY')
+                for label in ('Pending','Approved','Evidence gaps','Recent','All'):
+                    filters.get_by_role('button',name=label,exact=True).click()
+                    expect(filters.get_by_role('button',name=label,exact=True)).to_have_attribute('aria-pressed','true')
+                    page.wait_for_function("""() => {
+                        const group = document.querySelector('.ov-gliding-filter');
+                        const indicator = group.querySelector('.ov-filter-indicator').getBoundingClientRect();
+                        const active = group.querySelector('[aria-pressed=true]').getBoundingClientRect();
+                        return Math.abs(indicator.x-active.x)<1.5 && Math.abs(indicator.y-active.y)<1.5 && Math.abs(indicator.width-active.width)<1.5;
+                    }""")
+                    assert abs(region.evaluate('(el) => el.getBoundingClientRect().height') - initial_height) < 1
+                    assert abs(page.evaluate('window.scrollY') - initial_scroll) <= 2
+                page.emulate_media(reduced_motion='reduce')
+                filters.get_by_role('button',name='Approved',exact=True).click()
+                expect(filters.locator('.ov-filter-indicator')).to_have_css('transition-duration','0s')
+                filters.get_by_role('button',name='All',exact=True).click()
+                page.emulate_media(reduced_motion='no-preference')
+                page.set_viewport_size({'width':1440,'height':900})
                 page.get_by_role('textbox',name='Search available records').fill('no matching record')
                 expect(page.get_by_text('No matching available records.')).to_be_visible()
                 page.get_by_role('button',name='Investigate evidence gaps',exact=False).click()

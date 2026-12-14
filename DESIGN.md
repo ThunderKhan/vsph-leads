@@ -168,3 +168,7 @@ The supplied video methods inform the extension: tonal variations of brand blue,
 ### Palette contrast verification (sRGB token pairs)
 
 Calculated WCAG relative luminance ratios: navy/white 14.87, core blue/white 5.45, core blue/selected tint 4.72, core blue/pale tint 5.13, muted/pale tint 6.45, cyan/white 4.73, green/green tint 5.74, amber/amber tint 6.47, rose/rose tint 6.68, rose/action surface 7.09, amber/action surface 6.63. Light blue/white 2.09 fails normal text; use the darker cyan outline for the partial audit bar. These are token-pair calculations, not a rendered accessibility audit.
+
+### Filter motion and scroll continuity
+
+The opportunity filter uses a single blue-tinted selection indicator that glides between the measured button bounds (240ms ease-out), including wrapped layouts. The result body receives a short 180ms transition only for changed filters. Preserve a stable, keyboard-focusable table viewport sized from the available unfiltered records (3–8 visible-row target, capped by viewport height), with sticky headers and fixed column widths, so a shorter result set cannot clamp the document scroll position. Only the table's internal vertical scroll resets. Action Center section navigation uses native smooth scrolling; reduced-motion users receive immediate state changes and scrolling. No animation library or continuous effects. Verify at narrow/wide widths, fast repeated selections, keyboard and reduced motion.

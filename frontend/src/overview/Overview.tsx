@@ -1,4 +1,4 @@
-import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {activeCount, attemptCount, getOverview, terminalCount, type Action, type CompanySummary, type DailyActivity, type OverviewData, type OpportunitySummary, type RunHandler, type RunSummary} from './api';
 import './overview.css';
 import {Icon, IconPaths} from '../ui/Icon';
@@ -158,10 +158,53 @@ function Analytics({data,onFilter,onFailures,onOperations}: {data:OverviewData;o
   </>;
 }
 
+const leadFilters = [['all','All'],['pending','Pending'],['approved','Approved'],['gaps','Evidence gaps'],['recent','Recent']] as const;
+
+function LeadFilterTabs({filter,onChange}: {filter:LeadFilter;onChange:(filter:LeadFilter)=>void}) {
+  const groupRef=useRef<HTMLDivElement>(null);
+  const indicatorRef=useRef<HTMLSpanElement>(null);
+  useLayoutEffect(()=>{
+    const group=groupRef.current,indicator=indicatorRef.current;
+    if(!group||!indicator)return;
+    const place=()=>{
+      const active=group.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+      if(!active)return;
+      indicator.style.transform='translate3d('+active.offsetLeft+'px,'+active.offsetTop+'px,0)';
+      indicator.style.width=active.offsetWidth+'px';
+      indicator.style.height=active.offsetHeight+'px';
+      group.dataset.indicatorReady='true';
+    };
+    place();
+    // The label widths and wrapped rows may change after resizing or collapsing the sidebar.
+    const observer=new ResizeObserver(place);
+    observer.observe(group);
+    group.querySelectorAll('button').forEach(button=>observer.observe(button));
+    return ()=>observer.disconnect();
+  },[filter]);
+  return <div className="ov-filter ov-gliding-filter" ref={groupRef} role="group" aria-label="Filter available businesses">
+    <span className="ov-filter-indicator" ref={indicatorRef} aria-hidden="true"/>
+    {leadFilters.map(([value,label])=><button key={value} aria-pressed={filter===value} onClick={()=>onChange(value)}>{label}</button>)}
+  </div>;
+}
+
 type LeadRow={key:string;companyId:string;company?:CompanySummary;opportunity?:OpportunitySummary;evidence:boolean|null;name:string};
 function BusinessReports({data,onCompany,filter,setFilter,query,setQuery}: {data:OverviewData;onCompany:OverviewNavigation['onCompany'];filter:LeadFilter;setFilter:(filter:LeadFilter)=>void;query:string;setQuery:(query:string)=>void}) {
   const [sort,setSort]=useState<'rank'|'name'|'score'>('rank');
   const [selected,setSelected]=useState<string|null>(null);
+  const recordsRef=useRef<HTMLDivElement>(null);
+  const previousFilter=useRef(filter);
+  useLayoutEffect(()=>{
+    if(previousFilter.current===filter)return;
+    previousFilter.current=filter;
+    const records=recordsRef.current;
+    if(!records)return;
+    // Keep the document position unchanged. Only the bounded table viewport resets.
+    records.scrollTop=0;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const content=records.querySelector<HTMLElement>('.ov-table-empty')??records.querySelector<HTMLElement>('tbody');
+    const animation=content?.animate?.([{opacity:.72,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.16,1,.3,1)'});
+    return ()=>animation?.cancel();
+  },[filter]);
   const rows=useMemo<LeadRow[]>(()=>{
     const recent=new Map(data.recent_companies.map(company=>[company.id,company]));
     const rankedIds=new Set(data.qualification.ranked.map(item=>item.company_id));
@@ -186,10 +229,10 @@ function BusinessReports({data,onCompany,filter,setFilter,query,setQuery}: {data
   return <section className="ov-records ov-unified" aria-labelledby="ov-opportunities-title">
     <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-opportunities-title" tabIndex={-1}>Opportunity intelligence</h2><MetricInfo label="About qualification scores">Ranked assessments and recent businesses only. Scores are provisional rubric intervals, not sale probabilities. Multiple distinct opportunities for one business remain separate.</MetricInfo></div><small>{filtered.length} of {rows.length} available records</small></div>
     <div className="ov-lead-controls">
-      <div className="ov-filter" role="group" aria-label="Filter available businesses">{([['all','All'],['pending','Pending'],['approved','Approved'],['gaps','Evidence gaps'],['recent','Recent']] as const).map(([value,label])=><button key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setSelected(null);}}>{label}</button>)}</div>
+      <LeadFilterTabs filter={filter} onChange={value=>{if(value!==filter){setFilter(value);setSelected(null);}}}/>
       <div className="ov-table-tools"><input aria-label="Search available records" placeholder="Search businesses" value={query} onChange={event=>{setQuery(event.target.value);setSelected(null);}}/><select aria-label="Sort available records" value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="rank">Ranked first</option><option value="name">Business name</option><option value="score">Score lower bound</option></select></div>
     </div>
-    <div className="ov-table-scroll" role="region" aria-label="Opportunity intelligence table" tabIndex={0}>
+    <div className="ov-table-scroll ov-stable-records" ref={recordsRef} style={{blockSize:Math.max(3,Math.min(8,rows.length))*58+40}} role="region" aria-label="Opportunity intelligence table" tabIndex={0}>
       <table><thead><tr>{['Business','Qualification','Evidence','Review status','Score interval','Last activity',''].map((label,i)=><th scope="col" key={i}>{label||'Actions'}</th>)}</tr></thead><tbody>
       {filtered.map(row=>{
         const item=row.opportunity,company=row.company;
@@ -242,7 +285,7 @@ export function Overview({onDiscover,onOperations,onCompany,onRun,previewData,pr
   const [query,setQuery]=useState('');
   const [failedRequest,setFailedRequest]=useState(0);
   const [previewRecovered,setPreviewRecovered]=useState(false);
-  const focusSection=(id:string)=>{const element=document.getElementById(id);element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:'auto'});};
+  const focusSection=(id:string)=>{const element=document.getElementById(id);element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
   const selectFilter=(next:LeadFilter)=>{setQuery('');setFilter(next);focusSection('ov-opportunities-title');};
   const inspectFailures=()=>{setFailedRequest(n=>n+1);focusSection('ov-operations-summary');};
   const [lastData,setLastData] = useState<OverviewData|null>(null);
