@@ -148,9 +148,9 @@ function Analytics({data,onFilter,onFailures,onOperations}: {data:OverviewData;o
       </section>
       <aside className="ov-attention ov-action-center" aria-labelledby="ov-attention-title">
         <h2 id="ov-attention-title">Action center</h2>
-        <button className="ov-action" onClick={()=>onFilter('pending')}><span><strong>Review opportunities</strong><small>Opportunities awaiting review</small></span><b className="ov-action-blue">{formatNumber(data.qualification.pending_review)}</b><Icon name="chevron"/></button>
-        <button className="ov-action" onClick={()=>onFilter('gaps')}><span><strong>Investigate evidence gaps</strong><small>Businesses without captured evidence</small></span><b className="ov-action-amber">{formatNumber(m.companies_without_audit_evidence)}</b><Icon name="chevron"/></button>
-        <button className="ov-action" onClick={onFailures}><span><strong>Inspect failed research</strong><small>Recorded failed runs</small></span><b className={m.runs.failed?'ov-action-rose':''}>{formatNumber(m.runs.failed)}</b><Icon name="chevron"/></button>
+        <button className="ov-action" aria-label={'Review opportunities, '+formatNumber(data.qualification.pending_review)+' pending'} onClick={()=>onFilter('pending')}><span><strong>Review opportunities</strong><small>Opportunities awaiting review</small></span><b className="ov-action-blue">{formatNumber(data.qualification.pending_review)}</b><Icon name="chevron"/></button>
+        <button className="ov-action" aria-label={'Investigate evidence gaps, '+formatNumber(m.companies_without_audit_evidence)+' businesses'} onClick={()=>onFilter('gaps')}><span><strong>Investigate evidence gaps</strong><small>Businesses without captured evidence</small></span><b className="ov-action-amber">{formatNumber(m.companies_without_audit_evidence)}</b><Icon name="chevron"/></button>
+        <button className="ov-action" aria-label={'Inspect failed research, '+formatNumber(m.runs.failed)+' failed runs'} onClick={onFailures}><span><strong>Inspect failed research</strong><small>Recorded failed runs</small></span><b className={m.runs.failed?'ov-action-rose':''}>{formatNumber(m.runs.failed)}</b><Icon name="chevron"/></button>
         <small>Actions show the available dashboard records.</small>
         <button className="ov-text-button" onClick={onOperations}>Open Operations <Icon name="arrow"/></button>
       </aside>
@@ -159,8 +159,7 @@ function Analytics({data,onFilter,onFailures,onOperations}: {data:OverviewData;o
 }
 
 type LeadRow={key:string;companyId:string;company?:CompanySummary;opportunity?:OpportunitySummary;evidence:boolean|null;name:string};
-function BusinessReports({data,onCompany,filter,setFilter}: {data:OverviewData;onCompany:OverviewNavigation['onCompany'];filter:LeadFilter;setFilter:(filter:LeadFilter)=>void}) {
-  const [query,setQuery]=useState('');
+function BusinessReports({data,onCompany,filter,setFilter,query,setQuery}: {data:OverviewData;onCompany:OverviewNavigation['onCompany'];filter:LeadFilter;setFilter:(filter:LeadFilter)=>void;query:string;setQuery:(query:string)=>void}) {
   const [sort,setSort]=useState<'rank'|'name'|'score'>('rank');
   const [selected,setSelected]=useState<string|null>(null);
   const rows=useMemo<LeadRow[]>(()=>{
@@ -169,7 +168,7 @@ function BusinessReports({data,onCompany,filter,setFilter}: {data:OverviewData;o
     const ranked=data.qualification.ranked.map(opportunity=>{
       const company=recent.get(opportunity.company_id);
       return {key:'opportunity-'+opportunity.company_id+'-'+opportunity.id,companyId:opportunity.company_id,company,opportunity,
-        evidence:opportunity.has_captured_audit_evidence??company?.has_captured_audit_evidence??null,
+        evidence:opportunity.has_captured_audit_evidence===undefined?company?.has_captured_audit_evidence??null:opportunity.has_captured_audit_evidence,
         name:opportunity.business_name??(company?companyName(company):'Unknown business')};
     });
     const unranked=data.recent_companies.filter(company=>!rankedIds.has(company.id)).map(company=>({key:'company-'+company.id,companyId:company.id,company,evidence:company.has_captured_audit_evidence,name:companyName(company)}));
@@ -229,7 +228,7 @@ function OperationalDetails({data,onCompany,onRun,failedRequest}: {data:Overview
       {open&&<div className="ov-operations-content"><div className="ov-filter" role="group" aria-label="Research filter"><button aria-pressed={!failedOnly} onClick={()=>setFailedOnly(false)}>All recent runs</button><button aria-pressed={failedOnly} onClick={()=>setFailedOnly(true)}>Failed runs</button></div>{failedOnly&&<p>{terminalRuns.length} of {m.runs.failed} failed runs in the recent snapshot. Open Operations for broader research history.</p>}
         {!failedOnly&&data.active_runs.length>0&&<section><h3>Active runs</h3><RunList runs={data.active_runs} onRun={onRun}/></section>}
         {terminalRuns.length>0&&<section><h3>{failedOnly?'Recent failed runs':'Recent terminal runs'}</h3><RunList runs={terminalRuns} onRun={onRun}/></section>}
-        {!data.active_runs.length&&!data.recent_terminal_runs.length&&<p>No recorded runs.</p>}
+        {failedOnly&&!terminalRuns.length?<p>No failed runs in this recent snapshot.</p>:!data.active_runs.length&&!data.recent_terminal_runs.length&&<p>No recorded runs.</p>}
         {!failedOnly&&actions.length>0&&<section><h3>Next actions</h3><ul className="ov-opportunities">{actions.map(c=>c.next_action&&<li key={c.id}><div><strong>{companyName(c)}</strong><small>{actionNames[c.next_action]}</small></div><button className="ov-text-button" onClick={()=>onCompany(c.id,c.next_action?actionSections[c.next_action]:'Overview')}>Inspect</button></li>)}</ul></section>}
         <section><h3>Audit status</h3><dl className="ov-data-list">{([['HTTP',m.http],['Browser',m.browser]] as const).map(([label,counts])=><div key={label}><dt>{label} · {attemptCount(counts)} attempts</dt><dd>{counts.completed} completed · {counts.partial} partial · {counts.blocked} blocked · {counts.error} errors</dd></div>)}</dl></section>
       </div>}
@@ -240,10 +239,11 @@ function OperationalDetails({data,onCompany,onRun,failedRequest}: {data:Overview
 export function Overview({onDiscover,onOperations,onCompany,onRun,previewData,previewScenario='normal'}: OverviewNavigation & {previewData?:OverviewData;previewScenario?:PreviewScenario}) {
   const [revision,setRevision] = useState(0);
   const [filter,setFilter]=useState<LeadFilter>('all');
+  const [query,setQuery]=useState('');
   const [failedRequest,setFailedRequest]=useState(0);
   const [previewRecovered,setPreviewRecovered]=useState(false);
   const focusSection=(id:string)=>{const element=document.getElementById(id);element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:'auto'});};
-  const selectFilter=(next:LeadFilter)=>{setFilter(next);focusSection('ov-opportunities-title');};
+  const selectFilter=(next:LeadFilter)=>{setQuery('');setFilter(next);focusSection('ov-opportunities-title');};
   const inspectFailures=()=>{setFailedRequest(n=>n+1);focusSection('ov-operations-summary');};
   const [lastData,setLastData] = useState<OverviewData|null>(null);
   const [result,setResult] = useState<{revision:number;data:OverviewData}|{revision:number;error:true}|null>(null);
@@ -254,7 +254,7 @@ export function Overview({onDiscover,onOperations,onCompany,onRun,previewData,pr
     return ()=>controller.abort();
   },[revision,previewData]);
   const simulated=previewData&&!previewRecovered?previewScenario:'normal';
-  const current = previewData?(simulated==='loading'?null:simulated==='error'||simulated==='stale'?{revision,error:true as const}:{revision,data:previewData}):result?.revision===revision?result:null;
+  const current: {revision:number;data:OverviewData}|{revision:number;error:true}|null = previewData?(simulated==='loading'?null:simulated==='error'||simulated==='stale'?{revision,error:true as const}:{revision,data:previewData}):result?.revision===revision?result:null;
   const data = current&&'data' in current?current.data:simulated==='stale'?previewData??null:lastData;
   const stale = !!(current&&'error' in current&&data);
   const empty = data?.metrics.businesses===0;
@@ -265,7 +265,7 @@ export function Overview({onDiscover,onOperations,onCompany,onRun,previewData,pr
     {!current&&!data&&<div className="ov-loading ov-loading-layout" role="status"><span>Loading overview…</span><div className="ov-skeleton-kpis"/><div className="ov-skeleton-chart"/><div className="ov-skeleton-table"/></div>}
     {current&&'error' in current&&<section className="ov-refresh-error" role="alert"><div><h2>{stale?'Refresh failed':'Overview unavailable'}</h2><p>{stale?'Showing the last successful snapshot.':'The workspace could not be loaded.'}</p></div><button className="ov-secondary" onClick={refresh}>Retry</button></section>}
     {data&&<>
-      {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><Analytics data={data} onFilter={selectFilter} onFailures={inspectFailures} onOperations={onOperations}/><BusinessReports data={data} onCompany={onCompany} filter={filter} setFilter={setFilter}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} failedRequest={failedRequest}/></>}
+      {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><Analytics data={data} onFilter={selectFilter} onFailures={inspectFailures} onOperations={onOperations}/><BusinessReports data={data} onCompany={onCompany} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} failedRequest={failedRequest}/></>}
     </>}
   </main>;
 }

@@ -164,3 +164,7 @@ The supplied video methods inform the extension: tonal variations of brand blue,
 - Preserve last snapshot during refresh and state-specific failure, loading and empty views. Hidden /preview supports normal, empty, large, error, loading, partial, stale and long-names; no API traffic or writes. Large is a display-scale fixture, not a populated database load test.
 - Motion thesis: chart and table feedback, selection continuity, bounded inspector reveal, coverage transition and existing interruptible sidebar. Reduced motion respected; no continuous decorative effects. Native keyboard chart inspection and controls remain accessible.
 - Performance budgets (targets only): p95 warm API <150ms; interaction processing <50ms; INP <200ms; CLS <0.01; near 60fps sidebar; zero preview API/third-party calls; zero unintended horizontal overflow. Measure on actual hardware with real database volumes. No 500x claim.
+
+### Palette contrast verification (sRGB token pairs)
+
+Calculated WCAG relative luminance ratios: navy/white 14.87, core blue/white 5.45, core blue/selected tint 4.72, core blue/pale tint 5.13, muted/pale tint 6.45, cyan/white 4.73, green/green tint 5.74, amber/amber tint 6.47, rose/rose tint 6.68, rose/action surface 7.09, amber/action surface 6.63. Light blue/white 2.09 fails normal text; use the darker cyan outline for the partial audit bar. These are token-pair calculations, not a rendered accessibility audit.
