@@ -98,3 +98,7 @@ Owner requested npm run dev, a localhost URL, and default Overview. Add guarded 
 ### Single-command development launcher
 
 Owner requested one terminal. Root and frontend npm run dev now supervise the existing Python backend and Vite, using the existing venv and dependencies, explicit port checks and HTTP readiness probes. Ctrl+C and service failure stop owned children; Windows cleanup targets the launched process tree only. No automatic initialization or migrations, no security policy changes. Backend code changes still require restarting. Windows runtime, HMR/proxy and shutdown verification pending; keep OPEN.
+
+### Branding refinement
+
+Owner requested SVG reconstruction of the supplied VSPH logo, removal of the small slogan, and symbol-only branding when the sidebar contracts. Added full and mark-only vector assets, shared-shell integration, favicon and browser assertions for both logo states. Lettering is a hand-drawn approximation adapted to navy for light backgrounds. No backend or dependency changes. Local visual and build verification pending.

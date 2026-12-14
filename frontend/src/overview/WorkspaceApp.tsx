@@ -83,7 +83,10 @@ export function WorkspaceApp() {
     <a className="workspace-skip" href="#workspace-content">Skip to content</a>
     <aside className="workspace-sidebar">
       <div className="workspace-brand">
-        <div className="workspace-brand-copy"><strong>VSPH</strong><span>Lead Intelligence</span></div>
+        <div className="workspace-brand-copy">
+          <img className="workspace-brand-full" src="/branding/vsph-logo.svg" alt="VSPH" width="154" height="58" />
+          <img className="workspace-brand-mark" src="/branding/vsph-mark.svg" alt="VSPH" width="36" height="38" />
+        </div>
         <button type="button" className="workspace-toggle secondary" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="workspace-navigation" onClick={()=>setSidebarCollapsed(value=>!value)}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path className="workspace-toggle-chevron" d="m16 9-3 3 3 3"/></svg>
         </button>

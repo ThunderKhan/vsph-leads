@@ -116,3 +116,7 @@ Owner requested a manually collapsible sidebar: 256px expanded / 72px icon rail 
 ### Discovery-led report composition
 
 One all-time business total anchors a 30-day observed-business chart; a secondary attention panel contains pending reviews, a real ranked-list disclosure, and research counts. Evidence coverage and audit attempts are separate compact reports. Recent businesses use domain-only display and snapshot-relative dates with exact UTC metadata. Empty first use uses a geometric discovery/evidence/review diagram and one CTA. Preserve previous data during refresh; failures explicitly identify stale data. Overview header is in document flow to avoid overlaying reports; shared sidebar remains sticky. Capture full-page screenshots from scroll origin. Motion uses bounded CSS feedback and reduced-motion paths, not new libraries. No font asset added; actual Inter availability must be verified locally.
+
+### VSPH vector branding
+
+Use the owner-supplied logo as the source for hand-reconstructed geometric SVG artwork in `frontend/public/branding`. Omit the original small slogan; adapt the original white lettering to VSPH navy for the light sidebar. The expanded state uses the full outlined wordmark and symbol, collapsed state uses the identical symbol only with a separate accessible expansion button; use the symbol as the favicon. No embedded raster, font dependency or external request. Maintain the existing sidebar widths and reduced-motion behavior.
