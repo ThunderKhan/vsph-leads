@@ -6,6 +6,7 @@ Demo branch only. From the repository root:
 uv sync --locked --extra test
 uv run --locked --extra test playwright install chromium
 $env:VSPH_DEMO_WEBSITE_RESEARCH = "1"
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm run dev
 ```
 
@@ -30,3 +31,5 @@ uv run --locked --extra test python prototypes/live-leads-demo/server.py --self-
 ```
 
 Source: https://dev.overpass-api.de/overpass-doc/en/preface/commons.html ; https://www.openstreetmap.org/copyright ; https://playwright.dev/python/docs/network . Live provider, browser sandbox and Windows runtime checks require owner execution. No existing app code, tickets, database or migrations changed; package.json changes demo launch command only.
+
+The demo and Groq probe now load the root `.env` using `uv run --env-file .env`. See `.env.example` for supported settings; never commit real credentials. Existing terminal environment variables override file values. The live discovery route still uses Overpass; see GROQ_SEARCH.md for the separate capability probe.

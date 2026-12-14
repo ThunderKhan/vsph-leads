@@ -2,10 +2,11 @@
 
 The user requested a research agent with web search and browser access, not city snapshot preparation or another paid search subscription. This probe uses the documented Groq GPT-OSS browser_search built-in tool, which runs on Groq's infrastructure (Exa-powered), not local Chromium. It needs the existing Groq key only, but free-plan access to this specific tool and quota must be verified. No promise of unlimited free commercial usage. No automatic paid fallback.
 
-On Windows PowerShell, confirm the key belongs to a Free-tier organization at https://console.groq.com/settings/billing, then:
+Copy the root `.env.example` to `.env` once (do not overwrite an existing file), edit locally, and enter your Groq key. Confirm the key belongs to a Free-tier organization at https://console.groq.com/settings/billing before changing `VSPH_GROQ_FREE_PLAN_CONFIRMED` to `1`. Never commit or share `.env`. Both demo npm commands load it with uv; existing process environment variables take precedence.
 
 ```powershell
-$env:VSPH_GROQ_FREE_PLAN_CONFIRMED = "1"
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 npm run search:probe -- --self-test
 npm run search:probe
 ```
