@@ -75,7 +75,7 @@ def test_campaign_operator_workflow_and_reconnect(tmp_path):
         try:
             page = context.new_page()
             page.on('pageerror', lambda error: errors.append(str(error)))
-            page.goto(base)
+            page.goto(base+'/?view=discover')
             page.get_by_role('button', name='Opportunity finder', exact=True).click()
             page.get_by_label('Research query (required)').fill('campaign demo')
             page.get_by_role('button', name='Preview effective plan').click()

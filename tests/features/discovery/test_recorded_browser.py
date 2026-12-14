@@ -39,7 +39,7 @@ def test_recorded_discovery_browser(tmp_path):
                 external, errors = [], []
                 page.on('request', lambda r: external.append(r.url) if not r.url.startswith(base + '/') else None)
                 page.on('pageerror', lambda e: errors.append(str(e)))
-                page.goto(base)
+                page.goto(base+'/?view=discover')
                 expect(page.get_by_text('No stored businesses yet')).to_be_visible()
                 run = page.get_by_role('button', name='Replay synthetic source')
                 run.focus(); page.keyboard.press('Enter')

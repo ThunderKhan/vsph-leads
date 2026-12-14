@@ -19,8 +19,11 @@ const destinations: {id: Surface; label: string; path: string}[] = [
   {id:'operations',label:'Operations',path:'M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M10 15v6'},
 ];
 const view = ():Surface => {
-  const value=new URL(window.location.href).searchParams.get('view');
-  return value==='overview'||value==='campaigns'||value==='knowledge'||value==='assistant'||value==='operations'?value:'discover';
+  const params=new URL(window.location.href).searchParams;
+  const value=params.get('view');
+  if(value==='overview'||value==='discover'||value==='campaigns'||value==='knowledge'||value==='assistant'||value==='operations')return value;
+  // Preserve bookmarked legacy Discover URLs while making a fresh visit Overview.
+  return ['q','offset','company','section','run'].some(key=>params.has(key))?'discover':'overview';
 };
 const selectedCampaign=()=>{
   const id=new URL(window.location.href).searchParams.get('campaign');
@@ -55,8 +58,7 @@ export function WorkspaceApp() {
       return;
     }
     const url = new URL(window.location.href);
-    if (next !== 'discover') url.searchParams.set('view',next);
-    else url.searchParams.delete('view');
+    url.searchParams.set('view',next);
     if (target) {
       setCompareOpen(false);
       url.searchParams.set('company', target.id);

@@ -58,7 +58,7 @@ def test_facet_compare_and_context(tmp_path):
                 page.on('request', lambda r: external.append(r.url) if not r.url.startswith(BASE + '/') else None)
                 page.on('request', lambda r: writes.append(r.url) if r.method == 'POST' else None)
                 page.on('pageerror', lambda e: errors.append(str(e)))
-                page.goto(BASE + '/')
+                page.goto(BASE+'/?view=discover')
                 expect(page.get_by_text('3 stored businesses', exact=True)).to_be_visible()
 
                 page.get_by_label('City').select_option('Sample City')

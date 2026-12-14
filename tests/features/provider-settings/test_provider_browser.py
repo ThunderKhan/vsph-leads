@@ -84,7 +84,7 @@ def test_settings_ui_explicit_mocked_preflight(tmp_path):
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base + '/') else route.abort())
                 page.on('dialog', lambda dialog: dialog.accept())
-                page.goto(base + '/')
+                page.goto(base+'/?view=discover')
                 button = page.get_by_role('button', name='Provider settings', exact=True)
                 button.click()
                 panel = page.get_by_role('region', name='Model provider settings')

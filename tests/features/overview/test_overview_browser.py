@@ -207,7 +207,8 @@ def test_empty_overview_real_workspace(tmp_path):
             browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None)
             try:
                 page = browser.new_page(viewport={'width':390,'height':844})
-                page.goto(base+'/?view=overview')
+                page.goto(base+'/')
+                expect(page.get_by_role('heading',name='Overview',exact=True)).to_be_visible()
                 expect(page.get_by_role('heading',name='Discover your next opportunity.')).to_be_visible()
                 expect(page.locator('.overview-business-count')).to_have_text('0')
                 expect(page.get_by_role('region',name='Business metrics')).to_be_visible()
