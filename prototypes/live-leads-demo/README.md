@@ -1,20 +1,32 @@
-# Live lead discovery demo (isolated)
+# Browser-based live lead demo
 
-Run from the repository root with Python 3.12+; no additional packages or database needed.
-
-PowerShell:
+Demo branch only. From the repository root:
 
 ```powershell
-$env:TAVILY_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Tavily API key" -AsSecureString)).Password
-$env:GROQ_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Groq API key" -AsSecureString)).Password
-python prototypes/live-leads-demo/server.py --self-test
-python prototypes/live-leads-demo/server.py
+uv sync --locked --extra test
+uv run --locked --extra test playwright install chromium
+$env:VSPH_DEMO_WEBSITE_RESEARCH = "1"
+npm run dev
 ```
 
-The commands work in Windows PowerShell 5.1 and newer. Do not commit keys. Open http://127.0.0.1:8877. Use only if source and model access, their terms and any charges are approved. Each explicit search can make one Tavily basic search and one Groq extraction call (no retries); 12 searches maximum per process. Query and public retrieved text are sent to the respective providers. No browser scraping, persistence, export, messaging, login or automated outreach. Use a permitted query, not confidential information. `GROQ_MODEL` optionally overrides the default model.
+Open http://127.0.0.1:8877. No Tavily or other search API key needed. Optional Groq key enables extraction of public decision-maker names/roles from corroborated homepage text. Set it in the current terminal only if approved:
 
-Results are source-backed candidates, not independently verified leads. Missing data stays unknown; links and values are checked against retrieved source text, but association and recency still need human review. Maps search links are navigation only, not Google Maps API data. LinkedIn/Instagram links are returned only when present in retrieved source evidence; no direct social platform access. No fake results or fixture fallback. API keys remain server-side; bind loopback only. Not a production source-policy approval.
+```powershell
+$env:GROQ_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Groq API key" -AsSecureString)).Password
+```
 
-Provider documentation: https://docs.tavily.com/documentation/api-reference/endpoint/search and https://console.groq.com/docs/structured-outputs.
+Without Groq, business/contact fields are extracted deterministically, and people remain unknown. Run the original application on this branch with `npm run dev:app`. Main is unchanged.
 
-Offline validation: `python prototypes/live-leads-demo/server.py --self-test`. Live provider, Windows and browser verification must be performed by the owner. Existing application, tickets and redesign are untouched.
+Supported queries use a category and a single Indian city: dental clinics, clinics, hospitals, restaurants, cafes, hotels, gyms, software companies, law firms, pharmacies, salons, bakeries. The public Overpass API finds named businesses within 12 km of an unambiguous mapped city/town centre; results are capped at 10, not exhaustive. OpenStreetMap attribution is displayed. No Nominatim, direct Google search/Maps scraping, or social login automation. Maps links are navigation only. OSM fields may be stale, missing or incorrect.
+
+Each explicitly submitted search makes at most one bounded Overpass query, then optionally checks up to four mapped business homepages. Browser receives static snapshots via a public-IP-pinned HTTP(S) transport, checks robots, does not follow redirects, and runs offline with page JS disabled and subrequests blocked. Dynamic sites, redirected URLs, uncorroborated identities and blocked sites may be skipped. Use only where site terms and organization policy permit; browser automation does not authorize scraping. No private contact guessing, no outreach, no storage, no silent fictional fallback. Public business contacts only; validate source associations manually. No independent source approval or production readiness inferred.
+
+Optional Groq sends query/public website text to its API, at most once per search. Use only if model processing and charges are approved. Maximum 12 searches per process.
+
+Offline checks (no external requests):
+
+```powershell
+uv run --locked --extra test python prototypes/live-leads-demo/server.py --self-test
+```
+
+Source: https://dev.overpass-api.de/overpass-doc/en/preface/commons.html ; https://www.openstreetmap.org/copyright ; https://playwright.dev/python/docs/network . Live provider, browser sandbox and Windows runtime checks require owner execution. No existing app code, tickets, database or migrations changed; package.json changes demo launch command only.

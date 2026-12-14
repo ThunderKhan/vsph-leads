@@ -1,5 +1,7 @@
 """Isolated, opt-in live discovery demo. No database, no production integration."""
 import argparse
+import http.client
+import browser_discovery as discovery
 import json
 import os
 import re
@@ -57,22 +59,6 @@ def url_ok(value):
     except ValueError:
         return False
 
-
-def search_sources(query, key):
-    payload = post("https://api.tavily.com/search", key, {
-        "query": query, "search_depth": "basic", "max_results": 12,
-        "include_raw_content": "text", "include_answer": False,
-        "include_images": False, "auto_parameters": False,
-    })
-    sources = {}
-    for i, row in enumerate(payload.get("results", [])[:12], 1):
-        if not isinstance(row, dict) or not isinstance(row.get("url"), str) or not url_ok(row["url"]):
-            continue
-        title = str(row.get("title") or "")[:300]
-        content = str(row.get("content") or "")[:1800]
-        raw = str(row.get("raw_content") or "")[:4500]
-        sources[str(i)] = {"url": row["url"], "text": "\n".join([title, content, raw])}
-    return sources
 
 
 def checked_field(field, sources, kind, name=""):
@@ -212,15 +198,35 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"error": "Enter a search between 3 and 240 characters."})
         if Handler.searches >= MAX_CALLS:
             return self.reply(429, {"error": "Demo search limit reached. Restart locally to reset."})
-        tavily, groq = os.environ.get("TAVILY_API_KEY"), os.environ.get("GROQ_API_KEY")
-        if not tavily or not groq:
-            return self.reply(503, {"error": "Set TAVILY_API_KEY and GROQ_API_KEY in the server terminal."})
+        groq = os.environ.get("GROQ_API_KEY")
         Handler.searches += 1
         try:
-            sources = search_sources(query, tavily)
-            businesses = organize(query, sources, groq) if sources else []
-            return self.reply(200, {"businesses": businesses, "source_count": len(sources),
+            businesses, city = discovery.discover(query)
+            inspected, skipped, note = 0, 0, ""
+            sources = {}
+            if businesses and os.environ.get("VSPH_DEMO_WEBSITE_RESEARCH") == "1":
+                try:
+                    sources, inspected, skipped = discovery.enrich(businesses)
+                except Exception:
+                    note = " Website inspection unavailable; showing OpenStreetMap records."
+            if groq and sources:
+                try:
+                    extracted = organize(query, sources, groq)
+                    for business in businesses:
+                        match = next((x for x in extracted if norm(x["name"]["value"]) == norm(business["name"]["value"]) and business["website"] and x["name"]["url"] == business["website"]["value"]), None)
+                        if match:
+                            for field_name in ("phone", "email", "linkedin", "instagram", "person", "role"):
+                                if not business[field_name] and match[field_name]:
+                                    business[field_name] = match[field_name]
+                except DemoError:
+                    note += " Optional AI extraction unavailable."
+            return self.reply(200, {"businesses": businesses, "source_count": len(businesses) + inspected,
+                                    "city": city, "inspected": inspected, "skipped": skipped, "note": note,
                                     "searched_at": datetime.now(timezone.utc).isoformat()})
+        except discovery.DiscoveryError as exc:
+            return self.reply(422, {"error": str(exc)})
+        except (OSError, http.client.HTTPException):
+            return self.reply(502, {"error": "OpenStreetMap search unavailable. Try later."})
         except DemoError as exc:
             return self.reply(502, {"error": str(exc)})
         except (TypeError, AttributeError, KeyError, ValueError):
@@ -248,8 +254,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        discovery.self_test()
     else:
-        print(f"Open {ORIGIN} — live searches send query/public evidence to Tavily and Groq.")
+        print(f"Open {ORIGIN} — live searches query OpenStreetMap; optional Groq uses public website evidence.")
         print("Local demo only; at most 12 searches per process; no storage or outreach.")
         with HTTPServer(("127.0.0.1", PORT), Handler) as server:
             server.serve_forever()
