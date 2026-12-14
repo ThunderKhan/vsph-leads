@@ -223,6 +223,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"businesses": businesses, "source_count": len(businesses) + inspected,
                                     "city": city, "inspected": inspected, "skipped": skipped, "note": note,
                                     "searched_at": datetime.now(timezone.utc).isoformat()})
+        except discovery.SourceUnavailable as exc:
+            return self.reply(503, {"error": str(exc)})
         except discovery.DiscoveryError as exc:
             return self.reply(422, {"error": str(exc)})
         except (OSError, http.client.HTTPException):

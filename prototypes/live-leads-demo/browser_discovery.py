@@ -14,7 +14,13 @@ import urllib.robotparser
 from urllib.parse import urlsplit, urlunsplit, urljoin, urlencode
 
 USER_AGENT = "VSPHLeadDemo/0.1 (+https://github.com/vsph-global/vsph-leads)"
-OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS = "https://overpass.private.coffee/api/interpreter"
+# Approximate city centres for demo queries; not administrative boundaries.
+CITY_CENTRES = {"mumbai": (19.0760, 72.8777), "lucknow": (26.8467, 80.9462),
+                "gorakhpur": (26.7606, 83.3732), "delhi": (28.6139, 77.2090),
+                "bengaluru": (12.9716, 77.5946), "bangalore": (12.9716, 77.5946),
+                "noida": (28.5355, 77.3910)}
+_retry_after = 0.0
 MAX_BODY = 512_000
 MAX_SITES = 4
 CATEGORIES = {
@@ -51,6 +57,10 @@ BLOCKED_DOMAINS = ("google.com", "google.co.in", "linkedin.com", "instagram.com"
 
 
 class DiscoveryError(Exception):
+    pass
+
+
+class SourceUnavailable(DiscoveryError):
     pass
 
 
@@ -134,6 +144,11 @@ def overpass_query(kind, city):
     # Exact case-insensitive settlement match in India; radius, not administrative boundary.
     if kind not in TAGS or not 2 <= len(city) <= 60 or not all(ch.isalpha() or ch in " '-" for ch in city):
         raise DiscoveryError("Unsupported query.")
+    centre = CITY_CENTRES.get(city.casefold())
+    if centre:
+        lat, lon = centre
+        filters = "".join(f'nwr(around:8000,{lat},{lon})["{key}"="{value}"]["name"];' for key, value in TAGS[kind])
+        return f"[out:json][timeout:20][maxsize:33554432];({filters});out center 50;"
     filters = "".join(f'nwr(around.centres:12000)["{key}"="{value}"]["name"];' for key, value in TAGS[kind])
     return ('[out:json][timeout:20][maxsize:33554432];'
             'area["ISO3166-1"="IN"]["admin_level"="2"]->.country;'
@@ -172,7 +187,7 @@ def osm_results(payload, city):
     if not isinstance(elements, list) or payload.get("remark"):
         raise DiscoveryError("OpenStreetMap returned an incomplete query. Try again later.")
     centres = [e for e in elements if isinstance(e, dict) and e.get("tags", {}).get("place") in ("city", "town")]
-    if len(centres) != 1:
+    if city.casefold() not in CITY_CENTRES and len(centres) != 1:
         raise DiscoveryError("City not found or ambiguous in OpenStreetMap. Try another city.")
     records, seen = [], set()
     for e in elements:
@@ -219,12 +234,27 @@ def osm_results(payload, city):
 
 
 def discover(query):
+    global _retry_after
     kind, city = parse_query(query)
+    if time.monotonic() < _retry_after:
+        raise SourceUnavailable("Business source is cooling down after a failed request. Wait at least 30 seconds before retrying.")
     body = urlencode({"data": overpass_query(kind, city)}).encode()
-    status, _, raw = request_document(OVERPASS, data=body, max_bytes=1_500_000, timeout=35)
+    try:
+        status, _, raw = request_document(OVERPASS, data=body, max_bytes=1_500_000, timeout=35)
+    except (OSError, http.client.HTTPException, DiscoveryError) as exc:
+        _retry_after = time.monotonic() + 30
+        raise SourceUnavailable("Business source unavailable. Wait at least 30 seconds before retrying.") from exc
     if status != 200:
-        raise DiscoveryError(f"OpenStreetMap search returned HTTP {status}. Retry later.")
-    return osm_results(json.loads(raw), city), city
+        _retry_after = time.monotonic() + 30
+        raise SourceUnavailable(f"Business source returned HTTP {status}. Wait at least 30 seconds before retrying.")
+    try:
+        payload = json.loads(raw)
+        if not isinstance(payload, dict) or payload.get("remark") or not isinstance(payload.get("elements"), list):
+            raise ValueError("Incomplete source response")
+    except (ValueError, TypeError) as exc:
+        _retry_after = time.monotonic() + 30
+        raise SourceUnavailable("Business source returned an incomplete response. Wait at least 30 seconds before retrying.") from exc
+    return osm_results(payload, city), city
 
 
 def allowed_robots(url):
@@ -329,7 +359,9 @@ def enrich(records):
 def self_test():
     kind, city = parse_query("Find dental clinics in Lucknow")
     assert (kind, city) == ("dentist", "Lucknow")
-    assert 'around.centres:12000' in overpass_query(kind, city)
+    assert 'around:8000,26.8467,80.9462' in overpass_query(kind, city)
+    assert 'area.country' not in overpass_query("dentist", "Mumbai")
+    assert 'around.centres:12000' in overpass_query(kind, "Pune")
     for bad in ['dental clinics in X";out;', 'unknown in Lucknow']:
         try:
             parse_query(bad)
@@ -351,4 +383,28 @@ def self_test():
             pass
         else:
             raise AssertionError("Blocked URL accepted")
+    # Simulate the reported 502 and verify subsequent clicks do not hit the provider.
+    global request_document, _retry_after
+    original = request_document
+    calls = []
+    def failing(*args, **kwargs):
+        calls.append(args[0])
+        return 502, "text/plain", b"Unavailable"
+    try:
+        request_document = failing
+        _retry_after = 0.0
+        for _ in range(2):
+            try:
+                discover("dental clinics in Mumbai")
+            except SourceUnavailable:
+                pass
+            else:
+                raise AssertionError("Upstream 502 was not reported")
+        assert calls == [OVERPASS]
+        _retry_after = 0.0
+        request_document = lambda *a, **k: (200, "application/json", json.dumps({"elements": []}).encode())
+        assert discover("dental clinics in Mumbai") == ([], "Mumbai")
+    finally:
+        request_document = original
+        _retry_after = 0.0
     print("Offline discovery checks passed.")
