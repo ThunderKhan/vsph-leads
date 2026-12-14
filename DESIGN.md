@@ -128,3 +128,39 @@ Use Tabler Icons v3.41.1 outline geometry for the shared workspace shell and Ove
 ### Populated Overview — lead intelligence refinement
 
 Operate mode: precise, quiet research ledger. The actual ranked businesses are the product-specific moment, not decorative chrome. The main discovery chart occupies roughly two thirds of the report canvas, with readable integer grid ticks and explicit latest partial-day context. Pending review and research run status sit in a restrained attention surface; a labelled button focuses the visible ranked section. Evidence and period audit reports use a single divided band instead of competing cards. Recent businesses and ranked opportunities sit side by side when the available content width permits; review totals and dispositions are disclosed separately. Header holds the compact fictional-data notice or last live update; no redundant footer or full-width preview banner. Responsive layout follows the report container width and preserves the compact sidebar. Keep keyboard chart inspection, reduced-motion paths, real source limitations, exact dossier and run links, and read-only preview isolation.
+
+## Overview 2.0 — approved design direction
+
+**Purpose:** a precise lead research ledger, not a decorative analytics landing page. Show the decision-relevant records and their evidence. Preserve the VSPH logo, Tabler outline system and existing core brand tokens. This section supersedes earlier Overview-only composition and color refinements; legacy feature surfaces retain their original tokens until their own redesign.
+
+### Tonal and semantic palette
+
+The supplied video methods inform the extension: tonal variations of brand blue, and a 144-degree HSV hue rotation as an exploratory rose accent. Fibonacci saturation/value choices are inspiration, not an accessibility rule. Keep the original six brand colors.
+
+| Token (Overview scope) | Hex | Responsibility |
+|---|---|---|
+| blue-900 | #00255A | Primary actions, brand emphasis |
+| blue-700 | #0054A0 | Strong interaction text |
+| blue-500 | #0069C8 | Links, discovery chart, focus |
+| blue-300 | #A8CBE9 | Secondary chart/selection detail |
+| blue-100 | #E5F0FA | Selected controls and navigation |
+| blue-50 | #F2F9FF | Quiet action surface, chart area |
+| cyan | #087D9E | Audit series |
+| cyan-light | #50C0E8 | Original brand highlight; never small text on white |
+| cyan-tint | #E8F7FC | Secondary analytical tint |
+| green / tint | #176B50 / #E7F5EE | Captured evidence and positive qualification/approval with explicit text |
+| amber / tint | #854A0E / #FFF4E4 | Inconclusive or evidence-gap attention |
+| rose / tint | #9B2942 / #FCEEF1 | Failed/rejected state only |
+| ink / muted | #182230 / #435C7D | Primary and supporting typography |
+| line / surface | #E4E7EC / #F7F8FA | Structural hairlines, neutral surfaces |
+
+70/20/10 neutral/brand/emphasis is a loose visual heuristic, not a ratio to enforce. All status meaning remains textual. White text uses navy/core blue, not light blue. No gradients except the supplied brand artwork, no decorative status colors. Centralize tokens in the workspace shell. Maintain contrast >=4.5:1 for normal text and >=3:1 for essential graphics; validate rendered states. Keep Inter/Arial fallback until a licensed local font is actually available and verified; no external font requests.
+
+### Composition and interaction
+
+- Four compact all-time metrics; one workspace activity chart with 7/30 days and discovery/audit modes. Daily totals and peaks describe observations or attempts, not acquisitions. Mark partial day in label and geometry. No comparisons beyond the 30-day API window.
+- Action center routes to available pending and missing-evidence rows or recent failed-run disclosure. Counts are all-workspace, filters bounded; show the available-record count. Operations remains accessible for broader research history.
+- One unified table: join ranked opportunities to recent companies by company ID, preserve multiple distinct assessments, append recent unranked companies only once. Unknown evidence is not a negative claim. Search/sort/filter are local, not global. A contextual inline inspector exposes recorded facts and existing dossier navigation; no invented rationale or write action.
+- Preserve last snapshot during refresh and state-specific failure, loading and empty views. Hidden /preview supports normal, empty, large, error, loading, partial, stale and long-names; no API traffic or writes. Large is a display-scale fixture, not a populated database load test.
+- Motion thesis: chart and table feedback, selection continuity, bounded inspector reveal, coverage transition and existing interruptible sidebar. Reduced motion respected; no continuous decorative effects. Native keyboard chart inspection and controls remain accessible.
+- Performance budgets (targets only): p95 warm API <150ms; interaction processing <50ms; INP <200ms; CLS <0.01; near 60fps sidebar; zero preview API/third-party calls; zero unintended horizontal overflow. Measure on actual hardware with real database volumes. No 500x claim.

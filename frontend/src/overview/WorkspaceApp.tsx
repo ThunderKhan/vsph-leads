@@ -7,7 +7,7 @@ import {AssistantSection} from '../features/assistant/AssistantSection';
 import {OperationsSection} from '../features/operations/OperationsSection';
 import type {DraftRequest} from '../skill-draft/api';
 import './overview.css';
-import {makePreviewData} from './previewData';
+import {makePreviewData, previewScenario} from './previewData';
 import {Icon} from '../ui/Icon';
 
 type Surface='overview'|'discover'|'campaigns'|'knowledge'|'assistant'|'operations';
@@ -32,7 +32,8 @@ const selectedCampaign=()=>{
 };
 
 export function WorkspaceApp() {
-  const [previewData] = useState(()=>window.location.pathname.replace(/\/$/,'')==='/preview'?makePreviewData():undefined);
+  const [scenario] = useState(()=>previewScenario(new URL(window.location.href).searchParams.get('scenario')));
+  const [previewData] = useState(()=>window.location.pathname.replace(/\/$/,'')==='/preview'?makePreviewData(scenario):undefined);
   const [previewSelection,setPreviewSelection] = useState<string|null>(null);
   const [sidebarCollapsed,setSidebarCollapsed] = useState(()=>{
     try {return window.localStorage.getItem('vsph.sidebar.collapsed')==='true';}
@@ -54,7 +55,7 @@ export function WorkspaceApp() {
   }, [previewData]);
   function navigate(next: Surface, target?: {id: string; section: string; runId?: string}) {
     if(previewData){
-      const company=target&&previewData.recent_companies.find(c=>c.id===target.id);
+      const company=target&&(previewData.recent_companies.find(c=>c.id===target.id)??previewData.qualification.ranked.find(c=>c.company_id===target.id));
       setPreviewSelection(company&&target?company.business_name+' · '+target.section+(target.runId?' · '+target.runId:''):next==='overview'?null:'This destination is outside the read-only preview.');
       return;
     }
@@ -104,7 +105,7 @@ export function WorkspaceApp() {
     <div className="workspace-body">
       {surface!=='overview'&&<header className="workspace-topbar"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>}
       <div id="workspace-content" className="workspace-content" tabIndex={-1}>
-    {surface==='overview'?<Overview {...callbacks} previewData={previewData}/>:surface==='campaigns'?
+    {surface==='overview'?<Overview {...callbacks} previewData={previewData} previewScenario={scenario}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
         onCompany={id=>navigate('discover',{id,section:'Opportunity'})}/>:
       surface==='knowledge'?<KnowledgeSection/>:

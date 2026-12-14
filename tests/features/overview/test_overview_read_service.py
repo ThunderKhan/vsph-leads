@@ -143,6 +143,7 @@ def test_public_overview_read_only_and_qualification(workspace):
     assert snapshot.qualification.total == snapshot.qualification.pending_review == 1
     assert snapshot.qualification.ranked[0].id == opportunity.json()['id']
     assert snapshot.qualification.ranked[0].company_id == ASTER_ID
+    assert snapshot.qualification.ranked[0].has_captured_audit_evidence is True
     assert snapshot.qualification.ranked[0].review_disposition is None
     assert dump(db) == before
     oid = opportunity.json()['id']

@@ -113,6 +113,7 @@ class OpportunitySummary(BaseModel):
     business_name: str | None
     outcome: Literal['qualified', 'inconclusive', 'rejected']
     review_disposition: ReviewDisposition | None
+    has_captured_audit_evidence: bool | None = None
     lower: float = Field(ge=0, le=100)
     upper: float = Field(ge=0, le=100)
 

@@ -20,7 +20,7 @@ export type CompanySummary = {
 export type RunSummary = {id: string; company_id: string; business_name: string | null;
   status: RunStatus; handler: RunHandler; stop_reason: string | null; updated_at: string;
   last_event: string | null; last_sequence: number};
-type OpportunitySummary = {id:string; company_id:string; business_name:string|null; outcome:'qualified'|'inconclusive'|'rejected'; review_disposition:'saved'|'unsaved'|'approved'|'rejected'|'deferred'|null;lower:number;upper:number};
+export type OpportunitySummary = {id:string; company_id:string; business_name:string|null; outcome:'qualified'|'inconclusive'|'rejected'; review_disposition:'saved'|'unsaved'|'approved'|'rejected'|'deferred'|null;has_captured_audit_evidence?:boolean|null;lower:number;upper:number};
 type QualificationSummary = {total:number;pending_review:number;ranked:OpportunitySummary[];read_at:string};
 export type DailyActivity = {day: string; businesses_observed: number; audit_attempts: number};
 export type OverviewAnalytics = {daily_activity: DailyActivity[]; review: {pending:number; approved:number; rejected:number; deferred:number}};
@@ -65,6 +65,7 @@ function run(v: unknown): v is RunSummary {
 function opportunity(v:unknown):v is OpportunitySummary {
   return record(v)&&id(v.id)&&id(v.company_id)&&nullable(v.business_name)&&
     member(v.outcome,['qualified','inconclusive','rejected'])&&(v.review_disposition===null||member(v.review_disposition,['saved','unsaved','approved','rejected','deferred']))&&
+    (v.has_captured_audit_evidence===undefined||v.has_captured_audit_evidence===null||typeof v.has_captured_audit_evidence==='boolean')&&
     typeof v.lower==='number'&&Number.isFinite(v.lower)&&typeof v.upper==='number'&&Number.isFinite(v.upper)&&
     v.lower>=0&&v.upper<=100&&v.lower<=v.upper;
 }

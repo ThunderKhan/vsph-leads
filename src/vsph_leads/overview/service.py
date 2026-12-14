@@ -224,12 +224,17 @@ class OverviewService:
                     'SELECT company_id, opportunity_id, disposition FROM current_reviews '
                     'WHERE opportunity_id IN :ids').bindparams(bindparam('ids', expanding=True)),
                     {'ids': [o.id for o in page.items]})}
+            ranked_captures = set(connection.execute(text(
+                f'SELECT company_id FROM ({CAPTURED}) WHERE company_id IN :ids'
+            ).bindparams(bindparam('ids', expanding=True)),
+                {'ids': [o.company_id for o in page.items]}).scalars())
             read_at = datetime.now(timezone.utc)
         qualification = QualificationSummary(total=total,
             pending_review=sum(counts.get(state, 0) for state in (None, 'saved', 'unsaved')),
             read_at=read_at, ranked=[
                 OpportunitySummary(id=o.id, company_id=o.company_id, business_name=o.business_name,
                     outcome=o.outcome, review_disposition=dispositions[(o.company_id, o.id)],
+                    has_captured_audit_evidence=o.company_id in ranked_captures,
                     lower=o.lower, upper=o.upper)
                 for o in page.items])
         return OverviewRead(as_of=as_of, details_read_at=datetime.now(timezone.utc),
