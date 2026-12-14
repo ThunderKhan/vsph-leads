@@ -62,13 +62,13 @@
 .ov-first-use .ov-primary{margin-top:8px}
 .ov-first-use>small{margin-top:4px;max-width:48ch}
 .ov-section-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.ov-heading-group{display:flex;align-items:center;gap:6px;min-width:0}
-.ov-info{position:relative;flex:none;line-height:1}
+.ov-heading-group{position:relative;display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.ov-info{position:static;flex:none;line-height:1}
 .ov-info summary{display:grid;place-items:center;width:28px;height:28px;cursor:pointer;list-style:none;color:var(--ov-muted);border-radius:4px}
 .ov-info summary::-webkit-details-marker,.overview-diagnostics summary::-webkit-details-marker{display:none}
 .ov-info summary:hover{background:var(--ov-surface);color:var(--navy)}
 .ov-info summary svg{width:14px;height:14px}
-.ov-info-popover{position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:5;width:min(240px,72vw);padding:12px;background:#fff;border:1px solid var(--ov-line);border-radius:6px;font-size:.8125rem;line-height:1.5;color:var(--ov-ink);box-shadow:0 4px 14px #18223014}
+.ov-info-popover{position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:5;width:min(240px,100%);min-width:0;padding:12px;background:#fff;border:1px solid var(--ov-line);border-radius:6px;font-size:.8125rem;line-height:1.5;color:var(--ov-ink);box-shadow:0 4px 14px #18223014}
 .ov-period{display:flex;gap:2px;padding:3px;border:1px solid var(--ov-line);border-radius:7px;background:var(--ov-surface)}
 .overview-page .ov-period button{min-height:30px;padding:5px 11px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--ov-muted);font-size:.8125rem}
 .overview-page .ov-period button[aria-pressed=true]{color:var(--ov-ink);background:#fff;border-color:var(--ov-line)}
@@ -147,6 +147,6 @@
 @media(hover:hover){.ov-table-scroll tbody tr:hover,.ov-opportunities li:hover{background:var(--ov-surface)}.ov-audit-bars>div:hover span{background:var(--navy)}}
 @media(max-width:1160px){.ov-record-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.workspace-shell{grid-template-columns:minmax(0,1fr)}.workspace-sidebar{position:static;height:auto;overflow:visible;padding:12px 24px;border-inline-end:0;border-bottom:1px solid var(--ov-line)}.workspace-brand{display:flex;align-items:baseline;gap:8px;padding:0 0 12px}.workspace-brand strong{font-size:1.25rem}.workspace-nav{grid-template-columns:repeat(6,minmax(0,1fr))}.workspace-nav button{justify-content:center;padding:8px;gap:6px}.workspace-sidebar-foot{display:none}.overview-page{padding:0 24px 24px;min-height:0}}
-@media(max-width:720px){.workspace-sidebar{padding:12px}.workspace-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-nav button{justify-content:flex-start;font-size:.8125rem}.workspace-topbar{padding:12px;min-height:48px}.overview-page{padding:0 16px 20px;gap:20px}.ov-header{padding:14px 0}.overview-page h1{font-size:1.5rem}.ov-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:16px}.ov-metric-primary{grid-column:1/-1}.ov-metric:not(:first-child){padding-inline-start:0;border:0}.ov-report-grid{grid-template-columns:minmax(0,1fr)}.ov-first-use{min-height:240px;padding:24px 16px}.ov-first-use h2{font-size:1.125rem}.ov-info-popover{position:static;width:min(220px,68vw);box-shadow:none}.overview-page .ov-plot svg{height:142px}}
+@media(max-width:720px){.workspace-sidebar{padding:12px}.workspace-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-nav button{justify-content:flex-start;font-size:.8125rem}.workspace-topbar{padding:12px;min-height:48px}.overview-page{padding:0 16px 20px;gap:20px}.ov-header{padding:14px 0}.overview-page h1{font-size:1.5rem}.ov-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:16px}.ov-metric-primary{grid-column:1/-1}.ov-metric:not(:first-child){padding-inline-start:0;border:0}.ov-report-grid{grid-template-columns:minmax(0,1fr)}.ov-first-use{min-height:240px;padding:24px 16px}.ov-first-use h2{font-size:1.125rem}.ov-info-popover{width:min(240px,100%)}.overview-page .ov-plot svg{height:142px}}
 @media(max-width:360px){.workspace-nav button{gap:4px;padding:6px 4px}.workspace-nav button svg{width:14px;height:14px}.ov-header-actions{gap:6px}.overview-page .ov-primary,.overview-page .ov-secondary{padding:8px}}
 @media(prefers-reduced-motion:reduce){.workspace-nav button,.overview-page button,.ov-refresh svg,.overview-diagnostics summary svg,.ov-audit-bars span{transition:none}.overview-page button:active:not(:disabled),.ov-refresh:active:not(:disabled) svg{transform:none}.ov-chart-tooltip{animation:none}}

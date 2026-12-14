@@ -188,7 +188,7 @@ export function Overview({onDiscover,onOperations,onCompany,onRun}: OverviewNavi
     {data&&<>
       <OverviewMetrics data={data}/>
       {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><Analytics data={data}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} onOperations={onOperations}/></>}
-      <footer className="ov-footer"><span>Updated <Timestamp value={data.as_of}/></span><details><summary>Recorded data · scope</summary><p>All stored workspace records. Recorded synthetic evidence is not verified real-world information. Counts reflect the aggregate snapshot; details and reviews are separate reads that may differ during concurrent writes.</p><p>Details: <Timestamp value={data.details_read_at}/> · Reviews: <Timestamp value={data.qualification.read_at}/>.</p></details></footer>
+      <footer className="ov-footer"><span>Updated <Timestamp value={data.as_of}/></span><details><summary>Recorded / synthetic data</summary><p>All stored workspace records. Recorded synthetic evidence is not verified real-world information. Counts reflect the aggregate snapshot; details and reviews are separate reads that may differ during concurrent writes.</p><p>Details: <Timestamp value={data.details_read_at}/> · Reviews: <Timestamp value={data.qualification.read_at}/>.</p></details></footer>
     </>}
   </main>;
 }
