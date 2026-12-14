@@ -55,6 +55,7 @@ export function WorkspaceApp() {
   }
   const callbacks: OverviewNavigation = {
     onDiscover: () => navigate('discover'),
+    onOperations: () => navigate('operations'),
     onCompany: (id, section) => navigate('discover', {id, section}),
     onRun: (id, runId, handler) => navigate('discover', {id, runId:handler==='synthetic_browser_audit_v1'?undefined:runId, section:
       handler === 'synthetic_contact_research_v1' ? 'Contacts' :
@@ -72,10 +73,10 @@ export function WorkspaceApp() {
           <span>{label}</span>
         </button>)}
       </nav>
-      <div className="workspace-sidebar-foot">Local workspace</div>
+      <div className="workspace-sidebar-foot"><span aria-hidden="true"/>Local workspace</div>
     </aside>
     <div className="workspace-body">
-      <header className="workspace-topbar"><span className="workspace-context">Workspace</span><span aria-hidden="true">/</span><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>
+      {surface!=='overview'&&<header className="workspace-topbar"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>}
       <div id="workspace-content" className="workspace-content" tabIndex={-1}>
     {surface==='overview'?<Overview {...callbacks}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
