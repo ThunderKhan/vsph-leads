@@ -54,9 +54,11 @@ function ActivityChart({days}: {days:DailyActivity[]}) {
   const index = Math.min(selected ?? days.length-1,days.length-1);
   const point = days[index];
   const max = Math.max(...days.map(d=>d.businesses_observed),0);
-  const step = Math.max(1,Math.ceil(max/3));
-  const ceiling = step*3;
-  const x = (i:number) => 8+i*584/(days.length-1);
+  const rawStep = Math.max(1,max/4);
+  const magnitude = 10**Math.floor(Math.log10(rawStep));
+  const step = Math.ceil(([1,2,2.5,5,10].find(n=>n*magnitude>=rawStep)??10)*magnitude);
+  const ceiling = step*4;
+  const x = (i:number) => days.length===1?300:8+i*584/(days.length-1);
   const y = (n:number) => 152-144*n/ceiling;
   const line = days.map((day,i)=>x(i)+','+y(day.businesses_observed)).join(' ');
   function choose(clientX:number,rect:DOMRect) {
@@ -64,26 +66,27 @@ function ActivityChart({days}: {days:DailyActivity[]}) {
   }
   if(!max) return <div className="ov-chart-empty"><span>No observations in this period</span><small>{formatDay(days[0].day)} – {formatDay(days[days.length-1].day)} · UTC</small></div>;
   return <div className="ov-chart">
-    <div className="ov-chart-top"><span><i/>Businesses observed</span><span>{formatDay(point.day)} · <strong>{formatNumber(point.businesses_observed)}</strong></span></div>
+    <div className="ov-chart-top"><span><i/>Businesses observed</span><span>{formatDay(point.day)}{index===days.length-1?' · partial day':''} · <strong>{formatNumber(point.businesses_observed)}</strong></span></div>
     <div className="ov-chart-row">
-      <div className="ov-axis" aria-hidden="true">{[3,2,1,0].map(n=><span key={n}>{formatNumber(n*step)}</span>)}</div>
+      <div className="ov-axis" aria-hidden="true">{[4,3,2,1,0].map(n=><span key={n}>{formatNumber(n*step)}</span>)}</div>
       <div className="ov-plot" role="slider" tabIndex={0} aria-label="Inspect discovery activity" aria-valuemin={0} aria-valuemax={days.length-1} aria-valuenow={index} aria-valuetext={formatDay(point.day)+': '+point.businesses_observed+' businesses observed'}
         onPointerMove={event=>{if(event.pointerType==='mouse') choose(event.clientX,event.currentTarget.getBoundingClientRect());}}
         onPointerDown={event=>choose(event.clientX,event.currentTarget.getBoundingClientRect())}
         onPointerLeave={()=>setSelected(null)}
+        onPointerCancel={()=>setSelected(null)}
         onFocus={()=>setSelected(current=>current??days.length-1)}
         onBlur={()=>setSelected(null)}
         onKeyDown={event=>{const movement:Record<string,number>={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
           if(event.key==='Home'||event.key==='End'||event.key in movement){event.preventDefault();setSelected(Math.max(0,Math.min(days.length-1,event.key==='Home'?0:event.key==='End'?days.length-1:index+movement[event.key])));}}}>
         <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
-          {[0,1,2,3].map(n=><line key={n} x1="8" x2="592" y1={y(n*step)} y2={y(n*step)} className="ov-gridline"/>)}
+          {[0,1,2,3,4].map(n=><line key={n} x1="8" x2="592" y1={y(n*step)} y2={y(n*step)} className="ov-gridline"/>)}
           <polyline points={line} className="ov-line" fill="none"/>
           {selected!==null&&<><line x1={x(index)} x2={x(index)} y1="8" y2="152" className="ov-crosshair"/><circle cx={x(index)} cy={y(point.businesses_observed)} r="4" className="ov-point"/></>}
         </svg>
         {selected!==null&&<div aria-hidden="true" className="ov-chart-tooltip" style={{left:'clamp(58px, '+(x(index)/6)+'%, calc(100% - 58px))'}}><span>{formatDay(point.day)}</span><strong>{formatNumber(point.businesses_observed)} observed</strong></div>}
       </div>
     </div>
-    <div className="ov-chart-dates">{[0,Math.floor((days.length-1)/2),days.length-1].map(i=><span key={days[i].day}>{formatDay(days[i].day)}</span>)}</div>
+    <div className="ov-chart-dates">{Array.from(new Set([0,Math.floor((days.length-1)/2),days.length-1])).map(i=><span key={days[i].day}>{formatDay(days[i].day)}</span>)}</div>
   </div>;
 }
 
@@ -102,14 +105,12 @@ function EmptyWorkspace({onDiscover}: {onDiscover:()=>void}) {
   </section>;
 }
 
-function Analytics({data,onCompany,onOperations}: {data:OverviewData;onCompany:OverviewNavigation['onCompany'];onOperations:()=>void}) {
+function Analytics({data,onOperations}: {data:OverviewData;onOperations:()=>void}) {
   const [period,setPeriod] = useState<Period>(30);
   const analytics = data.analytics;
   const days = analytics?.daily_activity.slice(-period);
   const m = data.metrics;
   const coverage = m.companies_with_audit_evidence/m.businesses*100;
-  const review = analytics?.review;
-  const dispositions = review ? ([['Pending',review.pending],['Approved',review.approved],['Rejected',review.rejected],['Deferred',review.deferred]] as const) : [];
   const auditMax = Math.max(1,...(days?.map(day=>day.audit_attempts)??[]));
   return <>
     <div className="ov-hero-grid">
@@ -123,20 +124,12 @@ function Analytics({data,onCompany,onOperations}: {data:OverviewData;onCompany:O
     <aside className="ov-attention" aria-labelledby="ov-attention-title">
       <h2 id="ov-attention-title">Needs attention</h2>
       <div className="ov-attention-value"><MetricValue value={formatNumber(data.qualification.pending_review)}/><span>Opportunities awaiting review</span></div>
-      <details className="ov-review-disclosure"><summary>Review opportunities <Icon name="chevron"/></summary>
-        <div className="ov-review-content"><p>{formatNumber(data.qualification.total)} stored opportunities</p><MetricInfo label="About opportunity review">Human decisions are separate from machine qualification. Saved or unsaved alone remains pending. The list shows ranked assessments, not the complete review queue.</MetricInfo>
-        {dispositions.length>0&&<dl className="ov-data-list">{dispositions.filter(([label])=>label!=='Pending').map(([label,value])=><div key={label}><dt>{label}</dt><dd>{formatNumber(value)}</dd></div>)}</dl>}
-        </div>
-    <section className="ov-records ov-review-content" aria-labelledby="ov-opportunities-title">
-      <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-opportunities-title">Priority opportunities</h2><MetricInfo label="About qualification scores">Provisional evidence rubric intervals, not sale probabilities. Open the dossier to inspect evidence.</MetricInfo></div></div>
-      {data.qualification.ranked.length?<ul className="ov-opportunities">{data.qualification.ranked.map(o=><li key={o.id}>
-        <div><button className="ov-text-button" aria-label={'Inspect opportunity: '+(o.business_name??'Unknown business')} onClick={()=>onCompany(o.company_id,'Opportunity')}>{o.business_name??'Unknown business'}</button><small className="ov-review-status"><span className={'ov-outcome ov-outcome-'+o.outcome}>{human(o.outcome)}</span><span>{o.review_disposition?human(o.review_disposition):'No review recorded'}</span></small></div>
-        <div className="ov-score"><strong>{o.lower}–{o.upper}</strong><button className="ov-text-button ov-review-link" aria-label={'Review '+(o.business_name??'Unknown business')} onClick={()=>onCompany(o.company_id,'Review')}>Review</button></div>
-      </li>)}</ul>:<p className="ov-inline-empty">No opportunities assessed yet.</p>}
-    </section>
-
-      </details>
-      <div className="ov-attention-runs"><span>Research runs</span><strong>{activeCount(m.runs)} active · {terminalCount(m.runs)} terminal{m.runs.failed?' · '+m.runs.failed+' failed':''}</strong><button className="ov-text-button" onClick={onOperations}>Open Operations <Icon name="arrow"/></button></div>
+      <button className="ov-text-button ov-show-ranked" onClick={()=>{
+        const heading=document.getElementById('ov-opportunities-title');
+        heading?.focus({preventScroll:true});
+        heading?.scrollIntoView({block:'start',behavior:'auto'});
+      }}>Show ranked opportunities <Icon name="arrow"/></button>
+      <div className="ov-attention-runs"><span>Research runs</span><strong>{activeCount(m.runs)} active · {terminalCount(m.runs)} ended</strong>{m.runs.failed>0&&<span className="ov-run-failure">{formatNumber(m.runs.failed)} failed runs</span>}<button className="ov-text-button" onClick={onOperations}>Open Operations <Icon name="arrow"/></button></div>
     </aside>
     </div>
     <section aria-label="Intelligence breakdown" className="ov-report-grid">
@@ -146,7 +139,7 @@ function Analytics({data,onCompany,onOperations}: {data:OverviewData;onCompany:O
         <dl className="ov-data-list"><div><dt><i className="ov-key captured"/>Captured</dt><dd>{formatNumber(m.companies_with_audit_evidence)}</dd></div><div><dt><i className="ov-key"/>Not captured</dt><dd>{formatNumber(m.companies_without_audit_evidence)}</dd></div><div><dt>Audit attempted</dt><dd>{formatNumber(m.companies_with_audit_attempts)}</dd></div></dl>
       </section>
       <section className="ov-report"><div className="ov-heading-group"><h3>Audit attempts</h3><MetricInfo label="About audit attempts">Recorded HTTP and browser audit attempts, including repeated attempts on the same business.</MetricInfo></div>
-        <div className="ov-report-value">{days?formatNumber(days.reduce((sum,day)=>sum+day.audit_attempts,0)):'—'} <small>{period} days</small></div>
+        <div className="ov-report-value">{days?formatNumber(days.reduce((sum,day)=>sum+day.audit_attempts,0)):'—'} <small>last {period} days</small></div>
         {days&&days.some(day=>day.audit_attempts>0)?<><div className="ov-audit-bars" role="img" aria-label={'Daily audit attempts: '+days.map(day=>day.day+': '+day.audit_attempts).join(', ')}>{days.map(day=><div key={day.day} title={formatDay(day.day)+': '+day.audit_attempts+' attempts'}><span style={{height:(day.audit_attempts/auditMax*100)+'%'}}/></div>)}</div><div className="ov-chart-dates"><span>{formatDay(days[0].day)}</span><span>{formatDay(days[days.length-1].day)}</span></div></>:<p className="ov-inline-empty">{days?'No attempts in this period.':'Historical activity unavailable.'}</p>}
       </section>
     </section>
@@ -154,14 +147,29 @@ function Analytics({data,onCompany,onOperations}: {data:OverviewData;onCompany:O
 }
 
 function BusinessReports({data,onCompany}: {data:OverviewData;onCompany:OverviewNavigation['onCompany']}) {
+  const review = data.analytics?.review;
+  const dispositions = review ? ([['Pending',review.pending],['Approved',review.approved],['Rejected',review.rejected],['Deferred',review.deferred]] as const) : [];
   return <div className="ov-record-grid">
     <section className="ov-records" aria-labelledby="ov-recent-title">
-      <div className="ov-section-header"><h2 id="ov-recent-title">Recent businesses</h2><small>{data.recent_companies.length} of {formatNumber(data.metrics.businesses)}</small></div>
+      <div className="ov-section-header"><h2 id="ov-recent-title">Recent businesses</h2></div>
       {data.recent_companies.length?<div className="ov-table-scroll" role="region" aria-label="Recent intelligence table" tabIndex={0}>
         <table><thead><tr><th scope="col">Business</th><th scope="col">Evidence</th><th scope="col">Last activity</th></tr></thead>
           <tbody>{data.recent_companies.map(c=><tr key={c.id}><th scope="row"><button className="ov-text-button" onClick={()=>onCompany(c.id,'Overview')}>{companyName(c)}</button><small title={c.website_url??undefined}>{domain(c.website_url)}</small></th>
             <td><span className={'ov-evidence-label'+(c.has_captured_audit_evidence?' has-evidence':'')}>{c.has_captured_audit_evidence?'Captured':'Not captured'}</span></td><td>{c.last_activity_at?<Timestamp value={c.last_activity_at} relativeTo={data.as_of}/>: 'Unknown'}</td></tr>)}</tbody>
         </table></div>:<p className="ov-inline-empty">No recent businesses.</p>}
+    </section>
+    <section className="ov-records ov-ranked" aria-labelledby="ov-opportunities-title">
+      <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-opportunities-title" tabIndex={-1}>Ranked opportunities</h2><MetricInfo label="About qualification scores">Provisional evidence rubric intervals, not sale probabilities. Open the dossier to inspect evidence.</MetricInfo></div></div>
+      {data.qualification.ranked.length?<ul className="ov-opportunities">{data.qualification.ranked.map(o=><li key={o.id}>
+        <div><button className="ov-text-button" aria-label={'Inspect opportunity: '+(o.business_name??'Unknown business')} onClick={()=>onCompany(o.company_id,'Opportunity')}>{o.business_name??'Unknown business'}</button><small className="ov-review-status"><span className={'ov-outcome ov-outcome-'+o.outcome}>{human(o.outcome)}</span><span>{o.review_disposition?human(o.review_disposition):'No review recorded'}</span></small></div>
+        <div className="ov-score"><strong>{o.lower}–{o.upper}</strong><button className="ov-text-button ov-review-link" aria-label={'Review '+(o.business_name??'Unknown business')} onClick={()=>onCompany(o.company_id,'Review')}>Review</button></div>
+      </li>)}</ul>:<p className="ov-inline-empty">No opportunities assessed yet.</p>}
+      <details className="ov-review-disclosure"><summary>Review breakdown <Icon name="chevron"/></summary>
+        <div className="ov-review-content">
+          <div className="ov-heading-group"><p>{formatNumber(data.qualification.total)} stored opportunities</p><MetricInfo label="About opportunity review">Human decisions are separate from machine qualification. Saved or unsaved alone remains pending. The ranked list is not the complete review queue.</MetricInfo></div>
+          {dispositions.length>0?<dl className="ov-data-list">{dispositions.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{formatNumber(value)}</dd></div>)}</dl>:<p className="ov-inline-empty">Full disposition breakdown unavailable.</p>}
+        </div>
+      </details>
     </section>
   </div>;
 }
@@ -204,14 +212,12 @@ export function Overview({onDiscover,onOperations,onCompany,onRun,previewData}: 
   const empty = data?.metrics.businesses===0;
   const refresh = ()=>setRevision(n=>n+1);
   return <main className="overview-page" aria-busy={!current}>
-    <header className="ov-header"><h1>Overview</h1><div className="ov-header-actions">{previewData?<a className="ov-exit-preview" href="/?view=overview">Exit preview <Icon name="arrow"/></a>:<button className="ov-secondary ov-refresh" onClick={refresh} disabled={!current} aria-label="Refresh" title="Refresh" data-refreshing={!current&&!!data}><Icon name="refresh"/></button>}{!empty&&!previewData&&<button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>}</div></header>
-    {previewData&&<div className="ov-preview-label" role="note"><strong>Design preview</strong><span>Fictional data · read-only · not your workspace</span></div>}
+    <header className="ov-header"><div className="ov-page-heading"><h1>Overview</h1>{previewData?<span className="ov-preview-label" role="note" title={'Sample date: '+previewData.as_of}>Fictional data · read-only · not your workspace</span>:data&&!empty&&<small>{stale?'Last successful update':'Updated'} <Timestamp value={data.as_of}/></small>}</div><div className="ov-header-actions">{previewData?<a className="ov-exit-preview" href="/?view=overview">Exit preview <Icon name="arrow"/></a>:<button className="ov-secondary ov-refresh" onClick={refresh} disabled={!current} aria-label="Refresh" title="Refresh" data-refreshing={!current&&!!data}><Icon name="refresh"/></button>}{!empty&&!previewData&&<button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>}</div></header>
     {!current&&data&&<span className="ov-sr-only" role="status">Refreshing overview</span>}
     {!current&&!data&&<div className="ov-loading" role="status"><span>Loading overview…</span><div/><div/></div>}
     {current&&'error' in current&&<section className="ov-refresh-error" role="alert"><div><h2>{stale?'Refresh failed':'Overview unavailable'}</h2><p>{stale?'Showing the last successful snapshot.':'The workspace could not be loaded.'}</p></div><button className="ov-secondary" onClick={refresh}>Retry</button></section>}
     {data&&<>
-      {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><Analytics data={data} onCompany={onCompany} onOperations={onOperations}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun}/></>}
-      {!empty&&<footer className="ov-footer"><span>{previewData?'Sample date':stale?'Last successful update':'Updated'} <Timestamp value={data.as_of}/></span></footer>}
+      {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><Analytics data={data} onOperations={onOperations}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun}/></>}
     </>}
   </main>;
 }
