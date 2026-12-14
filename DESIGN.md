@@ -112,3 +112,7 @@ Owner-approved visual correction for TCT-R-001: neutral primary text `#182230`, 
 ### Collapsible workspace navigation and centered first use
 
 Owner requested a manually collapsible sidebar: 256px expanded / 72px icon rail on desktop, compact icon-only row on narrow screens. Animate the grid track over 240ms, retain accessible names and focus, store the preference locally with a safe fallback, and disable motion when requested. Center the first-use content in the available report canvas, keeping the real count, one CTA and a compact noninteractive three-stage discovery workflow. No fictional records on the live surface.
+
+### Discovery-led report composition
+
+One all-time business total anchors a 30-day observed-business chart; a secondary attention panel contains pending reviews, a real ranked-list disclosure, and research counts. Evidence coverage and audit attempts are separate compact reports. Recent businesses use domain-only display and snapshot-relative dates with exact UTC metadata. Empty first use uses a geometric discovery/evidence/review diagram and one CTA. Preserve previous data during refresh; failures explicitly identify stale data. Overview header is in document flow to avoid overlaying reports; shared sidebar remains sticky. Capture full-page screenshots from scroll origin. Motion uses bounded CSS feedback and reduced-motion paths, not new libraries. No font asset added; actual Inter availability must be verified locally.

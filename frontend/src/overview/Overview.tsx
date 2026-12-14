@@ -20,8 +20,15 @@ const actionNames: Record<Action,string> = {resolve_website:'Resolve website hin
 const actionSections: Record<Action,'Overview'|'Audit'|'Evidence'> = {resolve_website:'Evidence',resolve_identity:'Evidence',review_missing_website:'Overview',inspect_evidence_gap:'Audit',review_audit:'Audit'};
 type Period = 7 | 30;
 
-function Timestamp({value}: {value:string}) {
-  return <time dateTime={value} title={value}>{dateTime.format(new Date(value))} UTC</time>;
+function Timestamp({value,relativeTo}: {value:string;relativeTo?:string}) {
+  const exact = dateTime.format(new Date(value))+' UTC';
+  const minutes = relativeTo?Math.floor((Date.parse(relativeTo)-Date.parse(value))/60000):-1;
+  const relative = minutes<0?exact:minutes<1?'Just now':minutes<60?minutes+' min ago':minutes<1440?Math.floor(minutes/60)+'h ago':minutes<10080?Math.floor(minutes/1440)+'d ago':exact;
+  return <time dateTime={value} title={exact} aria-label={exact}>{relative}</time>;
+}
+function domain(url:string|null) {
+  if(!url)return 'Website not discovered';
+  try {return new URL(url).hostname;}catch{return url;}
 }
 
 function Icon({name}: {name:'refresh'|'arrow'|'search'|'info'|'chevron'}) {
@@ -71,33 +78,23 @@ function ActivityChart({days}: {days:DailyActivity[]}) {
   </div>;
 }
 
-function OverviewMetrics({data}: {data:OverviewData}) {
-  const m = data.metrics;
-  const coverage = m.businesses ? m.companies_with_audit_evidence/m.businesses*100 : null;
-  return <section className="ov-metrics" aria-label="Business metrics">
-    <div className="ov-metric ov-metric-primary"><span>Total stored businesses</span><strong className="overview-business-count">{formatNumber(m.businesses)}</strong><small>All time</small></div>
-    <div className="ov-metric"><span>Evidence coverage</span><strong>{coverage===null?'—':coverage.toLocaleString(undefined,{maximumFractionDigits:1})+'%'}</strong><small>{formatNumber(m.companies_with_audit_evidence)} of {formatNumber(m.businesses)} businesses</small></div>
-    <div className="ov-metric"><span>Pending review</span><strong>{formatNumber(data.qualification.pending_review)}</strong><small>{formatNumber(data.qualification.total)} stored opportunities</small></div>
-  </section>;
-}
-
 function EmptyWorkspace({onDiscover}: {onDiscover:()=>void}) {
   return <section className="ov-first-use ov-first-centered" aria-labelledby="ov-first-title">
-    <div className="ov-first-icon"><Icon name="search"/></div>
-    <h2 id="ov-first-title">Start with your first discovery</h2>
-    <p>Find businesses and uncover opportunities.</p>
-    <section className="ov-empty-total" aria-label="Business metrics"><strong className="overview-business-count">0</strong><span>businesses discovered</span></section>
+    <svg className="ov-discovery-diagram" viewBox="0 0 260 96" fill="none" aria-hidden="true">
+      <path className="ov-discovery-connector" d="M64 48H104M156 48H196" stroke="currentColor" strokeDasharray="3 5"/>
+      <g className="ov-diagram-node"><rect x="16" y="24" width="48" height="48" rx="12"/><circle cx="37" cy="45" r="8"/><path d="m43 51 7 7"/></g>
+      <g className="ov-diagram-node ov-diagram-focus"><rect x="104" y="20" width="52" height="56" rx="12"/><path d="M121 33h12l6 6v24h-18zM133 33v6h6M126 47h8M126 53h8"/></g>
+      <g className="ov-diagram-node"><rect x="196" y="24" width="48" height="48" rx="12"/><path d="m211 48 6 6 12-12"/></g>
+    </svg>
+    <h2 id="ov-first-title">Discover your next opportunity.</h2>
+    <p>Find businesses, gather evidence and identify potential clients.</p>
     <button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>
-    <ol className="ov-first-steps" aria-label="Discovery workflow">
-      <li><span className="ov-step-icon"><Icon name="search"/></span><span>Find businesses</span></li>
-      <li><span className="ov-step-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l4 4v14H6V3zM14 3v5h4M9 12h6M9 16h6"/></svg></span><span>Collect evidence</span></li>
-      <li><span className="ov-step-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg></span><span>Review opportunities</span></li>
-    </ol>
+    <section className="ov-empty-total" aria-label="Business metrics"><strong className="overview-business-count">0</strong><span>businesses in your workspace</span></section>
   </section>;
 }
 
-function Analytics({data}: {data:OverviewData}) {
-  const [period,setPeriod] = useState<Period>(7);
+function Analytics({data,onCompany,onOperations}: {data:OverviewData;onCompany:OverviewNavigation['onCompany'];onOperations:()=>void}) {
+  const [period,setPeriod] = useState<Period>(30);
   const analytics = data.analytics;
   const days = analytics?.daily_activity.slice(-period);
   const m = data.metrics;
@@ -106,22 +103,38 @@ function Analytics({data}: {data:OverviewData}) {
   const dispositions = review ? ([['Pending',review.pending],['Approved',review.approved],['Rejected',review.rejected],['Deferred',review.deferred]] as const) : [];
   const auditMax = Math.max(1,...(days?.map(day=>day.audit_attempts)??[]));
   return <>
+    <div className="ov-hero-grid">
     <section className="ov-trend" aria-labelledby="ov-trend-title">
+      <section className="ov-primary-total" aria-label="Business metrics"><span>Total stored businesses</span><strong className="overview-business-count">{formatNumber(m.businesses)}</strong><small>All time</small></section>
       <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-trend-title">Discovery activity</h2><MetricInfo label="About discovery activity">Distinct businesses observed per UTC day, not new acquisitions. Repeat observations across days may count again. Today is incomplete. Recorded synthetic evidence is not verified real-world information.</MetricInfo></div>
         {analytics&&<div className="ov-period" role="group" aria-label="Activity period">{([7,30] as const).map(value=><button key={value} aria-pressed={period===value} onClick={()=>setPeriod(value)}>{value} days</button>)}</div>}
       </div>
       {days?<ActivityChart key={period} days={days}/>:<p className="ov-inline-empty">Historical activity unavailable.</p>}
     </section>
+    <aside className="ov-attention" aria-labelledby="ov-attention-title">
+      <h2 id="ov-attention-title">Needs attention</h2>
+      <div className="ov-attention-value"><strong>{formatNumber(data.qualification.pending_review)}</strong><span>Opportunities awaiting review</span></div>
+      <details className="ov-review-disclosure"><summary>Review opportunities <Icon name="chevron"/></summary>
+        <div className="ov-review-content"><p>{formatNumber(data.qualification.total)} stored opportunities</p>
+        {dispositions.length>0&&<dl className="ov-data-list">{dispositions.filter(([label])=>label!=='Pending').map(([label,value])=><div key={label}><dt>{label}</dt><dd>{formatNumber(value)}</dd></div>)}</dl>}
+        </div>
+    <section className="ov-records ov-review-content" aria-labelledby="ov-opportunities-title">
+      <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-opportunities-title">Priority opportunities</h2><MetricInfo label="About qualification scores">Provisional evidence rubric intervals, not sale probabilities. Open the dossier to inspect evidence.</MetricInfo></div></div>
+      {data.qualification.ranked.length?<ul className="ov-opportunities">{data.qualification.ranked.map(o=><li key={o.id}>
+        <div><button className="ov-text-button" aria-label={'Inspect opportunity: '+(o.business_name??'Unknown business')} onClick={()=>onCompany(o.company_id,'Opportunity')}>{o.business_name??'Unknown business'}</button><small>{human(o.outcome)} · {o.review_disposition?human(o.review_disposition):'No review recorded'}</small></div>
+        <div className="ov-score"><strong>{o.lower}–{o.upper}</strong><button className="ov-text-button ov-review-link" onClick={()=>onCompany(o.company_id,'Review')}>Review</button></div>
+      </li>)}</ul>:<p className="ov-inline-empty">No opportunities assessed yet.</p>}
+    </section>
+
+      </details>
+      <div className="ov-attention-runs"><span>Research runs</span><strong>{activeCount(m.runs)} active · {terminalCount(m.runs)} terminal{m.runs.failed?' · '+m.runs.failed+' failed':''}</strong><button className="ov-text-button" onClick={onOperations}>Open Operations <Icon name="arrow"/></button></div>
+    </aside>
+    </div>
     <section aria-label="Intelligence breakdown" className="ov-report-grid">
       <section className="ov-report"><div className="ov-heading-group"><h3>Evidence coverage</h3><MetricInfo label="About evidence coverage">A stored measured HTTP observation or browser capture counts as evidence. Missing evidence does not imply a broken website.</MetricInfo></div>
-        <div className="ov-report-value">{formatNumber(m.companies_with_audit_evidence)} <small>captured</small></div>
+        <div className="ov-report-value">{coverage.toLocaleString(undefined,{maximumFractionDigits:1})}% <small>of stored businesses</small></div>
         <div className="ov-coverage" role="img" aria-label={m.companies_with_audit_evidence+' of '+m.businesses+' businesses with captured audit evidence'}><span style={{width:coverage+'%'}}/></div>
         <dl className="ov-data-list"><div><dt><i className="ov-key captured"/>Captured</dt><dd>{formatNumber(m.companies_with_audit_evidence)}</dd></div><div><dt><i className="ov-key"/>Not captured</dt><dd>{formatNumber(m.companies_without_audit_evidence)}</dd></div><div><dt>Audit attempted</dt><dd>{formatNumber(m.companies_with_audit_attempts)}</dd></div></dl>
-      </section>
-      <section className="ov-report"><div className="ov-heading-group"><h3>Opportunity review</h3><MetricInfo label="About opportunity review">Current human decisions, separate from machine qualification. Saved or unsaved alone is pending.</MetricInfo></div>
-        <div className="ov-report-value">{formatNumber(data.qualification.total)} <small>total</small></div>
-        <dl className="ov-data-list">{dispositions.length?dispositions.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{formatNumber(value)}</dd></div>):<div><dt>Pending</dt><dd>{formatNumber(data.qualification.pending_review)}</dd></div>}</dl>
-        {!review&&<small>Full breakdown unavailable.</small>}
       </section>
       <section className="ov-report"><div className="ov-heading-group"><h3>Audit attempts</h3><MetricInfo label="About audit attempts">Recorded HTTP and browser audit attempts, including repeated attempts on the same business.</MetricInfo></div>
         <div className="ov-report-value">{days?formatNumber(days.reduce((sum,day)=>sum+day.audit_attempts,0)):'—'} <small>{period} days</small></div>
@@ -137,16 +150,9 @@ function BusinessReports({data,onCompany}: {data:OverviewData;onCompany:Overview
       <div className="ov-section-header"><h2 id="ov-recent-title">Recent businesses</h2><small>{data.recent_companies.length} of {formatNumber(data.metrics.businesses)}</small></div>
       {data.recent_companies.length?<div className="ov-table-scroll" role="region" aria-label="Recent intelligence table" tabIndex={0}>
         <table><thead><tr><th scope="col">Business</th><th scope="col">Evidence</th><th scope="col">Last activity</th></tr></thead>
-          <tbody>{data.recent_companies.map(c=><tr key={c.id}><th scope="row"><button className="ov-text-button" onClick={()=>onCompany(c.id,'Overview')}>{companyName(c)}</button><small>{c.website_url??'Website not discovered'}</small></th>
-            <td><span className={'ov-evidence-label'+(c.has_captured_audit_evidence?' has-evidence':'')}>{c.has_captured_audit_evidence?'Captured':'Not captured'}</span></td><td>{c.last_activity_at?<Timestamp value={c.last_activity_at}/>: 'Unknown'}</td></tr>)}</tbody>
+          <tbody>{data.recent_companies.map(c=><tr key={c.id}><th scope="row"><button className="ov-text-button" onClick={()=>onCompany(c.id,'Overview')}>{companyName(c)}</button><small title={c.website_url??undefined}>{domain(c.website_url)}</small></th>
+            <td><span className={'ov-evidence-label'+(c.has_captured_audit_evidence?' has-evidence':'')}>{c.has_captured_audit_evidence?'Captured':'Not captured'}</span></td><td>{c.last_activity_at?<Timestamp value={c.last_activity_at} relativeTo={data.as_of}/>: 'Unknown'}</td></tr>)}</tbody>
         </table></div>:<p className="ov-inline-empty">No recent businesses.</p>}
-    </section>
-    <section className="ov-records" aria-labelledby="ov-opportunities-title">
-      <div className="ov-section-header"><div className="ov-heading-group"><h2 id="ov-opportunities-title">Priority opportunities</h2><MetricInfo label="About qualification scores">Provisional evidence rubric intervals, not sale probabilities. Open the dossier to inspect evidence.</MetricInfo></div></div>
-      {data.qualification.ranked.length?<ul className="ov-opportunities">{data.qualification.ranked.map(o=><li key={o.id}>
-        <div><button className="ov-text-button" aria-label={'Inspect opportunity: '+(o.business_name??'Unknown business')} onClick={()=>onCompany(o.company_id,'Opportunity')}>{o.business_name??'Unknown business'}</button><small>{human(o.outcome)} · {o.review_disposition?human(o.review_disposition):'No review recorded'}</small></div>
-        <div className="ov-score"><strong>{o.lower}–{o.upper}</strong><button className="ov-text-button ov-review-link" onClick={()=>onCompany(o.company_id,'Review')}>Review</button></div>
-      </li>)}</ul>:<p className="ov-inline-empty">No opportunities assessed yet.</p>}
     </section>
   </div>;
 }
@@ -155,12 +161,11 @@ function RunList({runs,onRun}: {runs:RunSummary[];onRun:OverviewNavigation['onRu
   return <ul className="ov-opportunities">{runs.map(r=><li key={r.id}><div><strong>{r.business_name??'Unknown business'}</strong><small>{runNames[r.handler]} · {human(r.status)}{r.stop_reason?' · '+human(r.stop_reason):''}</small></div><button className="ov-text-button" aria-label={'Open run '+r.id} onClick={()=>onRun(r.company_id,r.id,r.handler)}>Inspect <Icon name="chevron"/></button></li>)}</ul>;
 }
 
-function OperationalDetails({data,onCompany,onRun,onOperations}: {data:OverviewData;onCompany:OverviewNavigation['onCompany'];onRun:OverviewNavigation['onRun'];onOperations:()=>void}) {
+function OperationalDetails({data,onCompany,onRun}: {data:OverviewData;onCompany:OverviewNavigation['onCompany'];onRun:OverviewNavigation['onRun']}) {
   const [open,setOpen] = useState(false);
   const m = data.metrics;
   const actions = data.recent_companies.filter(c=>c.next_action!==null);
   return <section className="ov-operations" aria-label="Operations">
-    <div className="ov-operations-top"><div><h2>Research status</h2><span>{activeCount(m.runs)} active · {terminalCount(m.runs)} terminal{m.runs.failed?' · '+m.runs.failed+' failed':''}</span></div><button className="ov-text-button" onClick={onOperations}>Open Operations <Icon name="arrow"/></button></div>
     <details className="overview-diagnostics" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
       <summary><Icon name="chevron"/>Recent runs and next actions</summary>
       {open&&<div className="ov-operations-content">
@@ -176,25 +181,27 @@ function OperationalDetails({data,onCompany,onRun,onOperations}: {data:OverviewD
 
 export function Overview({onDiscover,onOperations,onCompany,onRun,previewData}: OverviewNavigation & {previewData?:OverviewData}) {
   const [revision,setRevision] = useState(0);
+  const [lastData,setLastData] = useState<OverviewData|null>(null);
   const [result,setResult] = useState<{revision:number;data:OverviewData}|{revision:number;error:true}|null>(null);
   useEffect(()=>{
     if(previewData) return;
     const controller = new AbortController();
-    getOverview(controller.signal).then(data=>{if(!controller.signal.aborted)setResult({revision,data});}).catch(()=>{if(!controller.signal.aborted)setResult({revision,error:true});});
+    getOverview(controller.signal).then(data=>{if(!controller.signal.aborted){setLastData(data);setResult({revision,data});}}).catch(()=>{if(!controller.signal.aborted)setResult({revision,error:true});});
     return ()=>controller.abort();
   },[revision,previewData]);
   const current = previewData?{revision,data:previewData}:result?.revision===revision?result:null;
-  const data = current&&'data' in current?current.data:null;
+  const data = current&&'data' in current?current.data:lastData;
+  const stale = !!(current&&'error' in current&&data);
   const empty = data?.metrics.businesses===0;
   const refresh = ()=>setRevision(n=>n+1);
   return <main className="overview-page" aria-busy={!current}>
-    <header className="ov-header"><h1>Overview</h1><div className="ov-header-actions">{previewData?<a className="ov-exit-preview" href="/?view=overview">Exit preview <Icon name="arrow"/></a>:<button className="ov-secondary ov-refresh" onClick={refresh} disabled={!current} aria-label="Refresh" title="Refresh"><Icon name="refresh"/></button>}{!empty&&!previewData&&<button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>}</div></header>
+    <header className="ov-header"><h1>Overview</h1><div className="ov-header-actions">{previewData?<a className="ov-exit-preview" href="/?view=overview">Exit preview <Icon name="arrow"/></a>:<button className="ov-secondary ov-refresh" onClick={refresh} disabled={!current} aria-label="Refresh" title="Refresh" data-refreshing={!current&&!!data}><Icon name="refresh"/></button>}{!empty&&!previewData&&<button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>}</div></header>
     {previewData&&<div className="ov-preview-label" role="note"><strong>Design preview</strong><span>Fictional data · read-only · not your workspace</span></div>}
-    {!current&&<div className="ov-loading" role="status"><span>Loading overview…</span><div/><div/></div>}
-    {current&&'error' in current&&<section className="ov-first-use"><h2>Overview unavailable</h2><p role="alert">The workspace could not be loaded. Try refreshing the data.</p><button className="ov-secondary" onClick={refresh}>Retry</button></section>}
+    {!current&&!data&&<div className="ov-loading" role="status"><span>Loading overview…</span><div/><div/></div>}
+    {current&&'error' in current&&<section className="ov-refresh-error" role="alert"><div><h2>{stale?'Refresh failed':'Overview unavailable'}</h2><p>{stale?'Showing the last successful snapshot.':'The workspace could not be loaded.'}</p></div><button className="ov-secondary" onClick={refresh}>Retry</button></section>}
     {data&&<>
-      {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><OverviewMetrics data={data}/><Analytics data={data}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun} onOperations={onOperations}/></>}
-      {!empty&&<footer className="ov-footer"><span>{previewData?'Sample date':'Updated'} <Timestamp value={data.as_of}/></span></footer>}
+      {empty?<EmptyWorkspace onDiscover={onDiscover}/>:<><Analytics data={data} onCompany={onCompany} onOperations={onOperations}/><BusinessReports data={data} onCompany={onCompany}/><OperationalDetails data={data} onCompany={onCompany} onRun={onRun}/></>}
+      {!empty&&<footer className="ov-footer"><span>{previewData?'Sample date':stale?'Last successful update':'Updated'} <Timestamp value={data.as_of}/></span></footer>}
     </>}
   </main>;
 }
