@@ -10,10 +10,11 @@ import {AdaptiveSection} from '../adaptive-research/AdaptiveSection';
 import {ReviewSection} from '../review-collections/ReviewSection';
 import {ExportPanel} from '../review-export/ExportPanel';
 import {KnowledgeSection} from '../knowledge-versioning/KnowledgeSection';
+import {OperationsSection} from '../features/operations/OperationsSection';
 
-export type Section = 'Overview' | 'Audit' | 'Evidence' | 'History' | 'Contacts' | 'Investigation' | 'Opportunity' | 'Review' | 'Knowledge';
+export type Section = 'Overview' | 'Audit' | 'Evidence' | 'History' | 'Contacts' | 'Investigation' | 'Opportunity' | 'Review' | 'Knowledge' | 'Operations';
 type Result = {id: string; attempt: number; company: Company} | {id: string; attempt: number; error: string};
-const sections: Section[] = ['Overview', 'Audit', 'Evidence', 'History', 'Contacts', 'Investigation', 'Opportunity', 'Review', 'Knowledge'];
+const sections: Section[] = ['Overview', 'Audit', 'Evidence', 'History', 'Contacts', 'Investigation', 'Opportunity', 'Review', 'Knowledge', 'Operations'];
 const messages = {
   'invalid-id': 'The company link is missing or invalid.',
   'not-found': 'This company could not be found in the local workspace.',
@@ -146,6 +147,7 @@ function SelectedProfile({companyId, onClose, onQualificationChanged, initialSec
         {section === 'Investigation' && <AdaptiveSection companyId={company.id} initialRunId={initialSection === 'Investigation' ? initialRunId : undefined}/>}
         {section === 'Review' && <><ReviewSection companyId={company.id}/><ExportPanel companyId={company.id}/></>}
         {section === 'Knowledge' && <KnowledgeSection/>}
+        {section === 'Operations' && <OperationsSection/>}
       </div><p className="profile-footer">Stored profile · Synthetic audit available only on explicit confirmation; contact research is bounded synthetic replay.</p>
     </>}
   </div>;
