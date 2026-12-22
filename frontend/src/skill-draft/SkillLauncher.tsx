@@ -167,9 +167,10 @@ export function SkillLauncher({companyId,companyName,onCampaign,preview,onRecord
   const other=skills.filter(s=>!discovery.includes(s)&&!investigation.includes(s));
   return <section className="search-panel skill-launcher" aria-label="Research skills">
 
+    {!active&&onLive&&<button type="button" className="secondary research-live-entry" aria-label="Live discovery" onClick={onLive}><Icon name="discover"/><span><strong>Live discovery</strong><small>Find businesses on the web with sources</small></span><Icon name="chevron"/></button>}
     {registryError ? <div role="alert" className="notice">{registryError} <button className="secondary" type="button" onClick={() => setRetry(n => n+1)}>Retry skills</button></div>
       : skills.length === 0 ? <p role="status">Loading research skills…</p> : !active&&<div className="research-task-groups">
-      <h3>Discover</h3><div className="research-task-grid">{onLive&&<button type="button" className="secondary research-task research-task-primary" onClick={onLive}><Icon name="discover"/><span>Live discovery</span><Icon name="chevron"/></button>}{discovery.map(skill=>task(skill,skill.skill_id==='business_discovery'?'discover':'overview',true))}</div>
+      <h3>Discover</h3><div className="research-task-grid">{discovery.map(skill=>task(skill,skill.skill_id==='business_discovery'?'discover':'overview',true))}</div>
       <h3>Investigate a business</h3><div className="research-task-list">{investigation.map(skill=>task(skill,skill.skill_id==='website_audit'?'evidence':skill.skill_id==='contact_research'?'assistant':'discover'))}</div>
       {onRecorded&&<button type="button" className="secondary research-task" onClick={onRecorded}><Icon name="refresh"/><span>Recorded discovery</span><Icon name="chevron"/></button>}
       {other.length>0&&<details className="research-other"><summary>Other research tools</summary>{other.map(skill=>task(skill,'overview'))}</details>}

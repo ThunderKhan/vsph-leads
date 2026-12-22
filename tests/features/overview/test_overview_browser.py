@@ -84,7 +84,7 @@ def test_overview_real_workspace_and_exact_run_links(tmp_path):
                 expect(page.get_by_role('heading',name='Discover',exact=True)).to_be_visible()
                 page.get_by_role('button',name='Workspace Overview').click()
                 expect(page.get_by_role('region',name='Business metrics')).to_be_visible()
-                expect(page.get_by_text('Opportunities awaiting review',exact=True)).to_be_visible()
+                expect(page.get_by_role('button',name='Review opportunities, 1 in this snapshot')).to_be_visible()
                 expect(page.get_by_text('Evidence coverage',exact=True)).to_have_count(1)
                 expect(page.locator('.ov-review-disclosure')).not_to_have_attribute('open','')
                 expect(page.get_by_role('heading',name='Opportunity intelligence')).to_be_visible()
@@ -185,14 +185,14 @@ def test_overview_real_workspace_and_exact_run_links(tmp_path):
                 page.get_by_role('button',name='Retry',exact=True).click()
                 expect(page.get_by_role('region',name='Business metrics')).to_be_visible()
                 for destination in ('Campaigns','Knowledge','Assistant','Operations','Overview'):
-                    link = page.get_by_role('button',name='Workspace '+destination)
+                    page.get_by_role('button',name='Open workspace menu').click()
+                    link = page.locator('.workspace-nav [data-view="'+destination.lower()+'"]')
                     link.click()
                     expect(link).to_have_attribute('aria-current','page')
-                    if destination == 'Overview':
-                        expect(page.get_by_role('heading',name='Overview',exact=True)).to_be_visible()
+                    expect(page.get_by_role('heading',name=destination,level=1,exact=True)).to_be_visible()
+                    if destination in ('Overview','Campaigns'):
                         expect(page.locator('.workspace-topbar')).to_have_count(0)
-                    else:
-                        expect(page.locator('.workspace-topbar strong')).to_have_text(destination)
+                page.get_by_role('button',name='Open workspace menu').click()
                 page.get_by_role('button',name='Workspace Discover').click()
                 expect(page.locator('#query')).to_have_value('forge')
                 assert not writes and not external and not errors
@@ -243,10 +243,13 @@ def test_empty_overview_real_workspace(tmp_path):
                 expect(page.get_by_text('Recorded / synthetic data',exact=True)).to_have_count(0)
                 expect(page.locator('.workspace-sidebar-foot')).to_have_count(0)
                 expect(page.locator('.ov-discovery-diagram')).to_be_visible()
-                page.get_by_role('button',name='Collapse sidebar').click()
-                expect(page.get_by_role('button',name='Expand sidebar')).to_be_visible()
-                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-                page.get_by_role('button',name='Expand sidebar').click()
+                menu = page.get_by_role('button',name='Open workspace menu')
+                expect(menu).to_have_attribute('aria-expanded','false')
+                expect(page.get_by_role('navigation',name='Workspace navigation')).to_be_hidden()
+                menu.click()
+                expect(page.get_by_role('navigation',name='Workspace navigation').get_by_role('button')).to_have_count(6)
+                page.get_by_role('button',name='Workspace Overview').press('Escape')
+                expect(menu).to_be_focused()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 page.screenshot(path=str(tmp_path/'overview-empty.png'),full_page=True)
                 page.get_by_role('button',name='Open Discover',exact=True).click()
@@ -258,12 +261,34 @@ def test_empty_overview_real_workspace(tmp_path):
                 page.goto(base+'/preview')
                 expect(page.get_by_text('Fictional data · read-only · not your workspace')).to_be_visible()
                 expect(page.locator('.overview-business-count')).to_have_text('1,284')
+                geometry={}
+                for w,h in ((1440,900),(390,844)):
+                    page.set_viewport_size({'width':w,'height':h})
+                    page.evaluate('window.scrollTo(0,0)')
+                    geometry[str(w)]=page.evaluate('''() => {
+                        const y = sel => Math.round(document.querySelector(sel).getBoundingClientRect().top);
+                        return {actions:y('.ov-review-shortcuts'),queue:y('.ov-unified'),firstRow:y('.ov-unified tbody tr'),chart:y('.ov-trend')};
+                    }''')
+                    assert 0 <= geometry[str(w)]['actions'] < geometry[str(w)]['firstRow'] < h
+                    assert geometry[str(w)]['firstRow'] < geometry[str(w)]['chart']
+                    page.screenshot(path=str(tmp_path/f'overview-after-{w}.png'))
+                (tmp_path/'overview-after-geometry.json').write_text(json.dumps(geometry))
                 expect(page.get_by_role('slider',name='Inspect discovery activity')).to_be_visible()
                 page.get_by_role('button',name='30 days',exact=True).click()
                 expect(page.get_by_role('slider',name='Inspect discovery activity')).to_have_attribute('aria-valuemax','29')
                 expect(page.get_by_role('heading',name='Opportunity intelligence')).to_be_visible()
-                page.get_by_role('button',name='Review opportunities',exact=False).click()
+                # Each shortcut reflects what its destination can actually show; the KPI is workspace-wide.
+                expect(page.locator('.ov-kpi').filter(has_text='Pending review')).to_contain_text('48')
+                expect(page.get_by_role('button',name='Investigate evidence gaps, 2 in this snapshot')).to_be_visible()
+                expect(page.get_by_role('button',name='Inspect failed research, 1 in this snapshot')).to_be_visible()
+                page.get_by_role('button',name='Review opportunities, 3 in this snapshot').click()
                 expect(page.get_by_role('heading',name='Opportunity intelligence')).to_be_focused()
+                expect(page.get_by_text('3 of 6 available records',exact=True)).to_be_visible()
+                ledger=page.get_by_role('region',name='Opportunity intelligence table')
+                assert ledger.evaluate('(el) => el.scrollWidth <= el.clientWidth + 1')
+                inspect=ledger.get_by_role('button',name='Inspect details: Cedar & Vale Dental')
+                assert inspect.bounding_box()['x']+inspect.bounding_box()['width'] <= page.viewport_size['width']
+                assert page.locator('.ov-unified').bounding_box()['y'] < page.locator('.ov-trend').bounding_box()['y']
                 page.locator('.ov-review-disclosure > summary').click()
                 expect(page.get_by_text('186 stored opportunities · all time',exact=True)).to_be_visible()
                 page.locator('.ov-review-disclosure > summary').click()

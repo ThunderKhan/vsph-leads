@@ -87,7 +87,8 @@ export function RankedOpportunities({refresh,onOpen,register,compact=false,onBro
       {!current.items.length&&<div className="discover-empty ranked-empty"><h3>{filter||query||filterKeys.some(k=>filters[k]!==null)?'No matching assessments':'No opportunities assessed'}</h3>{onBrowse&&<button className="secondary" onClick={onBrowse}>Browse businesses</button>}</div>}
       <ul className="cards">{current.items.map(v=><li key={v.id} className={compact?'result-row ranked-row':undefined} data-selected={selectedId===v.company_id}>
         <button className="company-card" aria-pressed={selectedId===v.company_id} ref={b=>register(v.company_id,b)} onClick={()=>onOpen(v.company_id)}>
-          {compact?<><BusinessAvatar id={v.company_id} name={v.business_name??'Unknown business'} industry={current.company_industries?.[v.company_id]??null}/><span className="discover-row-content"><strong>{v.business_name??'Unknown business'}</strong><span>{v.service_label}</span></span><span className="rank-meta"><OutcomeLabel value={v}/><span>{v.coverage}% coverage</span></span><span className="rank-coverage" aria-hidden="true"><span style={{width:v.coverage+'%'}}/></span></>:<OpportunitySummary value={v}/>}
+          {compact?<><BusinessAvatar id={v.company_id} name={v.business_name??'Unknown business'} industry={current.company_industries?.[v.company_id]??null}/><span className="discover-row-content"><strong>{v.business_name??'Unknown business'}</strong><span>{v.service_label}</span></span><span className="rank-meta"><OutcomeLabel value={v}/><span className="rank-score">Score {score(v)}/100</span></span>
+            <span className="rank-evidence"><span className="rank-coverage" aria-hidden="true"><span style={{width:v.coverage+'%'}}/></span><span>{v.coverage}% factor coverage</span></span></>:<OpportunitySummary value={v}/>}
         </button>
         {!compact&&<details><summary>Qualification rationale</summary><Details value={v}/></details>}
       </li>)}</ul>

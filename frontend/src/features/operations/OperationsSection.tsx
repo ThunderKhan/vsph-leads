@@ -7,11 +7,14 @@ const label = (value:string) => value.replaceAll('_',' ');
 export function OperationsSection() {
   const [health,setHealth]=useState<HealthView|null>(null);
   const [schedules,setSchedules]=useState<Schedule[]>([]);
-  const [loading,setLoading]=useState(true);
+  const [healthState,setHealthState]=useState<'loading'|'ready'|'failed'>('loading');
+  const [scheduleState,setScheduleState]=useState<'loading'|'ready'|'failed'>('loading');
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
-  const [busy,setBusy]=useState(false);
-  const [attempt,setAttempt]=useState(0);
+  const [action,setAction]=useState<null|'backup'|'restore'|'create'|'toggle'|'run'>(null);
+  const busy=action!==null;
+  const [healthAttempt,setHealthAttempt]=useState(0);
+  const [scheduleAttempt,setScheduleAttempt]=useState(0);
   const [backupDir,setBackupDir]=useState<string>('.vsph-leads/backups');
   const [restorePath,setRestorePath]=useState<string>('');
   const [confirmRestore,setConfirmRestore]=useState(false);
@@ -23,29 +26,35 @@ export function OperationsSection() {
   const mutation=useRef<AbortController|null>(null);
 
   const loadHealth=useCallback((signal:AbortSignal)=>{
-    operationsHealth(signal).then(h=>{if(!signal.aborted)setHealth(h);})
-      .catch(()=>{if(!signal.aborted)setError('Health check unavailable.');});
+    setHealthState('loading');
+    operationsHealth(signal).then(h=>{if(!signal.aborted){setHealth(h);setHealthState('ready');}})
+      .catch(()=>{if(!signal.aborted)setHealthState('failed');});
   },[]);
 
-  const loadSchedules=useCallback((signal:AbortSignal)=>{
-    listSchedules(signal).then(s=>{if(!signal.aborted)setSchedules(s);})
-      .catch(()=>{if(!signal.aborted)setError('Schedules unavailable.');});
+  const loadSchedules=useCallback(async(signal:AbortSignal)=>{
+    setScheduleState('loading');
+    try{
+      const rows=await listSchedules(signal);
+      if(!signal.aborted){setSchedules(rows);setScheduleState('ready');}
+    }catch{if(!signal.aborted)setScheduleState('failed');}
   },[]);
 
   useEffect(()=>{
-    setLoading(true);setError('');
     const controller=new AbortController();
     loadHealth(controller.signal);
-    loadSchedules(controller.signal);
-    setLoading(false);
     return ()=>controller.abort();
-  },[loadHealth,loadSchedules,attempt]);
+  },[loadHealth,healthAttempt]);
+  useEffect(()=>{
+    const controller=new AbortController();
+    void loadSchedules(controller.signal);
+    return ()=>controller.abort();
+  },[loadSchedules,scheduleAttempt]);
   useEffect(()=>()=>mutation.current?.abort(),[]);
 
   async function backup(){
     if(busy||mutation.current)return;
     const controller=new AbortController();
-    mutation.current=controller;setBusy(true);setError('');setNotice('');
+    mutation.current=controller;setAction('backup');setError('');setNotice('');
     try{
       const result=await operationsBackup(backupDir,controller.signal);
       if(controller.signal.aborted)return;
@@ -53,14 +62,14 @@ export function OperationsSection() {
     }catch{
       if(!controller.signal.aborted)setError('Backup failed.');
     }finally{
-      if(!controller.signal.aborted){setBusy(false);mutation.current=null;}
+      if(!controller.signal.aborted){setAction(null);mutation.current=null;}
     }
   }
 
   async function restore(){
     if(busy||mutation.current||!restorePath||!confirmRestore)return;
     const controller=new AbortController();
-    mutation.current=controller;setBusy(true);setError('');setNotice('');
+    mutation.current=controller;setAction('restore');setError('');setNotice('');
     try{
       const result=await operationsRestore(restorePath,false,controller.signal);
       if(controller.signal.aborted)return;
@@ -69,14 +78,14 @@ export function OperationsSection() {
     }catch{
       if(!controller.signal.aborted)setError('Restore failed.');
     }finally{
-      if(!controller.signal.aborted){setBusy(false);mutation.current=null;}
+      if(!controller.signal.aborted){setAction(null);mutation.current=null;}
     }
   }
 
   async function createSchedule(){
     if(busy||mutation.current)return;
     const controller=new AbortController();
-    mutation.current=controller;setBusy(true);setError('');setNotice('');
+    mutation.current=controller;setAction('create');setError('');setNotice('');
     try{
       const result=await createScheduleApi({
         campaign_id:scheduleCampaignId,
@@ -86,57 +95,58 @@ export function OperationsSection() {
         missed_policy:scheduleMissedPolicy,
       },controller.signal);
       if(controller.signal.aborted)return;
-      setSchedules([result,...schedules]);
+      setSchedules(rows=>[result,...rows.filter(s=>s.id!==result.id)]);
       setNotice(`Schedule created: ${result.id}.`);
     }catch{
       if(!controller.signal.aborted)setError('Schedule could not be created.');
     }finally{
-      if(!controller.signal.aborted){setBusy(false);mutation.current=null;}
+      if(!controller.signal.aborted){setAction(null);mutation.current=null;}
     }
   }
 
   async function toggleSchedule(id:string,enable:boolean){
     if(busy||mutation.current)return;
     const controller=new AbortController();
-    mutation.current=controller;setBusy(true);setError('');setNotice('');
+    mutation.current=controller;setAction('toggle');setError('');setNotice('');
     try{
       const result=await (enable?enableSchedule(id,controller.signal):disableSchedule(id,controller.signal));
       if(controller.signal.aborted)return;
-      setSchedules(schedules.map(s=>s.id===id?result:s));
+      setSchedules(rows=>rows.map(s=>s.id===id?result:s));
       setNotice(`Schedule ${enable?'enabled':'disabled'}.`);
     }catch{
       if(!controller.signal.aborted)setError('Schedule update failed.');
     }finally{
-      if(!controller.signal.aborted){setBusy(false);mutation.current=null;}
+      if(!controller.signal.aborted){setAction(null);mutation.current=null;}
     }
   }
 
   async function runSchedules(){
     if(busy||mutation.current)return;
     const controller=new AbortController();
-    mutation.current=controller;setBusy(true);setError('');setNotice('');
+    mutation.current=controller;setAction('run');setError('');setNotice('');
     try{
       const result=await runDueSchedules(controller.signal);
       if(controller.signal.aborted)return;
       setNotice(`Processed ${result.processed} schedule(s).`);
-      loadSchedules(controller.signal);
+      await loadSchedules(controller.signal);
     }catch{
       if(!controller.signal.aborted)setError('Schedule run failed.');
     }finally{
-      if(!controller.signal.aborted){setBusy(false);mutation.current=null;}
+      if(!controller.signal.aborted){setAction(null);mutation.current=null;}
     }
   }
 
   return (
-    <section aria-label="Local operations" aria-busy={loading||busy}>
+    <section aria-label="Local operations">
       <ProviderSettings/>
       <h3>Local operations</h3>
       <p>Backup/restore, schedule management, and system health. Local-only; no external actions.</p>
-      {loading&&<p role="status">Loading operations status…</p>}
-      {error&&(<><p role="alert">{error}</p><button className="secondary" onClick={()=>setAttempt(n=>n+1)}>Retry</button></>)}
-      {!loading&&health&&(
-        <>
-          <h4>System health</h4>
+      {notice&&<p role="status">{notice}</p>}
+      {error&&<p role="alert">{error}</p>}
+      <h4>System health</h4>
+      {healthState==='loading'&&<p role="status">Checking system health…</p>}
+      {healthState==='failed'&&<p role="alert">Health check unavailable. <button className="secondary" disabled={busy} onClick={()=>setHealthAttempt(n=>n+1)}>Retry status</button></p>}
+      {healthState==='ready'&&health&&(
           <div style={{display:'flex',gap:'16px',flexWrap:'wrap',marginBottom:'12px'}}>
             {health.checks.map((c)=>(<div key={c.name} style={{padding:'8px 12px',border:'1px solid var(--border)',borderRadius:'6px',minWidth:'140px'}}>
               <strong>{label(c.name)}</strong>
@@ -148,12 +158,13 @@ export function OperationsSection() {
               <p style={{fontSize:'12px',marginTop:'4px',color:'var(--muted)'}}>{c.detail}</p>
             </div>))}
           </div>
+      )}
           <h4>Backup / restore</h4>
           <div className="evidence profile-source">
             <label>Backup directory <input type="text" disabled={busy} value={backupDir}
               onChange={e=>setBackupDir(e.target.value)} placeholder=".vsph-leads/backups"/></label>
             <button disabled={busy} onClick={backup}>
-              {busy?'Backing up…':'Backup now'}
+              {action==='backup'?'Backing up…':'Backup now'}
             </button>
             <label>Restore from <input type="text" disabled={busy} value={restorePath}
               onChange={e=>setRestorePath(e.target.value)} placeholder="path/to/backup.sqlite3"/></label>
@@ -161,9 +172,8 @@ export function OperationsSection() {
               onChange={e=>setConfirmRestore(e.target.checked)}/>
               I confirm creation of an isolated validated restore copy. Active replacement is disabled.</label>
             <button disabled={busy||!restorePath||!confirmRestore} onClick={restore}>
-              {busy?'Restoring…':'Validate and stage restore'}
+              {action==='restore'?'Restoring…':'Validate and stage restore'}
             </button>
-            {notice&&<p role="status">{notice}</p>}
           </div>
           <h4>Schedules</h4>
           <div className="evidence profile-source">
@@ -180,19 +190,20 @@ export function OperationsSection() {
               <option value="skip">Skip missed</option>
               <option value="catchup">Catch up missed</option>
             </select></label>
-            <button disabled={busy||!scheduleCampaignId} onClick={createSchedule}>
-              {busy?'Creating…':'Create schedule'}
+            <button disabled={busy||scheduleState!=='ready'||!scheduleCampaignId} onClick={createSchedule}>
+              {action==='create'?'Creating…':'Create schedule'}
             </button>
-            {notice&&<p role="status">{notice}</p>}
             <div style={{marginTop:'8px'}}>
-              <button disabled={busy||!schedules.length} onClick={runSchedules}>
-                {busy?'Running…':'Run due schedules now'}
+              <button disabled={busy||scheduleState!=='ready'||!schedules.length} onClick={runSchedules}>
+                {action==='run'?'Running…':'Run due schedules now'}
               </button>
               <span style={{marginLeft:'8px',fontSize:'12px',color:'var(--muted)'}}>
                 One campaign at a time; skips overlaps
               </span>
             </div>
-            {schedules.length===0?(
+            {scheduleState==='loading'&&<p role="status">Loading schedules…</p>}
+            {scheduleState==='failed'&&<p role="alert">Schedules unavailable. <button className="secondary" disabled={busy} onClick={()=>setScheduleAttempt(n=>n+1)}>Retry status</button></p>}
+            {scheduleState==='ready'&&(schedules.length===0?(
               <p>No schedules defined.</p>
             ):(
               <table style={{width:'100%',borderCollapse:'collapse',marginTop:'8px'}}>
@@ -219,10 +230,8 @@ export function OperationsSection() {
                   </tr>))}
                 </tbody>
               </table>
-            )}
+            ))}
           </div>
-        </>
-      )}
     </section>
   );
 }

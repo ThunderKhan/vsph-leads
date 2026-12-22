@@ -330,3 +330,58 @@
 .ov-unified .ov-stable-records th:nth-child(6){width:15%}
 .ov-unified .ov-stable-records thead th{position:sticky;top:0;z-index:2;background:#fff;box-shadow:0 1px 0 var(--ov-line)}
 @media(prefers-reduced-motion:reduce){.ov-gliding-filter[data-indicator-ready=true] .ov-filter-indicator,.overview-page .ov-gliding-filter button{transition:none}}
+
+/* Show the records an operator can act on before workspace-wide statistics. */
+.ov-review-shortcuts{display:grid;gap:10px;min-width:0}
+.ov-shortcuts-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ov-shortcut-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--ov-line);border-radius:7px;background:var(--ov-line)}
+.overview-page .ov-shortcut{display:flex;align-items:center;gap:12px;min-width:0;min-height:54px;padding:10px 14px;text-align:start;border:0;border-radius:0;background:white;color:var(--ov-ink)}
+.ov-shortcut:first-child{border-radius:6px 0 0 6px}
+.ov-shortcut:last-child{border-radius:0 6px 6px 0}
+.ov-shortcut strong{font-size:1.125rem;font-weight:600;color:var(--ov-blue-900);font-variant-numeric:tabular-nums}
+.ov-shortcut span{flex:1}
+.ov-shortcut svg{color:var(--ov-muted)}
+.overview-page .ov-shortcut:hover{background:var(--ov-blue-50);color:var(--ov-blue-700)}
+.ov-operations-link{justify-self:start}
+.ov-table-scroll .ov-phone-row-state,.ov-phone-activity,.workspace-phone-location,.workspace-shell .workspace-menu-toggle{display:none}
+.workspace-topbar h1{margin:0;font-size:1.25rem;line-height:1.25;color:var(--ov-ink);letter-spacing:-.015em}
+.ov-unified{border-top:0;padding-top:0}
+.ov-kpi-strip{border-top:1px solid var(--ov-line);padding-top:20px}
+@container (max-width:760px){
+  .ov-shortcut-list{grid-template-columns:1fr}
+  .overview-page .ov-shortcut{min-height:44px;padding:8px 12px;gap:10px}
+  .ov-shortcut:first-child{border-radius:6px 6px 0 0}
+  .ov-shortcut:last-child{border-radius:0 0 6px 6px}
+  .ov-shortcut strong{min-width:2ch}
+  .ov-unified .ov-stable-records{block-size:auto!important;min-block-size:0;max-block-size:none;overflow:visible;scrollbar-gutter:auto}
+  .ov-unified .ov-stable-records table{min-width:0;width:100%;table-layout:auto}
+  .ov-unified .ov-stable-records tr:not(.ov-inspector-row)>:nth-child(n+2):nth-child(-n+6){display:none}
+  .ov-unified .ov-stable-records :is(th,td):first-child{width:auto;min-width:0}
+  .ov-unified .ov-stable-records thead th:last-child{width:1%;text-align:end}
+  .ov-unified .ov-stable-records thead th{position:static}
+  .ov-unified .ov-stable-records td:last-child{white-space:nowrap}
+  .ov-unified .ov-stable-records .ov-inspector-row td{white-space:normal}
+  .ov-table-scroll .ov-phone-row-state,.ov-phone-activity{display:block}
+  .ov-unified .ov-phone-row-state{font-size:.75rem;color:var(--ov-muted);margin-top:3px}
+  .ov-unified tbody th .ov-text-button,.overview-page .ov-inspect{min-height:44px}
+  .ov-inline-inspector>div:first-child{min-width:0;flex-basis:100%}
+  .ov-unified .ov-table-scroll small{white-space:normal}
+  .ov-table-tools{width:100%}
+  .ov-table-tools input{flex:1;width:auto}
+}
+@media(max-width:720px){
+  .workspace-shell .workspace-sidebar{padding:5px 16px}
+  .workspace-shell .workspace-brand{padding:0;min-height:44px;gap:10px}
+  .workspace-shell .workspace-brand-copy{width:28px;flex:none}
+  .workspace-shell .workspace-brand-mark{display:block;width:24px;height:28px}
+  .workspace-shell .workspace-brand-full,.workspace-shell .workspace-toggle{display:none}
+  .workspace-shell .workspace-phone-location{display:block;flex:1;font-size:.875rem;font-weight:600;color:var(--ov-ink)}
+  .workspace-shell .workspace-menu-toggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;color:var(--ov-ink);font-size:.875rem;border:0;background:transparent}
+  .workspace-menu-toggle svg{width:14px;height:14px;transform:rotate(90deg)}
+  .workspace-menu-toggle[aria-expanded=true] svg{transform:rotate(-90deg)}
+  .workspace-menu-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  .workspace-shell .workspace-nav,.workspace-shell[data-sidebar=collapsed] .workspace-nav{display:none}
+  .workspace-shell[data-menu-open=true] .workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:4px 0 8px}
+  .workspace-shell .workspace-nav button,.workspace-shell[data-sidebar=collapsed] .workspace-nav button{min-height:44px;justify-content:start;gap:8px;padding:8px}
+  .workspace-shell[data-sidebar=collapsed] .workspace-nav-label{width:auto;opacity:1;flex:initial}
+}

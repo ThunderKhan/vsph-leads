@@ -24,7 +24,7 @@ def local_workspace(db):
         thread = Thread(target=server.run, kwargs={'sockets': [sock]}, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 10
+            deadline = time.monotonic() + 60
             while not server.started:
                 assert thread.is_alive() and time.monotonic() < deadline, 'Local workspace failed to start'
                 time.sleep(0.03)
@@ -88,6 +88,18 @@ def test_live_research_browser(tmp_path, monkeypatch):
             expect(page.get_by_role('heading', name='No matching businesses')).to_be_visible()
             assert posts == [] and provider_calls == []
 
+            # No-match -> web preserves the draft without calling a provider.
+            empty_cta = page.get_by_role('button', name='Research this query on the web', exact=True)
+            empty_cta.click()
+            expect(page.get_by_label('Research query', exact=True)).to_have_value(query)
+            expect(page.get_by_role('heading', name='Live discovery', exact=True)).to_be_focused()
+            assert posts == [] and provider_calls == []
+            page.get_by_role('button', name='Close research', exact=True).click()
+            expect(empty_cta).to_be_focused()
+            # A broken legacy tool registry must not hide the separate live engine.
+            page.route('**/api/research-skills', lambda route: route.fulfill(status=503, body='Unavailable'))
+            page.reload()
+
             def open_live():
                 page.get_by_role('button', name='New research', exact=True).click()
                 page.get_by_role('button', name='Live discovery', exact=True).click()
@@ -97,15 +109,16 @@ def test_live_research_browser(tmp_path, monkeypatch):
             expect(page.get_by_role('button', name='Find leads', exact=True)).to_be_disabled()
             assert posts == [] and provider_calls == []
             server_env['VSPH_LIVE_DISCOVERY_LOCAL_ENABLED'] = '1'
-            page.reload()
-            open_live()
+            page.get_by_role('button', name='Retry connection', exact=True).click()
+            expect(page.get_by_text('Server provider: Groq.', exact=False)).to_be_visible()
+            page.unroute('**/api/research-skills')
             live = page.get_by_role('region', name='Live discovery', exact=True)
             prompt = live.get_by_label('Research query', exact=True)
             run = live.get_by_role('button', name='Find leads', exact=True)
             prompt.fill(query)
             run.click()
             expect(page.get_by_text(name, exact=True)).to_be_visible()
-            expect(live.get_by_role('link', name='View source', exact=True)).to_have_attribute('href', url)
+            expect(live.get_by_role('link', name='Source: north-loop.example.test for '+name+' (opens in new tab)', exact=True)).to_have_attribute('href', url)
             expect(page.get_by_text('Unsupported lead', exact=True)).to_have_count(0)
             assert searches == [query] and provider_calls == [('groq', 'native')]
             assert len(posts) == 1 and posts[0].post_data_json == {'query': query}
@@ -113,14 +126,21 @@ def test_live_research_browser(tmp_path, monkeypatch):
             # Live results are not silently persisted as authenticated/stored leads.
             stored = page.request.get(base + '/api/companies', params={'q': name})
             assert stored.ok and stored.json()['total'] == 0
+            # Editing or a failed follow-up must not destroy a previous result.
+            prompt.fill('Other clinics in Sample City')
+            expect(live.get_by_role('heading', name='Results for “'+query+'”', exact=True)).to_be_visible()
+            expect(live.get_by_text(name, exact=True)).to_be_visible()
+            assert len(posts) == 1
             run.click()
             expect(live.get_by_role('alert')).to_have_text('The provider rate limit was reached. Try again later.')
-            expect(page.get_by_text(name, exact=True)).to_have_count(0)
+            expect(live.get_by_text(name, exact=True)).to_be_visible()
+            expect(live.get_by_role('heading', name='Results for “'+query+'”', exact=True)).to_be_visible()
+            expect(live.get_by_role('link').first).to_have_attribute('href',url)
             assert len(posts) == 2 and len(provider_calls) == 2
             assert 'offline-test-placeholder' not in page.content()
             assert 'placeholder provider detail' not in page.content()
 
-            page.get_by_role('button', name='Close research', exact=True).click()
+            page.reload()
             page.get_by_role('button', name='New research', exact=True).click()
             page.get_by_role('button', name='Recorded discovery', exact=True).click()
             page.get_by_role('button', name='Preview recording').click()

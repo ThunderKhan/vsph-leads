@@ -17,8 +17,6 @@ import {QualificationSection,PreviewOpportunity} from '../qualification/Qualific
 import {AdaptiveSection} from '../adaptive-research/AdaptiveSection';
 import {ReviewSection} from '../review-collections/ReviewSection';
 import {ExportPanel} from '../review-export/ExportPanel';
-import {KnowledgeSection} from '../knowledge-versioning/KnowledgeSection';
-import {OperationsSection} from '../features/operations/OperationsSection';
 
 const domainSections={Intelligence:['Overview','Knowledge'],Evidence:['Evidence','History'],Research:['Audit','Contacts','Investigation'],Opportunity:['Opportunity','Review'],Operations:['Operations']} as const;
 export type Section=typeof domainSections[keyof typeof domainSections][number];
@@ -225,8 +223,11 @@ function SelectedProfile({companyId, onClose, onQualificationChanged, initialSec
         {section === 'Opportunity' && (readOnly?(previewAssessment&&previewAssessment.company_id===company.id?<PreviewOpportunity value={previewAssessment}/>:<p>No stored assessment.</p>):<QualificationSection companyId={company.id} onChanged={onQualificationChanged}/>)}
         {section === 'Investigation' && (readOnly?<section><h3>Deep investigation</h3><p>No stored investigation in this preview. Configure investigation to inspect its plan.</p></section>:<AdaptiveSection companyId={company.id} initialRunId={initialSection === 'Investigation' ? initialRunId : undefined}/>)}
         {section === 'Review' && <><ReviewSection companyId={company.id}/><ExportPanel companyId={company.id}/></>}
-        {section === 'Knowledge' && <KnowledgeSection/>}
-        {section === 'Operations' && !readOnly && <OperationsSection/>}
+        {(section==='Knowledge'||section==='Operations')&&!readOnly&&<section>
+          <h3>Workspace {section.toLowerCase()}</h3>
+          <p>{section==='Knowledge'?'Knowledge versions apply across the workspace, not just to this business.':'Schedules, backups and system health are managed for the entire workspace.'}</p>
+          <a href={'/?view='+section.toLowerCase()}>Open workspace {section.toLowerCase()}</a>
+        </section>}
       </div>
     </>}
   </div>;

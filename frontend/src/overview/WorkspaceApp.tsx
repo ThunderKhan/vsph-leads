@@ -51,12 +51,24 @@ export function WorkspaceApp() {
   const [campaignSkill,setCampaignSkill]=useState<DraftRequest|undefined>();
   const [campaignKey,setCampaignKey]=useState(0);
   const nav = useRef<HTMLElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const [menuOpen,setMenuOpen]=useState(false);
+  const currentLabel=destinations.find(item=>item.id===surface)?.label;
+  useEffect(()=>{
+    const query=window.matchMedia('(max-width: 720px)');
+    const reset=()=>setMenuOpen(false);
+    query.addEventListener('change',reset);
+    return ()=>query.removeEventListener('change',reset);
+  },[]);
   useEffect(() => {
-    const pop = () => {if(previewData||discoverPreview)return;setSurface(view());setCampaignSkill(undefined);setCampaignKey(n=>n+1);};
+    const pop = () => {setMenuOpen(false);if(previewData||discoverPreview)return;setSurface(view());setCampaignSkill(undefined);setCampaignKey(n=>n+1);};
     window.addEventListener('popstate', pop);
     return () => window.removeEventListener('popstate', pop);
   }, [previewData,discoverPreview]);
   function navigate(next: Surface, target?: {id: string; section: string; runId?: string}) {
+    const onPhone=window.matchMedia('(max-width: 720px)').matches;
+    setMenuOpen(false);
+    if(onPhone&&nav.current?.contains(document.activeElement))menuToggle.current?.focus({preventScroll:true});
     // Preview record inspection must stay in its own fictional dataset.
     if(!target&&(previewData||discoverPreview)&&(next==='discover'||next==='overview')&&surface!==next){
       const url=new URL(window.location.href);url.search='';url.searchParams.set('view',next);
@@ -81,7 +93,7 @@ export function WorkspaceApp() {
     if (url.href !== window.location.href) window.history.pushState(null, '', url);
     setSurface(next);
     window.scrollTo(0, 0);
-    nav.current?.querySelector<HTMLButtonElement>(`[data-view="${next}"]`)?.focus({preventScroll: true});
+    if(!onPhone)nav.current?.querySelector<HTMLButtonElement>(`[data-view="${next}"]`)?.focus({preventScroll: true});
   }
   const callbacks: OverviewNavigation = {
     onDiscover: () => navigate('discover'),
@@ -91,14 +103,20 @@ export function WorkspaceApp() {
       handler === 'synthetic_contact_research_v1' ? 'Contacts' :
       handler === 'synthetic_adaptive_research_v1' ? 'Investigation' : 'Audit'})
   };
-  return <div className="workspace-shell" data-sidebar={sidebarCollapsed?'collapsed':'expanded'}>
+  return <div className="workspace-shell" data-sidebar={sidebarCollapsed?'collapsed':'expanded'} data-menu-open={menuOpen}>
     <a className="workspace-skip" href="#workspace-content">Skip to content</a>
-    <aside className="workspace-sidebar">
+    <aside className="workspace-sidebar" onKeyDown={e=>{
+      if(menuOpen&&e.key==='Escape'){e.preventDefault();setMenuOpen(false);menuToggle.current?.focus();}
+    }} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setMenuOpen(false);}}>
       <div className="workspace-brand">
         <div className="workspace-brand-copy">
           <img className="workspace-brand-full" src="/branding/vsph-logo.svg" alt="VSPH" width="116" height="44" />
           <img className="workspace-brand-mark" src="/branding/vsph-mark.svg" alt="VSPH" width="28" height="30" />
         </div>
+        <span className="workspace-phone-location">{currentLabel}</span>
+        <button type="button" ref={menuToggle} className="workspace-menu-toggle secondary" aria-label={menuOpen?'Close workspace menu':'Open workspace menu'} aria-expanded={menuOpen} aria-controls="workspace-navigation" onClick={()=>setMenuOpen(open=>!open)}>
+          Menu <Icon name="chevron"/>
+        </button>
         <button type="button" className="workspace-toggle secondary" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} aria-controls="workspace-navigation" onClick={()=>setSidebarCollapsed(value=>!value)}>
           <Icon name={sidebarCollapsed?'expand':'collapse'}/>
         </button>
@@ -113,8 +131,8 @@ export function WorkspaceApp() {
       </nav>
     </aside>
     <div className="workspace-body">
-      {surface!=='overview'&&surface!=='discover'&&<header className="workspace-topbar"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>}
-      <div id="workspace-content" className="workspace-content" tabIndex={-1}>
+      <div id="workspace-content" className="workspace-content" tabIndex={-1} role={surface==='operations'||surface==='assistant'?'main':undefined}>
+      {(surface==='knowledge'||surface==='assistant'||surface==='operations')&&<header className="workspace-topbar"><h1>{currentLabel}</h1></header>}
     {surface==='overview'?<Overview {...callbacks} previewData={previewData} previewScenario={scenario}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
         onCompany={id=>navigate('discover',{id,section:'Opportunity'})}/>:
