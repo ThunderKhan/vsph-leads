@@ -111,7 +111,10 @@ def test_overview_real_workspace_and_exact_run_links(tmp_path):
                 expect(page.locator('.workspace-sidebar')).to_have_css('width','256px')
                 expect(page.locator('.workspace-brand-full')).to_be_visible()
                 expect(page.locator('.workspace-brand-full')).to_have_css('width','116px')
-                expect(page.locator('.workspace-nav svg[data-icon]')).to_have_count(6)
+                # Five workspaces; Ask AI is a global header drawer, not a destination.
+                expect(page.locator('.workspace-nav svg[data-icon]')).to_have_count(5)
+                expect(page.get_by_role('button',name='Ask AI')).to_be_visible()
+                expect(page.get_by_role('button',name='Workspace Assistant')).to_have_count(0)
                 expect(page.locator('.workspace-toggle svg[data-icon=collapse]')).to_be_visible()
                 expect(page.locator('.workspace-brand-mark')).to_be_hidden()
                 expect(page.locator('.workspace-brand-full')).to_have_js_property('complete', True)
@@ -184,7 +187,7 @@ def test_overview_real_workspace_and_exact_run_links(tmp_path):
                 page.unroute('**/api/overview')
                 page.get_by_role('button',name='Retry',exact=True).click()
                 expect(page.get_by_role('region',name='Business metrics')).to_be_visible()
-                for destination in ('Campaigns','Knowledge','Assistant','Operations','Overview'):
+                for destination in ('Campaigns','Knowledge','Operations','Overview'):
                     link = page.get_by_role('button',name='Workspace '+destination)
                     link.click()
                     expect(link).to_have_attribute('aria-current','page')
@@ -193,6 +196,7 @@ def test_overview_real_workspace_and_exact_run_links(tmp_path):
                         expect(page.locator('.workspace-topbar')).to_have_count(0)
                     else:
                         expect(page.locator('.workspace-topbar strong')).to_have_text(destination)
+                        expect(page.get_by_role('button',name='Ask AI')).to_be_visible()
                 page.get_by_role('button',name='Workspace Discover').click()
                 expect(page.locator('#query')).to_have_value('forge')
                 assert not writes and not external and not errors
