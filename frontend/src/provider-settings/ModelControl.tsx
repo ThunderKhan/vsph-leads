@@ -19,7 +19,7 @@ export function ModelControl({preview=false}:{preview?:boolean}){
   const current=models.find(m=>m.id===selected);
   return <ToolbarPopover label={current?.label??'Model'} leading={current?<ModelLogo brand={current.brand}/>:undefined} className="discover-model-control" title="Choose model" chevron align="end" panelWidth={280}>
     {close=><div className="discover-model-list" aria-label="Available model choices">
-      {!preview&&<p className="model-availability" role="status">Groq and Google are not connected.</p>}
+      {!preview&&<p className="model-availability" role="status">Model selection is unavailable here. Live discovery uses its own server configuration.</p>}
       {groups.map(group=><div className="model-group" key={group.provider}>
         <span className="model-group-label">{group.provider}</span>
         {group.models.map(model=><button key={model.id} type="button" className="secondary model-choice" disabled={!preview} aria-pressed={selected===model.id} onClick={()=>{setSelected(model.id);close();}}><span className="model-choice-label"><ModelLogo brand={model.brand}/><span>{model.label}</span></span>{selected===model.id&&<Icon name="check"/>}</button>)}

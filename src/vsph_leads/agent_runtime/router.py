@@ -71,9 +71,14 @@ async def agent_search(request: Request):
 
     if provider_name not in PROVIDERS:
         return _error(422, 'invalid_input', 'Unknown provider')
+    from .live import local_runtime_allowed, local_runtime_ready
+
+    env = _env()
+    if not local_runtime_allowed(request, env) or (provider_name == 'groq' and not local_runtime_ready(request, env)):
+        return _error(503, 'live_search_disabled', 'Live discovery is not configured for this local workspace.')
     try:
-        provider = build_provider(provider_name, _env(), mode=mode)
-        search = SearxngSearch(os.environ.get('SEARXNG_URL', 'http://127.0.0.1:8888'))
+        provider = build_provider(provider_name, env, mode=mode)
+        search = SearxngSearch(env.get('SEARXNG_URL', 'http://127.0.0.1:8888'))
         # Sync Playwright and blocking HTTP must run off the event loop.
         result = await run_in_threadpool(
             run_discovery,

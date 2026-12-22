@@ -10,6 +10,7 @@ import {CompareTable} from '../search-compare/CompareTable';
 import {CompactSearchControls} from '../search-compare/Controls';
 import {ModelControl} from '../provider-settings/ModelControl';
 import {readView, saveView, readHistoryFilters, saveHistoryFilters, type View} from '../search-compare/session';
+import {LiveDiscovery} from './LiveDiscovery';
 import {RecordedDiscovery} from './RecordedDiscovery';
 import type {DraftRequest} from '../skill-draft/api';
 import {SkillLauncher} from '../skill-draft/SkillLauncher';
@@ -27,7 +28,7 @@ const identity = (c: CompanySummary) => c.identity_resolution === 'ambiguous' ? 
 const location = (c: CompanySummary) => [c.city, c.region, c.country].filter(Boolean).join(', ') || 'Location unknown';
 
 type SearchMode = 'stored' | 'research';
-type ResearchView = 'skills'|'recording';
+type ResearchView = 'skills'|'recording'|'live';
 type ResultView = 'businesses'|'ranked';
 const resultViews = [['businesses','Businesses'],['ranked','Ranked']] as const;
 export type DiscoverContext = {query: string; filters: Filters; offset: number; companyId: string | null; mode: SearchMode};
@@ -82,6 +83,7 @@ export function Discover({compareOpen, setCompareOpen, onCampaign, preview}: { c
   const [researchOpened, setResearchOpened] = useState(false);
   const [researchIntent,setResearchIntent]=useState<{skill?:ResearchSkill;sequence:number}>({sequence:0});
   const [researchView, setResearchView] = useState<ResearchView>('skills');
+  const [liveOpened, setLiveOpened] = useState(false);
   const [recordingOpened, setRecordingOpened] = useState(false);
   const [researchTarget, setResearchTarget] = useState<{id:string;name:string}|null>(null);
   const [resultView, setResultView] = useState<ResultView>('businesses');
@@ -204,7 +206,7 @@ export function Discover({compareOpen, setCompareOpen, onCampaign, preview}: { c
     setMode('stored');
     requestAnimationFrame(()=>{const previous=researchReturn.current;researchReturn.current=null;if(previous?.isConnected&&previous.getClientRects().length)previous.focus({preventScroll:true});else modeArea.current?.querySelector<HTMLButtonElement>('.discover-new-research')?.focus({preventScroll:true});});
   }
-  function changeResearchView(next:ResearchView){setResearchView(next);if(next==='recording')setRecordingOpened(true);}
+  function changeResearchView(next:ResearchView){setResearchView(next);if(next==='live')setLiveOpened(true);if(next==='recording')setRecordingOpened(true);}
   function changeResultView(next:ResultView){if(next===resultView)return;setResultView(next);setCompareOpen(false);rankFocus.current=null;if(companyId)navigation.current?.navigateResults(query,offset);if(rail.current)rail.current.scrollTop=0;}
   function changeOutcome(next:Outcome|''){
     if(next===outcome)return;
@@ -343,8 +345,9 @@ export function Discover({compareOpen, setCompareOpen, onCampaign, preview}: { c
         </div>
         {researchOpened&&<div className="discover-research" hidden={mode!=='research'} onKeyDown={event=>{if(event.key==='Escape'&&!event.defaultPrevented){event.stopPropagation();changeMode('stored');}}}>
           <div className="section-title discover-composer-heading"><h2 tabIndex={-1} ref={composerHeading}>Research</h2><button type="button" className="secondary discover-icon-action" aria-label="Close research" title="Close research" onClick={()=>changeMode('stored')}><Icon name="close"/></button></div>
-          <p className="discover-research-scope">Recorded sources only · live discovery unavailable</p>
-          <div hidden={researchView!=='skills'}><SkillLauncher key={researchTarget?.id??'workspace'} companyId={researchTarget?.id??null} companyName={researchTarget?.name} intent={researchIntent} visible={mode==='research'&&researchView==='skills'} preview={preview} onCampaign={preview?undefined:onCampaign} onRecorded={()=>changeResearchView('recording')}/></div>
+          {preview&&<p className="discover-research-scope">Preview workspace · live discovery unavailable</p>}
+          <div hidden={researchView!=='skills'}><SkillLauncher key={researchTarget?.id??'workspace'} companyId={researchTarget?.id??null} companyName={researchTarget?.name} intent={researchIntent} visible={mode==='research'&&researchView==='skills'} preview={preview} onCampaign={preview?undefined:onCampaign} onLive={()=>changeResearchView('live')} onRecorded={()=>changeResearchView('recording')}/></div>
+          {liveOpened&&<div hidden={researchView!=='live'}><button type="button" className="secondary discover-back-research" onClick={()=>changeResearchView('skills')}>All research tasks</button><LiveDiscovery preview={Boolean(preview)} visible={mode==='research'&&researchView==='live'}/></div>}
           {recordingOpened&&<div hidden={researchView!=='recording'}><button className="secondary discover-back-research" onClick={()=>changeResearchView('skills')}>All research tasks</button><RecordedDiscovery preview={Boolean(preview)} onPersisted={()=>setReload(n=>n+1)}/></div>}
 
         </div>}

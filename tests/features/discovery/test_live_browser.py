@@ -1,0 +1,130 @@
+"""Built Discover UI -> same-origin API -> Hardik's runtime; no external services."""
+from contextlib import contextmanager
+import os
+import socket
+from threading import Thread
+import time
+
+from playwright.sync_api import expect, sync_playwright
+import pytest
+import uvicorn
+
+from vsph_leads.agent_runtime.contracts import ActionProposal, ModelResponse, ProviderError
+from vsph_leads.app import create_app
+from vsph_leads.db import ROOT, initialize
+
+
+@contextmanager
+def local_workspace(db):
+    initialize(db)
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        port = sock.getsockname()[1]
+        server = uvicorn.Server(uvicorn.Config(create_app(db, port), log_level='error', proxy_headers=False))
+        thread = Thread(target=server.run, kwargs={'sockets': [sock]}, daemon=True)
+        thread.start()
+        try:
+            deadline = time.monotonic() + 10
+            while not server.started:
+                assert thread.is_alive() and time.monotonic() < deadline, 'Local workspace failed to start'
+                time.sleep(0.03)
+            yield f'http://127.0.0.1:{port}'
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10)
+
+
+@pytest.mark.skipif(not (ROOT / 'frontend/dist/index.html').exists(), reason='Build frontend first')
+def test_live_research_browser(tmp_path, monkeypatch):
+    query = 'Dental offices in Sample City'
+    name, url = 'North Loop Sample Dental', 'https://north-loop.example.test/about'
+    server_env = {
+        'VSPH_LIVE_DISCOVERY_LOCAL_ENABLED': '0',
+        'VSPH_LIVE_DISCOVERY_EGRESS_ISOLATED': '1',
+        'VSPH_GROQ_FREE_PLAN_CONFIRMED': '1',
+        'GROQ_API_KEY': 'offline-test-placeholder',
+    }
+    monkeypatch.setattr('vsph_leads.agent_runtime.live._env', lambda: server_env)
+    searches = []
+    provider_calls = []
+
+    class FixtureProvider:
+        model = 'fixture-model'
+        searched = False
+
+        def complete(self, request):
+            if len(provider_calls) > 1:
+                raise ProviderError('HTTP 429: placeholder provider detail')
+            if not self.searched:
+                self.searched = True
+                return ModelResponse(actions=[ActionProposal(tool='search_public', args={'query': query})])
+            return ModelResponse(final={'leads': [
+                {'name': name, 'source_url': url, 'location': 'Sample City'},
+                {'name': 'Unsupported lead', 'source_url': 'https://unsupported.example.test/'},
+            ]})
+
+    def build_fixture(provider, env, *, mode):
+        provider_calls.append((provider, mode))
+        return FixtureProvider()
+
+    def offline_search(self, search_query, limit=15):
+        searches.append(search_query)
+        return [{'rank': 1, 'title': name, 'url': url, 'snippet': name + ', Sample City.'}]
+
+    monkeypatch.setattr('vsph_leads.agent_runtime.providers.build_provider', build_fixture)
+    monkeypatch.setattr('vsph_leads.agent_runtime.search.SearxngSearch.search', offline_search)
+
+    with local_workspace(tmp_path / 'ui.sqlite') as base, sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None)
+        try:
+            page = browser.new_page()
+            posts = []
+            page.on('request', lambda req: posts.append(req) if req.method == 'POST' and req.url == base + '/api/discovery/live' else None)
+            page.goto(base + '/?view=discover')
+            # A stored lookup must not create a provider job.
+            field = page.get_by_label('Search by business, website, industry or location')
+            field.fill(query)
+            field.press('Enter')
+            expect(page.get_by_role('heading', name='No matching businesses')).to_be_visible()
+            assert posts == [] and provider_calls == []
+
+            def open_live():
+                page.get_by_role('button', name='New research', exact=True).click()
+                page.get_by_role('button', name='Live discovery', exact=True).click()
+
+            open_live()
+            expect(page.get_by_text('Live discovery is not enabled on this server.', exact=True)).to_be_visible()
+            expect(page.get_by_role('button', name='Find leads', exact=True)).to_be_disabled()
+            assert posts == [] and provider_calls == []
+            server_env['VSPH_LIVE_DISCOVERY_LOCAL_ENABLED'] = '1'
+            page.reload()
+            open_live()
+            live = page.get_by_role('region', name='Live discovery', exact=True)
+            prompt = live.get_by_label('Research query', exact=True)
+            run = live.get_by_role('button', name='Find leads', exact=True)
+            prompt.fill(query)
+            run.click()
+            expect(page.get_by_text(name, exact=True)).to_be_visible()
+            expect(live.get_by_role('link', name='View source', exact=True)).to_have_attribute('href', url)
+            expect(page.get_by_text('Unsupported lead', exact=True)).to_have_count(0)
+            assert searches == [query] and provider_calls == [('groq', 'native')]
+            assert len(posts) == 1 and posts[0].post_data_json == {'query': query}
+            assert posts[0].all_headers().get('x-csrf-token')
+            # Live results are not silently persisted as authenticated/stored leads.
+            stored = page.request.get(base + '/api/companies', params={'q': name})
+            assert stored.ok and stored.json()['total'] == 0
+            run.click()
+            expect(live.get_by_role('alert')).to_have_text('The provider rate limit was reached. Try again later.')
+            expect(page.get_by_text(name, exact=True)).to_have_count(0)
+            assert len(posts) == 2 and len(provider_calls) == 2
+            assert 'offline-test-placeholder' not in page.content()
+            assert 'placeholder provider detail' not in page.content()
+
+            page.get_by_role('button', name='Close research', exact=True).click()
+            page.get_by_role('button', name='New research', exact=True).click()
+            page.get_by_role('button', name='Recorded discovery', exact=True).click()
+            page.get_by_role('button', name='Preview recording').click()
+            expect(page.get_by_role('heading', name='Effective recorded plan')).to_be_visible()
+            assert len(posts) == 2 and len(provider_calls) == 2
+        finally:
+            browser.close()

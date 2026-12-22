@@ -495,3 +495,12 @@
 @media(max-width:1000px),(max-height:600px){.discover-intent{height:auto}.discover-intent .discover-workspace{min-height:320px}.discover-intent .discover-results{max-height:none}.discover-intent .discover-rail{overflow:visible}.discover-intent .discover-detail{max-height:none;overflow:visible}}
 @media(max-width:850px){.discover-intent{padding:0 16px 16px}.discover-intent .discover-search-area{margin-inline:-16px;padding:10px 16px}.discover-intent .discover-arrival{padding:24px 8px 64px}}
 @media(max-width:500px){.discover-intent{padding:0 12px 12px}.discover-intent .discover-search-area{margin-inline:-12px;padding:8px 12px}.discover-intent .discover-compact-search{min-width:0}.discover-intent .discover-toolbar-actions{width:auto;flex:1;justify-content:flex-end}.discover-intent .discover-preview-label{font-size:11px}.discover-intent .discover-result-caption{flex-wrap:wrap}.discover-intent .discover-results-head{padding:10px 12px}}
+
+.live-discovery .search-row input{flex:1;min-width:0}
+.live-lead-list{list-style:none;padding:0;margin:0}
+.live-lead-list li{padding:12px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.live-lead-list h4,.live-lead-list p{margin:0 0 4px}
+.live-lead-list dl{margin:6px 0}
+.live-lead-list dl div{display:flex;gap:8px;flex-wrap:wrap}
+.live-lead-list dt{color:var(--ov-muted)}
+.live-lead-list dd{margin:0;min-width:0}

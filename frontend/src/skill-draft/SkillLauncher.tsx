@@ -86,7 +86,7 @@ function Preview({plan, skill}: {plan: PlanPreview; skill: Skill}) {
     </details>
   </>;
 }
-export function SkillLauncher({companyId,companyName,onCampaign,preview,onRecorded,intent,visible=true}: {visible?:boolean;intent?:{skill?:ResearchSkill;sequence:number};companyId: string | null;companyName?:string;onCampaign?:(skill:DraftRequest)=>void;preview?:DiscoverPreview;onRecorded?:()=>void}) {
+export function SkillLauncher({companyId,companyName,onCampaign,preview,onRecorded,onLive,intent,visible=true}: {visible?:boolean;intent?:{skill?:ResearchSkill;sequence:number};companyId: string | null;companyName?:string;onCampaign?:(skill:DraftRequest)=>void;preview?:DiscoverPreview;onRecorded?:()=>void;onLive?:()=>void}) {
   const seenIntent=useRef<number>(-1);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [registryError, setRegistryError] = useState('');
@@ -169,7 +169,7 @@ export function SkillLauncher({companyId,companyName,onCampaign,preview,onRecord
 
     {registryError ? <div role="alert" className="notice">{registryError} <button className="secondary" type="button" onClick={() => setRetry(n => n+1)}>Retry skills</button></div>
       : skills.length === 0 ? <p role="status">Loading research skills…</p> : !active&&<div className="research-task-groups">
-      <h3>Discover</h3><div className="research-task-grid">{discovery.map(skill=>task(skill,skill.skill_id==='business_discovery'?'discover':'overview',true))}</div>
+      <h3>Discover</h3><div className="research-task-grid">{onLive&&<button type="button" className="secondary research-task research-task-primary" onClick={onLive}><Icon name="discover"/><span>Live discovery</span><Icon name="chevron"/></button>}{discovery.map(skill=>task(skill,skill.skill_id==='business_discovery'?'discover':'overview',true))}</div>
       <h3>Investigate a business</h3><div className="research-task-list">{investigation.map(skill=>task(skill,skill.skill_id==='website_audit'?'evidence':skill.skill_id==='contact_research'?'assistant':'discover'))}</div>
       {onRecorded&&<button type="button" className="secondary research-task" onClick={onRecorded}><Icon name="refresh"/><span>Recorded discovery</span><Icon name="chevron"/></button>}
       {other.length>0&&<details className="research-other"><summary>Other research tools</summary>{other.map(skill=>task(skill,'overview'))}</details>}
