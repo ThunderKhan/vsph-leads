@@ -1,4 +1,4 @@
-import {Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {activeCount, attemptCount, getOverview, terminalCount, type Action, type CompanySummary, type DailyActivity, type OverviewData, type OpportunitySummary, type RunHandler, type RunSummary} from './api';
 import './overview.css';
 import {Icon, IconPaths} from '../ui/Icon';
@@ -254,7 +254,7 @@ function OperationalDetails({data,onCompany,onRun,failedRequest}: {data:Overview
   </section>;
 }
 
-export function Overview({onDiscover,onOperations,onCompany,onRun,previewData,previewScenario='normal'}: OverviewNavigation & {previewData?:OverviewData;previewScenario?:PreviewScenario}) {
+export function Overview({onDiscover,onOperations,onCompany,onRun,previewData,previewScenario='normal',askAi}: OverviewNavigation & {previewData?:OverviewData;previewScenario?:PreviewScenario;askAi?:ReactNode}) {
   const [revision,setRevision] = useState(0);
   const [filter,setFilter]=useState<LeadFilter>('all');
   const [query,setQuery]=useState('');
@@ -278,7 +278,7 @@ export function Overview({onDiscover,onOperations,onCompany,onRun,previewData,pr
   const empty = data?.metrics.businesses===0;
   const refresh = ()=>{if(previewData)setPreviewRecovered(true);else setRevision(n=>n+1);};
   return <main className="overview-page" aria-busy={!current}>
-    <header className="ov-header"><div className="ov-page-heading"><h1>Overview</h1>{previewData?<span className="ov-preview-label" role="note" title={'Sample date: '+previewData.as_of}>Fictional data · read-only · not your workspace</span>:data&&!empty&&<small>{stale?'Last successful update':'Updated'} <Timestamp value={data.as_of}/></small>}</div><div className="ov-header-actions">{previewData?<><a className="ov-exit-preview" href="/?view=overview">Exit preview <Icon name="arrow"/></a>{simulated==='loading'&&<button className="ov-secondary" onClick={refresh}>Complete simulated load</button>}</>:<button className="ov-secondary ov-refresh" onClick={refresh} disabled={!current} aria-label="Refresh" title="Refresh" data-refreshing={!current&&!!data}><Icon name="refresh"/></button>}{data&&!empty&&<button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>}</div></header>
+    <header className="ov-header"><div className="ov-page-heading"><h1>Overview</h1>{previewData?<span className="ov-preview-label" role="note" title={'Sample date: '+previewData.as_of}>Fictional data · read-only · not your workspace</span>:data&&!empty&&<small>{stale?'Last successful update':'Updated'} <Timestamp value={data.as_of}/></small>}</div><div className="ov-header-actions">{previewData?<><a className="ov-exit-preview" href="/?view=overview">Exit preview <Icon name="arrow"/></a>{simulated==='loading'&&<button className="ov-secondary" onClick={refresh}>Complete simulated load</button>}</>:<>{askAi}<button className="ov-secondary ov-refresh" onClick={refresh} disabled={!current} aria-label="Refresh" title="Refresh" data-refreshing={!current&&!!data}><Icon name="refresh"/></button></>}{data&&!empty&&<button className="ov-primary" onClick={onDiscover}>Open Discover <Icon name="arrow"/></button>}</div></header>
     {!current&&data&&<span className="ov-sr-only" role="status">Refreshing overview</span>}
     {!current&&!data&&<div className="ov-loading ov-loading-layout" role="status"><span>Loading overview…</span><div className="ov-skeleton-kpis"/><div className="ov-skeleton-chart"/><div className="ov-skeleton-table"/></div>}
     {current&&'error' in current&&<section className="ov-refresh-error" role="alert"><div><h2>{stale?'Refresh failed':'Overview unavailable'}</h2><p>{stale?'Showing the last successful snapshot.':'The workspace could not be loaded.'}</p></div><button className="ov-secondary" onClick={refresh}>Retry</button></section>}

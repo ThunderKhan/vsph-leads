@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+
 import {GlidingControl} from '../ui/GlidingControl';
 import {Icon} from '../ui/Icon';
 import {SearchBox} from './SearchBox';
@@ -60,7 +61,7 @@ function DossierViewport({open,animate,children}:{open:boolean;animate:boolean;c
   </div>;
 }
 
-export function Discover({compareOpen, setCompareOpen, onCampaign, preview}: { compareOpen: boolean; setCompareOpen: (open: boolean) => void; onCampaign?: (skill:DraftRequest)=>void; preview?: DiscoverPreview}) {
+export function Discover({compareOpen, setCompareOpen, onCampaign, preview, askAi}: { compareOpen: boolean; setCompareOpen: (open: boolean) => void; onCampaign?: (skill:DraftRequest)=>void; preview?: DiscoverPreview; askAi?: ReactNode}) {
   const rankedPreview=useMemo(()=>preview?previewRanked(preview):undefined,[preview]);
   const [workspace, setWorkspace] = useState(() => readWorkspace(new URL(window.location.href)));
   const {query, offset, companyId} = workspace;
@@ -267,13 +268,14 @@ export function Discover({compareOpen, setCompareOpen, onCampaign, preview}: { c
         <SearchBox draft={draft} onDraft={setDraft} inputRef={searchInput} preview={Boolean(preview)} ranked={resultView==='ranked'} suggestions={suggestions} onSubmit={submitSearch} onBrowseAll={()=>resetSearch(true)}/>
         <CompactSearchControls key={resultView} filters={filters} facets={facets} onChange={changeFilters} ranked={resultView==='ranked'?{outcome,onOutcome:changeOutcome}:undefined}/>
         <div className="discover-toolbar-actions">
-          {preview&&<span className="discover-preview-label" aria-label="Preview environment">Preview</span>}<ModelControl preview={Boolean(preview)}/>
+          {preview&&<span className="discover-preview-label" aria-label="Preview environment">Preview</span>}{askAi}<ModelControl preview={Boolean(preview)}/>
           <button type="button" className="discover-new-research" aria-label="New research" aria-expanded={mode==='research'} onClick={()=>{if(mode!=='research')openResearch();else composerHeading.current?.focus({preventScroll:true});}}>+ Research</button>
         </div>
       </div>
       {(activeFilterKeys.length>0||resultView==='ranked'&&outcome)&&<div className="discover-active-filters" aria-label="Active filters">{activeFilterKeys.map(key=><button key={key} type="button" className="secondary" onClick={()=>changeFilters({...filters,[key]:null})} aria-label={'Remove '+key+' filter'}>{key==='website'?(filters.website==='not_discovered'?'Missing website':'Candidate website'):filters[key]} <Icon name="close"/></button>)}{resultView==='ranked'&&outcome&&<button type="button" className="secondary" aria-label="Remove outcome filter" onClick={()=>changeOutcome('')}>{outcomeLabel(outcome)} <Icon name="close"/></button>}<button type="button" className="secondary" onClick={()=>{if(resultView==='ranked')changeOutcome('');changeFilters({...defaultFilters,sort:filters.sort});}}>Clear filters</button></div>}
     </div>
-    {!hasSearch&&!showContext&&<section className="discover-arrival" aria-label="Start discovery">
+    {!hasSearch&&!showContext&&<div className="discover-arrival-stage">
+      <section className="discover-arrival" aria-label="Start discovery">
       <div className="discover-arrival-inner">
         <h2>What are you looking for?</h2>
         <div className="discover-arrival-ideas" aria-label="Example searches">
@@ -281,7 +283,12 @@ export function Discover({compareOpen, setCompareOpen, onCampaign, preview}: { c
             <button key={query} type="button" className="secondary" onClick={()=>{setDraft(query);submitSearch(query);requestAnimationFrame(()=>rail.current?.focus({preventScroll:true}));}}><Icon name={icon}/>{label}</button>)}
         </div>
       </div>
-    </section>}
+      </section>
+      <p className="discover-arrival-more">
+        <button type="button" className="secondary" onClick={()=>{resetSearch(true);requestAnimationFrame(()=>rail.current?.focus({preventScroll:true}));}}>Show all stored records</button>
+        <span>Open what is already recorded. Selecting a business never starts new research.</span>
+      </p>
+    </div>}
     <div ref={panelLayout} className={'workspace discover-workspace'+(showContext?' has-selection':'')+(hasSearch?' has-search':'')+(resizing?' is-resizing':'')} style={preferredRail===null?undefined:{'--discover-preferred-rail':preferredRail+'px'} as CSSProperties} hidden={!hasSearch&&!showContext}>
       <section id="discover-results-panel" className="results discover-results" aria-label="Business results" hidden={!hasSearch} aria-busy={resultView==='businesses'&&(loading||(!matches&&!error))}>
         <div className="discover-results-head">
@@ -350,6 +357,17 @@ export function Discover({compareOpen, setCompareOpen, onCampaign, preview}: { c
         </div>}
       </section>
       </DossierViewport>
+      {hasSearch&&!showContext&&<section className="detail discover-detail discover-standby" aria-label="Selection summary">
+        <h2>Select a business to inspect its dossier</h2>
+        <p>Every dossier keeps the same order, so evidence never outruns the claim it supports.</p>
+        <ol className="discover-standby-steps">
+          <li><strong>Identity</strong><span>Who the business is, and what is still unverified.</span></li>
+          <li><strong>Observations</strong><span>Recorded source and audit evidence with timestamps.</span></li>
+          <li><strong>Business fit</strong><span>Service relevance and a provisional score interval.</span></li>
+          <li><strong>Human decision</strong><span>Approve, reject or defer the opportunity.</span></li>
+        </ol>
+        {matches&&total>0?<p className="discover-standby-note">{total} {total===1?'business matches':'businesses match'} this search. Select a row, or tick two or more to compare them.</p>:null}
+      </section>}
     </div>
   </main>;
 }

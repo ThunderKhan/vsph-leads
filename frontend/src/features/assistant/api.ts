@@ -23,6 +23,14 @@ function turnResponse(v:unknown):v is TurnResponse {
     (v.draft===null||draftInput(v.draft))&&typeof v.generated==='boolean';
 }
 
+export async function companyName(id:string,signal:AbortSignal):Promise<string|null>{
+  const r=await fetch('/api/companies/'+encodeURIComponent(id),{signal,redirect:'error'});
+  if(!r.ok)return null;
+  const value:unknown=await r.json();
+  if(!record(value)||typeof value.business_name!=='string')return null;
+  return value.business_name;
+}
+
 export async function assistantTurn(message:string,intent:string,companyId:string|null,companyIds:string[],signal:AbortSignal):Promise<TurnResponse> {
   const session=await fetch('/api/session',{signal,redirect:'error'});
   if(!session.ok)throw new Error('Session unavailable.');

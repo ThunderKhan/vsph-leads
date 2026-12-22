@@ -3,7 +3,8 @@ import {Discover} from '../discovery/Discover';
 import {Overview, type OverviewNavigation} from './Overview';
 import {Campaigns} from '../campaign-journey/Campaigns';
 import {KnowledgeSection} from '../knowledge-versioning/KnowledgeSection';
-import {AssistantSection} from '../features/assistant/AssistantSection';
+import {AssistantDrawer} from '../features/assistant/AssistantDrawer';
+import {AskAiButton} from '../features/assistant/AskAiButton';
 import {OperationsSection} from '../features/operations/OperationsSection';
 import type {DraftRequest} from '../skill-draft/api';
 import './overview.css';
@@ -11,20 +12,22 @@ import {makePreviewData, previewScenario} from './previewData';
 import {Icon} from '../ui/Icon';
 import {makeDiscoverPreview} from '../discovery/previewData';
 import {readWorkspace,workspaceUrl} from '../company-profile/profile';
+import {installHistoryEvents,subscribeNavigation} from './historyEvents';
 
-type Surface='overview'|'discover'|'campaigns'|'knowledge'|'assistant'|'operations';
+type Surface='overview'|'discover'|'campaigns'|'knowledge'|'operations';
 const destinations: {id: Surface; label: string}[] = [
   {id:'overview',label:'Overview'},
   {id:'discover',label:'Discover'},
   {id:'campaigns',label:'Campaigns'},
   {id:'knowledge',label:'Knowledge'},
-  {id:'assistant',label:'Assistant'},
   {id:'operations',label:'Operations'},
 ];
 const view = ():Surface => {
   const params=new URL(window.location.href).searchParams;
   const value=params.get('view');
-  if(value==='overview'||value==='discover'||value==='campaigns'||value==='knowledge'||value==='assistant'||value==='operations')return value;
+  if(value==='overview'||value==='discover'||value==='campaigns'||value==='knowledge'||value==='operations')return value;
+  // The assistant is a global drawer now; an old bookmarked view falls back to Overview.
+  if(value==='assistant')return 'overview';
   // Preserve bookmarked legacy Discover URLs while making a fresh visit Overview.
   return ['q','offset','company','section','run'].some(key=>params.has(key))?'discover':'overview';
 };
@@ -47,6 +50,24 @@ export function WorkspaceApp() {
     catch { /* Navigation still works if storage is unavailable. */ }
   },[sidebarCollapsed]);
   const [surface, setSurface] = useState<Surface>(()=>discoverPreview?'discover':previewData?'overview':view());
+  const [askOpen,setAskOpen]=useState(false);
+  const triggerRef=useRef<HTMLButtonElement|null>(null);
+  const [selectedCompanyId,setSelectedCompanyId]=useState<string|null>(()=>{
+    const value=new URL(window.location.href).searchParams.get('company');
+    return value&&/^[A-Za-z0-9_-]{1,80}$/.test(value)?value:null;
+  });
+  useEffect(()=>{
+    installHistoryEvents();
+    const read=()=>{
+      const value=new URL(window.location.href).searchParams.get('company');
+      setSelectedCompanyId(value&&/^[A-Za-z0-9_-]{1,80}$/.test(value)?value:null);
+    };
+    read();
+    return subscribeNavigation(read);
+  },[]);
+  useEffect(()=>{
+    if(surface!=='discover')setAskOpen(false);
+  },[surface]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [campaignSkill,setCampaignSkill]=useState<DraftRequest|undefined>();
   const [campaignKey,setCampaignKey]=useState(0);
@@ -113,18 +134,27 @@ export function WorkspaceApp() {
       </nav>
     </aside>
     <div className="workspace-body">
-      {surface!=='overview'&&surface!=='discover'&&<header className="workspace-topbar"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></header>}
+      {surface!=='overview'&&surface!=='discover'&&<header className="workspace-topbar">
+        <h1 className="workspace-title"><strong>{destinations.find(item=>item.id===surface)?.label}</strong></h1>
+        <div className="workspace-topbar-actions">
+          <p className="workspace-scope"><span className="workspace-scope-dot" aria-hidden="true"/>Local workspace · synthetic sources</p>
+          <AskAiButton open={askOpen} onToggle={()=>setAskOpen(open=>!open)} disabled={Boolean(previewData||discoverPreview)}
+            reason="Ask AI is unavailable in the read-only example workspace" buttonRef={node=>{triggerRef.current=node;}}/>
+        </div>
+      </header>}
       <div id="workspace-content" className="workspace-content" tabIndex={-1}>
-    {surface==='overview'?<Overview {...callbacks} previewData={previewData} previewScenario={scenario}/>:surface==='campaigns'?
+    {surface==='overview'?<Overview {...callbacks} previewData={previewData} previewScenario={scenario}
+        askAi={previewData?undefined:<AskAiButton open={askOpen} onToggle={()=>setAskOpen(open=>!open)} buttonRef={node=>{triggerRef.current=node;}}/>}/>:surface==='campaigns'?
       <Campaigns key={campaignKey} initialSkill={campaignSkill} initialRunId={campaignSkill?undefined:selectedCampaign()}
         onCompany={id=>navigate('discover',{id,section:'Opportunity'})}/>:
       surface==='knowledge'?<KnowledgeSection/>:
-      surface==='assistant'?<AssistantSection/>:
       surface==='operations'?<OperationsSection/>:
-      <Discover preview={discoverPreview} compareOpen={compareOpen} setCompareOpen={setCompareOpen} onCampaign={skill=>{
+      <Discover preview={discoverPreview} compareOpen={compareOpen} setCompareOpen={setCompareOpen}
+        askAi={discoverPreview?undefined:<AskAiButton open={askOpen} onToggle={()=>setAskOpen(open=>!open)} buttonRef={node=>{triggerRef.current=node;}}/>} onCampaign={skill=>{
         setCampaignSkill(skill);setCampaignKey(n=>n+1);navigate('campaigns');
       }}/>}
 
+      {!previewData&&!discoverPreview&&<AssistantDrawer open={askOpen} onClose={()=>{setAskOpen(false);requestAnimationFrame(()=>triggerRef.current?.focus());}} context={{surface,companyId:selectedCompanyId}}/>}
       {(previewData||discoverPreview)&&previewSelection&&<aside className="ov-preview-inspector" role="status"><div><strong>Preview selection</strong><p>{previewSelection}</p><small>Example only. No live record was opened.</small></div><button className="secondary" onClick={()=>setPreviewSelection(null)}>Close</button></aside>}
       </div>
     </div>
