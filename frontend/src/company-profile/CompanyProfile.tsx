@@ -225,8 +225,8 @@ function SelectedProfile({companyId, onClose, onQualificationChanged, initialSec
         {section === 'Opportunity' && (readOnly?(previewAssessment&&previewAssessment.company_id===company.id?<PreviewOpportunity value={previewAssessment}/>:<p>No stored assessment.</p>):<QualificationSection companyId={company.id} onChanged={onQualificationChanged}/>)}
         {section === 'Investigation' && (readOnly?<section><h3>Deep investigation</h3><p>No stored investigation in this preview. Configure investigation to inspect its plan.</p></section>:<AdaptiveSection companyId={company.id} initialRunId={initialSection === 'Investigation' ? initialRunId : undefined}/>)}
         {section === 'Review' && <><ReviewSection companyId={company.id}/><ExportPanel companyId={company.id}/></>}
-        {section === 'Knowledge' && <KnowledgeSection/>}
-        {section === 'Operations' && !readOnly && <OperationsSection/>}
+        {section === 'Knowledge' && <KnowledgeSection compact/>}
+        {section === 'Operations' && !readOnly && <OperationsSection compact/>}
       </div>
     </>}
   </div>;
